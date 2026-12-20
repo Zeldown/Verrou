@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="app_name" translatable="false">Verrou</string>
+	<string name="tile_lock_all">Lock all</string>
+	<string name="accessibility_summary">Shows the lock as soon as a protected app opens.</string>
+	<string name="accessibility_description">Verrou only reads the name of the app on screen, to know when to show the lock. It reads nothing that is displayed or typed, and nothing leaves your phone.</string>
+	<string name="action_back">Back</string>
+	<string name="action_cancel">Cancel</string>
+	<string name="action_clear">Clear</string>
+	<string name="action_later">Later</string>
+	<string name="action_ok">OK</string>
+	<string name="welcome_tagline">Protect your apps with a code or your fingerprint.</string>
+	<string name="welcome_ads_title">No ads, ever</string>
+	<string name="welcome_ads_text">No subscription, no paid feature.</string>
+	<string name="welcome_offline_title">Nothing leaves your phone</string>
+	<string name="welcome_offline_text">Verrou has no Internet access.</string>
+	<string name="welcome_open_title">Open source</string>
+	<string name="welcome_open_text">The code is public, anyone can check it.</string>
+	<string name="welcome_start">Get started</string>
+	<string name="welcome_limits">What Verrou cannot do</string>
+	<string name="onboarding_step">Step %1$d of %2$d</string>
+	<string name="code_title">Choose your code</string>
+	<string name="code_new_title">Choose a new code</string>
+	<string name="code_subtitle">4 to 8 digits. Avoid your phone code: someone who knows it would get in.</string>
+	<string name="code_confirm_title">Confirm your code</string>
+	<string name="code_confirm_subtitle">Type it once more.</string>
+	<string name="code_mismatch">The codes do not match. Start again.</string>
+	<string name="code_hint_min">At least 4 digits</string>
+	<string name="code_hint_max">8 digits, the maximum</string>
+	<string name="biometric_title">Unlock with your fingerprint?</string>
+	<string name="biometric_text">Faster than the code. Your code still works, and adding a new fingerprint to the phone turns this off until you enable it again.</string>
+	<string name="biometric_enable">Enable</string>
+	<string name="permissions_title">Three permissions</string>
+	<string name="permissions_subtitle">Each line ticks itself as soon as it is done.</string>
+	<string name="permission_accessibility">Accessibility</string>
+	<string name="permission_accessibility_text">See which app opens, instantly</string>
+	<string name="permission_overlay">Display over apps</string>
+	<string name="permission_overlay_text">Put the lock above the app</string>
+	<string name="permission_battery">Unrestricted battery</string>
+	<string name="permission_battery_text">So the phone does not stop Verrou</string>
+	<string name="permission_grant">Allow</string>
+	<string name="permission_granted">Granted</string>
+	<string name="permissions_finish">Finish</string>
+	<string name="accessibility_disclosure_title">What Verrou reads with accessibility</string>
+	<string name="accessibility_disclosure_text">Only the name of the app on screen. Not what it shows, not what you type. Nothing is stored or sent.</string>
+	<string name="accessibility_consent_title">Allow accessibility</string>
+	<string name="accessibility_consent_text">Verrou uses Android\'s accessibility service only to know which app is on screen, so it can show the lock before the app appears. It does not read the content of your apps or what you type, and nothing leaves your phone: Verrou has no Internet access.</string>
+	<string name="accessibility_consent_accept">I agree, open settings</string>
+	<string name="restricted_link">The setting is greyed out?</string>
+	<string name="restricted_title">Android blocks accessibility</string>
+	<string name="restricted_text">Normal for an app installed outside the Play Store. You only do this once.</string>
+	<string name="restricted_step_1">Tap Open Verrou info</string>
+	<string name="restricted_step_2">Tap the menu at the top right</string>
+	<string name="restricted_step_3">Choose Allow restricted settings</string>
+	<string name="restricted_step_4">Come back here and enable accessibility</string>
+	<string name="restricted_hint">No menu? Try enabling accessibility once from the settings, then start again at step 1.</string>
+	<string name="restricted_open">Open Verrou info</string>
+	<string name="home_search">Search an app</string>
+	<string name="home_locked">Locked · %1$d</string>
+	<string name="home_others">Other apps</string>
+	<string name="home_no_result">No app matches “%1$s”</string>
+	<string name="status_active">Protection active</string>
+	<string name="status_fallback">Backup detection</string>
+	<string name="status_fallback_text">Accessibility is off: the lock may appear a little late.</string>
+	<string name="status_off">Protection off</string>
+	<string name="status_off_text">Accessibility is off, your apps are not locked.</string>
+	<string name="status_debugging">USB debugging is on</string>
+	<string name="status_debugging_text">A computer can turn Verrou off. Disable it in developer options if you do not use it.</string>
+	<string name="status_fix">Fix</string>
+	<string name="relock_leave_short">relock on leaving the app</string>
+	<string name="relock_screen_short">relock when the screen turns off</string>
+	<string name="relock_one_short">relock after 1 min</string>
+	<string name="relock_five_short">relock after 5 min</string>
+	<string name="relock_leave">When leaving the app</string>
+	<string name="relock_screen">When the screen turns off</string>
+	<string name="relock_one">1 min after leaving it</string>
+	<string name="relock_five">5 min after leaving it</string>
+	<string name="app_locked">Locked</string>
+	<string name="app_hidden">Notifications hidden</string>
+	<string name="app_scheduled">Scheduled · %1$s to %2$s</string>
+	<string name="app_sheet_locked">Locked</string>
+	<string name="app_sheet_locked_text">Code or fingerprint at every opening</string>
+	<string name="app_sheet_hide">Hide notifications</string>
+	<string name="app_sheet_hide_text">Shows “New notification” without the content</string>
+	<string name="app_sheet_hide_access">Needs notification access</string>
+	<string name="app_sheet_when">When to lock</string>
+	<string name="schedule_title">When to lock</string>
+	<string name="schedule_always">All the time</string>
+	<string name="schedule_ranges">During time ranges</string>
+	<string name="schedule_to">to</string>
+	<string name="schedule_add">Add a range</string>
+	<string name="schedule_remove">Remove this range</string>
+	<string name="schedule_always_text">The app asks for the code at every opening.</string>
+	<string name="schedule_note">Outside the ranges, the app opens without a code. If someone changes the phone time, it stays locked until the next code.</string>
+	<string name="settings_title">Settings</string>
+	<string name="settings_relock">Relock</string>
+	<string name="settings_unlock">Unlocking</string>
+	<string name="settings_biometric">Fingerprint</string>
+	<string name="settings_biometric_text">Offered as soon as the lock appears</string>
+	<string name="settings_shuffle">Shuffled keypad</string>
+	<string name="settings_shuffle_text">Harder to spy on, slower to type</string>
+	<string name="settings_change_code">Change the code</string>
+	<string name="settings_protection">Protection</string>
+	<string name="settings_new_apps">Suggest new apps</string>
+	<string name="settings_new_apps_text">A notification at each install</string>
+	<string name="settings_recents">Lock recent apps</string>
+	<string name="settings_recents_text">Depending on the phone, may not work</string>
+	<string name="settings_fallback">Backup detection</string>
+	<string name="settings_fallback_text">Takes over if accessibility is turned off</string>
+	<string name="settings_fallback_ready">Ready</string>
+	<string name="settings_fallback_off">Off</string>
+	<string name="settings_about">About</string>
+	<string name="settings_source">Source code</string>
+	<string name="settings_version">Version %1$s · GPL-3.0</string>
+	<string name="journal_title">Journal</string>
+	<string name="journal_today">Today</string>
+	<string name="journal_yesterday">Yesterday</string>
+	<string name="journal_empty">Nothing yet.</string>
+	<string name="journal_footer">The journal stays on the phone and is erased after 30 days.</string>
+	<string name="journal_alert_title">Accessibility turned off at %1$s</string>
+	<string name="journal_alert_text">If it was not you, change your code.</string>
+	<string name="journal_off">Accessibility turned off</string>
+	<string name="journal_on">Accessibility restored</string>
+	<string name="journal_locked">%1$s locked</string>
+	<string name="journal_unlocked">%1$s no longer locked</string>
+	<string name="journal_new_app">New app: %1$s</string>
+	<string name="journal_clock">Phone time changed</string>
+	<string name="journal_pin">Code changed</string>
+	<string name="journal_device">Phone code used for %1$s</string>
+	<string name="journal_device_app">Phone code used to open Verrou</string>
+	<string name="limits_title">Limits</string>
+	<string name="limits_intro">Verrou stops a relative, a child or a colleague who borrows your phone. It does not stop someone determined who already has your phone code.</string>
+	<string name="limits_cannot">No app without root can prevent</string>
+	<string name="limits_settings">Turning Verrou off in the settings with the phone code · noted in the journal</string>
+	<string name="limits_safe_mode">Starting the phone in safe mode</string>
+	<string name="limits_adb">Plugging in a computer in debugging mode · Verrou warns you if it is on</string>
+	<string name="limits_recents">Showing an app preview in recent apps, on some phones</string>
+	<string name="limits_more_title">Need more?</string>
+	<string name="limits_more_text">Android 15 Private Space hides and encrypts apps at system level. It is much stronger, but apps are reinstalled there without their data.</string>
+	<string name="limits_private_space">Open security settings</string>
+	<string name="lock_subtitle">Enter your code</string>
+	<string name="lock_subtitle_biometric">Touch the sensor or enter your code</string>
+	<string name="lock_wrong">Wrong code</string>
+	<string name="lock_too_many">Too many attempts</string>
+	<string name="lock_retry_in">Try again in %1$s</string>
+	<string name="lock_device_required">Too many attempts. Use your phone code.</string>
+	<string name="lock_forgot">Forgot your code?</string>
+	<string name="lock_use_device_credential">Use the phone code</string>
+	<string name="lock_use_code">Use the code</string>
+	<string name="lock_device_credential_subtitle">Your phone code unlocks Verrou</string>
+	<string name="recents_label">Recent apps</string>
+	<string name="pin_biometric">Fingerprint</string>
+	<string name="pin_delete">Delete</string>
+	<string name="pin_confirm">Confirm</string>
+	<string name="pin_entered_of">%1$d of %2$d digits entered</string>
+	<string name="duration_hours">%1$d h %2$02d min</string>
+	<string name="duration_minutes">%1$d min %2$02d s</string>
+	<string name="duration_seconds">%1$d s</string>
+	<string name="channel_alerts">Protection alerts</string>
+	<string name="channel_apps">New apps</string>
+	<string name="channel_hidden">Hidden notifications</string>
+	<string name="channel_protection">Backup detection</string>
+	<string name="notification_protection_title">Backup detection ready</string>
+	<string name="notification_protection_text">Takes over if accessibility is turned off.</string>
+	<string name="notification_off_title">Protection turned off</string>
+	<string name="notification_off_text">Accessibility was turned off. Tap to check.</string>
+	<string name="notification_new_app_title">%1$s installed</string>
+	<string name="notification_new_app_text">Lock it with Verrou?</string>
+	<string name="notification_new_app_action">Lock</string>
+	<plurals name="pin_entered">
+		<item quantity="one">%1$d digit entered</item>
+		<item quantity="other">%1$d digits entered</item>
+	</plurals>
+	<plurals name="code_hint_ready">
+		<item quantity="one">%1$d digit · confirm or continue</item>
+		<item quantity="other">%1$d digits · confirm or continue</item>
+	</plurals>
+	<plurals name="permissions_missing">
+		<item quantity="one">%1$d permission left</item>
+		<item quantity="other">%1$d permissions left</item>
+	</plurals>
+	<plurals name="status_apps">
+		<item quantity="one">%1$d app · %2$s</item>
+		<item quantity="other">%1$d apps · %2$s</item>
+	</plurals>
+	<plurals name="app_schedules">
+		<item quantity="one">%1$d time range</item>
+		<item quantity="other">%1$d time ranges</item>
+	</plurals>
+	<plurals name="journal_failed">
+		<item quantity="one">%1$d wrong code on %2$s</item>
+		<item quantity="other">%1$d wrong codes on %2$s</item>
+	</plurals>
+	<plurals name="journal_failed_app">
+		<item quantity="one">%1$d wrong code on Verrou</item>
+		<item quantity="other">%1$d wrong codes on Verrou</item>
+	</plurals>
+	<plurals name="notification_hidden">
+		<item quantity="one">%1$d new notification</item>
+		<item quantity="other">%1$d new notifications</item>
+	</plurals>
+	<string-array name="days_short">
+		<item>M</item>
+		<item>T</item>
+		<item>W</item>
+		<item>T</item>
+		<item>F</item>
+		<item>S</item>
+		<item>S</item>
+	</string-array>
+	<string-array name="days_long">
+		<item>Monday</item>
+		<item>Tuesday</item>
+		<item>Wednesday</item>
+		<item>Thursday</item>
+		<item>Friday</item>
+		<item>Saturday</item>
+		<item>Sunday</item>
+	</string-array>
+</resources>

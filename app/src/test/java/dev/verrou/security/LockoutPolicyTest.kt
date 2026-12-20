@@ -1,0 +1,49 @@
+package dev.verrou.security
+
+import dev.verrou.data.Lockout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+public class LockoutPolicyTest {
+
+	private val policy: LockoutPolicy = LockoutPolicy()
+
+	@Test
+	public fun fourAttemptsAreFree() {
+		for (failures in 0..4) {
+			assertEquals(0L, this.policy.delayAfter(failures))
+		}
+	}
+
+	@Test
+	public fun delaysGrowThenCap() {
+		assertEquals(60_000L, this.policy.delayAfter(5))
+		assertEquals(300_000L, this.policy.delayAfter(6))
+		assertEquals(900_000L, this.policy.delayAfter(7))
+		assertEquals(1_800_000L, this.policy.delayAfter(8))
+		assertEquals(3_600_000L, this.policy.delayAfter(9))
+		assertEquals(3_600_000L, this.policy.delayAfter(19))
+	}
+
+	@Test
+	public fun deviceCredentialAfterTwentyFailures() {
+		assertFalse(this.policy.requiresDeviceCredential(19))
+		assertTrue(this.policy.requiresDeviceCredential(20))
+	}
+
+	@Test
+	public fun remainingCountsDownOnSameBoot() {
+		val lockout = Lockout(10_000L, 3, 60_000L)
+		assertEquals(4_000L, this.policy.remaining(lockout, 6_000L, 3))
+		assertEquals(0L, this.policy.remaining(lockout, 12_000L, 3))
+	}
+
+	@Test
+	public fun rebootRestartsTheFullDelay() {
+		val lockout = Lockout(10_000L, 3, 60_000L)
+		assertEquals(60_000L, this.policy.remaining(lockout, 500L, 4))
+		assertEquals(Lockout(60_500L, 4, 60_000L), this.policy.restart(lockout, 500L, 4))
+	}
+}

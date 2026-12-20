@@ -1,0 +1,146 @@
+package dev.verrou.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import dev.verrou.R
+import dev.verrou.data.JournalEntry
+import dev.verrou.data.JournalType
+import dev.verrou.ui.Icons
+import dev.verrou.ui.TopBar
+import dev.verrou.ui.apps.AppCatalog
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+@Composable
+internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onBack: () -> Unit) {
+	val zone = ZoneId.systemDefault()
+	val today = LocalDate.now(zone)
+	val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+	val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
+	val groups = journal.asReversed().groupBy { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
+	val alert = journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON }?.takeIf { it.type == JournalType.ACCESSIBILITY_OFF && System.currentTimeMillis() - it.time < 7L * 86_400_000L }
+	Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+		TopBar(stringResource(R.string.journal_title), onBack)
+		LazyColumn(modifier = Modifier.fillMaxSize()) {
+			if (alert != null) {
+				item {
+					Row(
+						modifier = Modifier
+							.padding(start = 16.dp, end = 16.dp, top = 8.dp)
+							.fillMaxWidth()
+							.clip(RoundedCornerShape(20.dp))
+							.background(MaterialTheme.colorScheme.errorContainer)
+							.padding(16.dp),
+						horizontalArrangement = Arrangement.spacedBy(14.dp),
+					) {
+						Icon(Icons.ShieldOff, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+						Column {
+							val moment = Instant.ofEpochMilli(alert.time).atZone(zone)
+							Text(stringResource(R.string.journal_alert_title, moment.format(time)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+							Text(stringResource(R.string.journal_alert_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(top = 4.dp))
+						}
+					}
+				}
+			}
+			if (journal.isEmpty()) {
+				item {
+					Text(stringResource(R.string.journal_empty), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
+				}
+			}
+			groups.forEach { (day, entries) ->
+				item {
+					Text(
+						when (day) {
+							today -> stringResource(R.string.journal_today)
+							today.minusDays(1) -> stringResource(R.string.journal_yesterday)
+							else -> day.format(date)
+						},
+						style = MaterialTheme.typography.titleSmall,
+						color = MaterialTheme.colorScheme.onSurfaceVariant,
+						modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 4.dp),
+					)
+				}
+				items(entries) { entry ->
+					EntryRow(entry, catalog, Instant.ofEpochMilli(entry.time).atZone(zone).format(time))
+				}
+			}
+			item {
+				Text(stringResource(R.string.journal_footer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(24.dp))
+			}
+		}
+	}
+}
+
+@Composable
+private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
+	val label = entry.packageName?.let { catalog.label(it) }.orEmpty()
+	val bad = entry.type == JournalType.ACCESSIBILITY_OFF || entry.type == JournalType.FAILED_ATTEMPTS || entry.type == JournalType.CLOCK_CHANGED
+	val good = entry.type == JournalType.ACCESSIBILITY_ON || entry.type == JournalType.APP_LOCKED || entry.type == JournalType.PIN_CHANGED
+	val (container, content) = when {
+		bad -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
+		good -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+		else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
+	}
+	val icon: ImageVector = when (entry.type) {
+		JournalType.ACCESSIBILITY_OFF, JournalType.FAILED_ATTEMPTS -> Icons.Close
+		JournalType.ACCESSIBILITY_ON -> Icons.Shield
+		JournalType.APP_LOCKED, JournalType.PIN_CHANGED -> Icons.Lock
+		JournalType.NEW_APP -> Icons.Plus
+		JournalType.CLOCK_CHANGED -> Icons.Timer
+		JournalType.APP_UNLOCKED, JournalType.DEVICE_CREDENTIAL -> Icons.Info
+	}
+	val title = when (entry.type) {
+		JournalType.ACCESSIBILITY_OFF -> stringResource(R.string.journal_off)
+		JournalType.ACCESSIBILITY_ON -> stringResource(R.string.journal_on)
+		JournalType.FAILED_ATTEMPTS -> if (label.isEmpty()) pluralStringResource(R.plurals.journal_failed_app, entry.count, entry.count) else pluralStringResource(R.plurals.journal_failed, entry.count, entry.count, label)
+		JournalType.APP_LOCKED -> stringResource(R.string.journal_locked, label)
+		JournalType.APP_UNLOCKED -> stringResource(R.string.journal_unlocked, label)
+		JournalType.NEW_APP -> stringResource(R.string.journal_new_app, label)
+		JournalType.CLOCK_CHANGED -> stringResource(R.string.journal_clock)
+		JournalType.PIN_CHANGED -> stringResource(R.string.journal_pin)
+		JournalType.DEVICE_CREDENTIAL -> if (label.isEmpty()) stringResource(R.string.journal_device_app) else stringResource(R.string.journal_device, label)
+	}
+	Row(
+		modifier = Modifier
+			.fillMaxWidth()
+			.heightIn(min = 64.dp)
+			.padding(horizontal = 24.dp, vertical = 8.dp),
+		verticalAlignment = Alignment.CenterVertically,
+		horizontalArrangement = Arrangement.spacedBy(16.dp),
+	) {
+		Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(container), contentAlignment = Alignment.Center) {
+			Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+		}
+		Column(modifier = Modifier.weight(1F)) {
+			Text(title, style = MaterialTheme.typography.bodyLarge)
+			Text(time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+		}
+	}
+}

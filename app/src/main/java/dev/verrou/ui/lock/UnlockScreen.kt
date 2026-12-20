@@ -1,0 +1,207 @@
+package dev.verrou.ui.lock
+
+import android.graphics.Bitmap
+import android.view.HapticFeedbackConstants
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import dev.verrou.R
+import dev.verrou.lock.Unlocker
+import dev.verrou.ui.Icons
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+@Composable
+internal fun UnlockScreen(
+	title: String,
+	icon: Bitmap?,
+	pinLength: Int,
+	shuffle: Boolean,
+	failures: Int,
+	unlocker: Unlocker,
+	packageName: String?,
+	onBiometric: (() -> Unit)?,
+	onDeviceCredential: () -> Unit,
+	onUnlocked: () -> Unit,
+) {
+	val entered = remember { mutableStateListOf<Char>() }
+	var error by remember { mutableStateOf(false) }
+	var busy by remember { mutableStateOf(false) }
+	var remaining by remember { mutableLongStateOf(0L) }
+	var deviceRequired by remember(failures) { mutableStateOf(failures >= 20) }
+	val scope = rememberCoroutineScope()
+	val view = LocalView.current
+	LaunchedEffect(Unit) {
+		remaining = unlocker.remaining()
+	}
+	LaunchedEffect(remaining > 0L) {
+		while (remaining > 0L) {
+			delay(1_000L)
+			remaining = maxOf(0L, remaining - 1_000L)
+		}
+	}
+	val blocked = remaining > 0L || deviceRequired
+	val submit: () -> Unit = {
+		busy = true
+		val pin = entered.toCharArray()
+		scope.launch {
+			val result = unlocker.submit(pin, packageName)
+			busy = false
+			entered.clear()
+			when (result) {
+				Unlocker.Result.Success -> {
+					view.performHapticFeedback(HapticFeedbackConstants.CONFIRM)
+					onUnlocked()
+				}
+				Unlocker.Result.Wrong -> {
+					error = true
+					view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+				}
+				Unlocker.Result.DeviceCredentialRequired -> {
+					deviceRequired = true
+					view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+				}
+				is Unlocker.Result.LockedOut -> {
+					remaining = result.remaining
+					view.performHapticFeedback(HapticFeedbackConstants.REJECT)
+				}
+			}
+		}
+	}
+	Column(
+		modifier = Modifier
+			.fillMaxSize()
+			.background(MaterialTheme.colorScheme.surface)
+			.safeDrawingPadding()
+			.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 16.dp),
+		horizontalAlignment = Alignment.CenterHorizontally,
+	) {
+		Box(
+			modifier = Modifier
+				.size(64.dp)
+				.clip(RoundedCornerShape(20.dp))
+				.background(MaterialTheme.colorScheme.primary),
+			contentAlignment = Alignment.Center,
+		) {
+			if (icon != null) {
+				Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(64.dp))
+			} else {
+				Icon(Icons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(32.dp))
+			}
+		}
+		Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 16.dp))
+		val subtitle = when {
+			deviceRequired -> stringResource(R.string.lock_device_required)
+			error -> stringResource(R.string.lock_wrong)
+			onBiometric != null && !blocked -> stringResource(R.string.lock_subtitle_biometric)
+			else -> stringResource(R.string.lock_subtitle)
+		}
+		Text(
+			subtitle,
+			style = MaterialTheme.typography.bodyLarge,
+			color = if (error && !blocked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+			textAlign = TextAlign.Center,
+			modifier = Modifier
+				.padding(top = 4.dp)
+				.semantics { this.liveRegion = LiveRegionMode.Polite },
+		)
+		if (remaining > 0L) {
+			Row(
+				modifier = Modifier
+					.padding(top = 32.dp)
+					.fillMaxWidth()
+					.clip(RoundedCornerShape(16.dp))
+					.background(MaterialTheme.colorScheme.errorContainer)
+					.padding(16.dp)
+					.semantics { this.liveRegion = LiveRegionMode.Polite },
+				horizontalArrangement = Arrangement.spacedBy(12.dp),
+				verticalAlignment = Alignment.CenterVertically,
+			) {
+				Icon(Icons.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+				Column {
+					Text(stringResource(R.string.lock_too_many), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+					Text(stringResource(R.string.lock_retry_in, formatDuration(remaining)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
+				}
+			}
+		} else if (!deviceRequired) {
+			PinDots(entered.size, pinLength, error, Modifier.padding(top = 48.dp))
+		}
+		Spacer(Modifier.weight(1F))
+		PinPad(
+			onDigit = { digit ->
+				if (!busy && entered.size < pinLength) {
+					error = false
+					entered += digit
+					if (entered.size == pinLength) {
+						submit()
+					}
+				}
+			},
+			onDelete = {
+				if (!busy && entered.isNotEmpty()) {
+					entered.removeAt(entered.size - 1)
+				}
+			},
+			enabled = !blocked && !busy,
+			shuffle = shuffle,
+			onBiometric = onBiometric,
+		)
+		TextButton(onClick = onDeviceCredential, modifier = Modifier.padding(top = 12.dp).height(48.dp)) {
+			Text(
+				if (blocked) stringResource(R.string.lock_use_device_credential) else stringResource(R.string.lock_forgot),
+				fontSize = 15.sp,
+				fontWeight = if (blocked) FontWeight.SemiBold else FontWeight.Medium,
+			)
+		}
+	}
+}
+
+@Composable
+internal fun formatDuration(milliseconds: Long): String {
+	val seconds = (milliseconds + 999L) / 1_000L
+	val hours = seconds / 3_600L
+	val minutes = seconds % 3_600L / 60L
+	val rest = seconds % 60L
+	return when {
+		hours > 0L -> stringResource(R.string.duration_hours, hours, minutes)
+		minutes > 0L -> stringResource(R.string.duration_minutes, minutes, rest)
+		else -> stringResource(R.string.duration_seconds, rest)
+	}
+}

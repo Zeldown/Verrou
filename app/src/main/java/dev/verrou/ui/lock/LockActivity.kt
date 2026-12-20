@@ -1,0 +1,146 @@
+package dev.verrou.ui.lock
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.view.WindowManager
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.verrou.R
+import dev.verrou.Verrou
+import dev.verrou.lock.Guard
+import dev.verrou.lock.Unlocker
+import dev.verrou.ui.theme.VerrouTheme
+import kotlinx.coroutines.launch
+
+public class LockActivity : FragmentActivity() {
+
+	private lateinit var verrou: Verrou
+
+	private lateinit var unlocker: Unlocker
+
+	private lateinit var biometrics: Biometrics
+
+	private var target: String? by mutableStateOf(null)
+
+	private var prompted: String? = null
+
+	override fun onCreate(savedInstanceState: Bundle?) {
+		this.enableEdgeToEdge()
+		super.onCreate(savedInstanceState)
+		this.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			this.window.setHideOverlayWindows(true)
+		}
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			this.setRecentsScreenshotEnabled(false)
+		}
+		this.window.decorView.filterTouchesWhenObscured = true
+		this.verrou = Verrou.of(this)
+		this.unlocker = Unlocker(this, this.verrou)
+		this.biometrics = Biometrics(this, this.verrou)
+		this.target = this.intent.getStringExtra(LockActivity.EXTRA_TARGET)
+		this.onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+			override fun handleOnBackPressed() {
+				this@LockActivity.leave()
+			}
+		})
+		this.setContent {
+			VerrouTheme {
+				val state by this.verrou.store.current.collectAsStateWithLifecycle()
+				val current = state ?: return@VerrouTheme
+				val target = this.target ?: return@VerrouTheme
+				val pin = current.pin ?: return@VerrouTheme
+				val biometric = current.biometric && this.biometrics.isAvailable()
+				key(target) {
+					UnlockScreen(
+						title = this.title(target),
+						icon = if (target == Guard.RECENTS) null else this.verrou.catalog.icon(target),
+						pinLength = pin.length,
+						shuffle = current.shuffle,
+						failures = current.failures,
+						unlocker = this.unlocker,
+						packageName = target,
+						onBiometric = if (biometric) ({ this.promptBiometric(target) }) else null,
+						onDeviceCredential = { this.promptDeviceCredential(target) },
+						onUnlocked = { this.unlocked(target) },
+					)
+				}
+			}
+		}
+	}
+
+	override fun onNewIntent(intent: Intent) {
+		super.onNewIntent(intent)
+		this.setIntent(intent)
+		this.target = intent.getStringExtra(LockActivity.EXTRA_TARGET)
+	}
+
+	override fun onResume() {
+		super.onResume()
+		val target = this.target ?: return
+		val state = this.verrou.store.current.value ?: return
+		if (state.biometric && this.prompted != target && this.biometrics.isAvailable() && state.failures < 20) {
+			this.prompted = target
+			this.promptBiometric(target)
+		}
+	}
+
+	override fun onStop() {
+		super.onStop()
+		if (!this.isChangingConfigurations) {
+			this.prompted = null
+			this.finish()
+		}
+	}
+
+	private fun title(target: String): String = if (target == Guard.RECENTS) this.getString(R.string.recents_label) else this.verrou.catalog.label(target)
+
+	private fun promptBiometric(target: String) {
+		this.biometrics.authenticate(this.title(target)) {
+			this.lifecycleScope.launch {
+				this@LockActivity.unlocker.succeed(target)
+				this@LockActivity.unlocked(target)
+			}
+		}
+	}
+
+	private fun promptDeviceCredential(target: String) {
+		if (!this.biometrics.isDeviceSecure()) {
+			return
+		}
+		this.biometrics.deviceCredential(this.title(target)) {
+			this.lifecycleScope.launch {
+				this@LockActivity.unlocker.succeed(target, true)
+				this@LockActivity.unlocked(target)
+			}
+		}
+	}
+
+	private fun unlocked(target: String) {
+		this.verrou.sessions.authorize(target)
+		this.finish()
+	}
+
+	private fun leave() {
+		this.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+		this.finish()
+	}
+
+	public companion object {
+		private const val EXTRA_TARGET: String = "dev.verrou.extra.TARGET"
+
+		public fun intent(context: Context, target: String): Intent = Intent(context, LockActivity::class.java)
+			.putExtra(LockActivity.EXTRA_TARGET, target)
+			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
+	}
+}

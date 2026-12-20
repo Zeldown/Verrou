@@ -1,0 +1,24 @@
+Verrou locks the apps you choose behind a code or your fingerprint. It does one thing and does it well.
+
+<b>Free for good</b>
+No ads, no subscription, no paid feature, no tracker. Verrou has no Internet permission: nothing can leave your phone.
+
+<b>The lock shows up before the app</b>
+Verrou covers a protected app the moment it opens, so its content never flashes on screen. Split screen, floating windows, picture-in-picture and bubbles are covered too.
+
+<b>Built for security</b>
+* Your code is hashed with Argon2id and a key stored in your phone's security chip, never in plain text.
+* Growing delays after wrong codes, like Android does. Changing the phone time does not help.
+* Fingerprint unlocking is tied to a cryptographic key, invalidated if a new fingerprint is added.
+* The lock screen blocks screenshots, screen recording and overlays.
+* Forgot your code? Your phone code gets you back in.
+
+<b>Useful options</b>
+* Relock when leaving the app, when the screen turns off, or after 1 or 5 minutes.
+* Hide the content of notifications from locked apps.
+* Lock an app only during time ranges.
+* "Lock all" quick settings tile.
+* Journal: wrong codes, protection turned off, new apps.
+
+<b>Honest about its limits</b>
+No app without root can stop someone who knows your phone code from turning it off. Verrou says so, records it in its journal, and points you to Android's Private Space when you need stronger isolation.

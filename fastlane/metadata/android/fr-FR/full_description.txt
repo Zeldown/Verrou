@@ -1,0 +1,24 @@
+Verrou protège les applis de ton choix par un code ou ton empreinte. Il fait une seule chose, et il la fait bien.
+
+<b>Gratuit pour de bon</b>
+Aucune pub, aucun abonnement, aucune fonction payante, aucun traceur. Verrou n'a pas la permission Internet : rien ne peut quitter ton téléphone.
+
+<b>Le verrou arrive avant l'appli</b>
+Verrou couvre une appli protégée dès qu'elle s'ouvre : son contenu ne s'affiche jamais, même un instant. L'écran partagé, les fenêtres flottantes, l'image dans l'image et les bulles sont couverts aussi.
+
+<b>Pensé pour la sécurité</b>
+* Ton code est protégé par Argon2id et une clé rangée dans la puce de sécurité du téléphone, jamais en clair.
+* Des délais croissants après plusieurs codes faux, comme Android. Changer l'heure du téléphone n'y change rien.
+* L'empreinte est liée à une clé cryptographique, invalidée si une nouvelle empreinte est ajoutée.
+* L'écran du code bloque les captures, l'enregistrement et les superpositions.
+* Code oublié ? Le code du téléphone te permet de revenir.
+
+<b>Options utiles</b>
+* Reverrouiller en quittant l'appli, à l'extinction de l'écran, ou après 1 ou 5 minutes.
+* Masquer le contenu des notifications des applis verrouillées.
+* Verrouiller une appli seulement sur des plages horaires.
+* Tuile « Tout verrouiller » dans les réglages rapides.
+* Journal : codes faux, protection coupée, nouvelles applis.
+
+<b>Honnête sur ses limites</b>
+Aucune appli sans root ne peut empêcher quelqu'un qui connaît le code du téléphone de la couper. Verrou le dit, le note dans son journal, et t'oriente vers l'Espace privé d'Android quand il te faut une isolation plus forte.

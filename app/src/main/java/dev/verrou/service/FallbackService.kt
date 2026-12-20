@@ -1,0 +1,114 @@
+package dev.verrou.service
+
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.WindowManager
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.LifecycleService
+import androidx.lifecycle.lifecycleScope
+import dev.verrou.Verrou
+import dev.verrou.lock.Guard
+import dev.verrou.ui.lock.LockActivity
+import dev.verrou.util.Notifications
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+public class FallbackService : LifecycleService() {
+
+	private lateinit var verrou: Verrou
+
+	private lateinit var cover: CoverOverlay
+
+	private var foreground: String? = null
+
+	private var since: Long = 0L
+
+	private var lastLaunch: Long = 0L
+
+	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+		override fun onReceive(context: Context, intent: Intent) {
+			this@FallbackService.verrou.sessions.closeAll()
+			this@FallbackService.verrou.guard.reset()
+		}
+	}
+
+	override fun onCreate() {
+		super.onCreate()
+		this.verrou = Verrou.of(this)
+		this.cover = CoverOverlay(this, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
+		this.startForeground(1, Notifications(this).protection(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
+		this.since = System.currentTimeMillis() - 10_000L
+		this.lifecycleScope.launch {
+			while (this.isActive) {
+				if (this@FallbackService.verrou.accessibilityActive.value || !this@FallbackService.verrou.permissions.hasUsageAccess()) {
+					this@FallbackService.cover.hide()
+					this@FallbackService.since = System.currentTimeMillis()
+					delay(1_000L)
+				} else {
+					this@FallbackService.poll()
+					delay(200L)
+				}
+			}
+		}
+	}
+
+	override fun onDestroy() {
+		this.unregisterReceiver(this.screenReceiver)
+		this.cover.hide()
+		super.onDestroy()
+	}
+
+	private fun poll() {
+		val state = this.verrou.store.current.value ?: return
+		val now = System.currentTimeMillis()
+		val events = this.getSystemService(UsageStatsManager::class.java).queryEvents(this.since, now)
+		val event = UsageEvents.Event()
+		while (events.hasNextEvent()) {
+			events.getNextEvent(event)
+			if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) {
+				this.foreground = event.packageName
+			}
+		}
+		this.since = now - 1L
+		val current = this.foreground ?: return
+		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
+		val visible = if (current == this.packageName) emptyList() else listOf(Guard.VisibleWindow(current, screen))
+		val own = if (current == this.packageName) listOf(Rect(screen)) else emptyList()
+		val verdict = this.verrou.guard.evaluate(state, visible, own)
+		if (this.verrou.permissions.hasOverlay()) {
+			this.cover.show(verdict.covers)
+		}
+		val target = verdict.target ?: return
+		val elapsed = SystemClock.elapsedRealtime()
+		if (elapsed - this.lastLaunch < 700L) {
+			return
+		}
+		this.lastLaunch = elapsed
+		this.startActivity(LockActivity.intent(this, target))
+	}
+
+	public companion object {
+		public fun start(context: Context) {
+			if (!Verrou.of(context).permissions.hasUsageAccess()) {
+				return
+			}
+			try {
+				ContextCompat.startForegroundService(context, Intent(context, FallbackService::class.java))
+			} catch (_: IllegalStateException) {
+			}
+		}
+
+		public fun stop(context: Context) {
+			context.stopService(Intent(context, FallbackService::class.java))
+		}
+	}
+}

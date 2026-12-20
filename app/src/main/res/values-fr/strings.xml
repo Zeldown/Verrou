@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="tile_lock_all">Tout verrouiller</string>
+	<string name="accessibility_summary">Affiche le verrou dès qu\'une appli protégée s\'ouvre.</string>
+	<string name="accessibility_description">Verrou lit seulement le nom de l\'appli à l\'écran, pour savoir quand afficher le verrou. Il ne lit rien de ce qui s\'affiche ni de ce que tu tapes, et rien ne quitte ton téléphone.</string>
+	<string name="action_back">Retour</string>
+	<string name="action_cancel">Annuler</string>
+	<string name="action_clear">Effacer</string>
+	<string name="action_later">Plus tard</string>
+	<string name="action_ok">OK</string>
+	<string name="welcome_tagline">Protège tes applis par un code ou ton empreinte.</string>
+	<string name="welcome_ads_title">Aucune pub, jamais</string>
+	<string name="welcome_ads_text">Ni abonnement, ni fonction payante.</string>
+	<string name="welcome_offline_title">Rien ne quitte ton téléphone</string>
+	<string name="welcome_offline_text">Verrou n\'a pas accès à Internet.</string>
+	<string name="welcome_open_title">Open source</string>
+	<string name="welcome_open_text">Le code est public, chacun peut le vérifier.</string>
+	<string name="welcome_start">Commencer</string>
+	<string name="welcome_limits">Ce que Verrou ne peut pas faire</string>
+	<string name="onboarding_step">Étape %1$d sur %2$d</string>
+	<string name="code_title">Choisis ton code</string>
+	<string name="code_new_title">Choisis un nouveau code</string>
+	<string name="code_subtitle">De 4 à 8 chiffres. Évite le code de ton téléphone : un proche qui le connaît passerait.</string>
+	<string name="code_confirm_title">Confirme ton code</string>
+	<string name="code_confirm_subtitle">Tape-le une seconde fois.</string>
+	<string name="code_mismatch">Les codes ne correspondent pas. Recommence.</string>
+	<string name="code_hint_min">Au moins 4 chiffres</string>
+	<string name="code_hint_max">8 chiffres, le maximum</string>
+	<string name="biometric_title">Déverrouiller avec ton empreinte ?</string>
+	<string name="biometric_text">Plus rapide que le code. Ton code reste valable, et ajouter une nouvelle empreinte au téléphone désactive cette option jusqu\'à ce que tu la réactives.</string>
+	<string name="biometric_enable">Activer</string>
+	<string name="permissions_title">Trois autorisations</string>
+	<string name="permissions_subtitle">Chaque ligne se coche toute seule dès que c\'est fait.</string>
+	<string name="permission_accessibility">Accessibilité</string>
+	<string name="permission_accessibility_text">Voir quelle appli s\'ouvre, à l\'instant même</string>
+	<string name="permission_overlay">Affichage par-dessus</string>
+	<string name="permission_overlay_text">Poser le verrou au-dessus de l\'appli</string>
+	<string name="permission_battery">Batterie sans restriction</string>
+	<string name="permission_battery_text">Que le téléphone ne coupe pas Verrou</string>
+	<string name="permission_grant">Autoriser</string>
+	<string name="permission_granted">Accordée</string>
+	<string name="permissions_finish">Terminer</string>
+	<string name="accessibility_disclosure_title">Ce que Verrou lit avec l\'accessibilité</string>
+	<string name="accessibility_disclosure_text">Seulement le nom de l\'appli à l\'écran. Ni ce qui s\'y affiche, ni ce que tu tapes. Rien n\'est enregistré ni envoyé.</string>
+	<string name="accessibility_consent_title">Autoriser l\'accessibilité</string>
+	<string name="accessibility_consent_text">Verrou utilise le service d\'accessibilité d\'Android uniquement pour savoir quelle appli est à l\'écran, afin d\'afficher le verrou avant qu\'elle n\'apparaisse. Il ne lit pas le contenu de tes applis ni ce que tu tapes, et rien ne quitte ton téléphone : Verrou n\'a pas accès à Internet.</string>
+	<string name="accessibility_consent_accept">J\'accepte, ouvrir les réglages</string>
+	<string name="restricted_link">Le réglage est grisé ?</string>
+	<string name="restricted_title">Android bloque l\'accessibilité</string>
+	<string name="restricted_text">Normal pour une appli installée hors Play Store. Tu ne le fais qu\'une fois.</string>
+	<string name="restricted_step_1">Touche Ouvrir les infos de Verrou</string>
+	<string name="restricted_step_2">Touche le menu en haut à droite</string>
+	<string name="restricted_step_3">Choisis Autoriser les paramètres restreints</string>
+	<string name="restricted_step_4">Reviens ici et active l\'accessibilité</string>
+	<string name="restricted_hint">Le menu n\'apparaît pas ? Essaie d\'activer l\'accessibilité une fois depuis les réglages, puis reviens à l\'étape 1.</string>
+	<string name="restricted_open">Ouvrir les infos de Verrou</string>
+	<string name="home_search">Rechercher une appli</string>
+	<string name="home_locked">Verrouillées · %1$d</string>
+	<string name="home_others">Autres applis</string>
+	<string name="home_no_result">Aucune appli ne correspond à « %1$s »</string>
+	<string name="status_active">Protection active</string>
+	<string name="status_fallback">Détection de secours</string>
+	<string name="status_fallback_text">L\'accessibilité est coupée : le verrou peut apparaître un peu en retard.</string>
+	<string name="status_off">Protection coupée</string>
+	<string name="status_off_text">L\'accessibilité est coupée, tes applis ne sont pas verrouillées.</string>
+	<string name="status_debugging">Débogage USB activé</string>
+	<string name="status_debugging_text">Un ordinateur peut couper Verrou. Désactive-le dans les options pour développeurs si tu ne t\'en sers pas.</string>
+	<string name="status_fix">Réparer</string>
+	<string name="relock_leave_short">reverrouillage en quittant l\'appli</string>
+	<string name="relock_screen_short">reverrouillage à l\'extinction de l\'écran</string>
+	<string name="relock_one_short">reverrouillage après 1 min</string>
+	<string name="relock_five_short">reverrouillage après 5 min</string>
+	<string name="relock_leave">En quittant l\'appli</string>
+	<string name="relock_screen">À l\'extinction de l\'écran</string>
+	<string name="relock_one">1 min après l\'avoir quittée</string>
+	<string name="relock_five">5 min après l\'avoir quittée</string>
+	<string name="app_locked">Verrouillée</string>
+	<string name="app_hidden">Notifications masquées</string>
+	<string name="app_scheduled">Planifié · %1$s à %2$s</string>
+	<string name="app_sheet_locked">Verrouillée</string>
+	<string name="app_sheet_locked_text">Code ou empreinte à chaque ouverture</string>
+	<string name="app_sheet_hide">Masquer les notifications</string>
+	<string name="app_sheet_hide_text">Affiche « Nouvelle notification » sans le contenu</string>
+	<string name="app_sheet_hide_access">Demande l\'accès aux notifications</string>
+	<string name="app_sheet_when">Quand verrouiller</string>
+	<string name="schedule_title">Quand verrouiller</string>
+	<string name="schedule_always">Tout le temps</string>
+	<string name="schedule_ranges">Sur des plages</string>
+	<string name="schedule_to">à</string>
+	<string name="schedule_add">Ajouter une plage</string>
+	<string name="schedule_remove">Supprimer cette plage</string>
+	<string name="schedule_always_text">L\'appli demande le code à chaque ouverture.</string>
+	<string name="schedule_note">En dehors des plages, l\'appli s\'ouvre sans code. Si quelqu\'un change l\'heure du téléphone, elle reste verrouillée jusqu\'au prochain code.</string>
+	<string name="settings_title">Réglages</string>
+	<string name="settings_relock">Reverrouiller</string>
+	<string name="settings_unlock">Déverrouillage</string>
+	<string name="settings_biometric">Empreinte</string>
+	<string name="settings_biometric_text">Proposée dès que le verrou s\'affiche</string>
+	<string name="settings_shuffle">Pavé mélangé</string>
+	<string name="settings_shuffle_text">Plus dur à espionner, plus lent à taper</string>
+	<string name="settings_change_code">Changer le code</string>
+	<string name="settings_protection">Protection</string>
+	<string name="settings_new_apps">Proposer les nouvelles applis</string>
+	<string name="settings_new_apps_text">Une notification à chaque installation</string>
+	<string name="settings_recents">Verrouiller les applis récentes</string>
+	<string name="settings_recents_text">Selon le téléphone, peut ne pas marcher</string>
+	<string name="settings_fallback">Détection de secours</string>
+	<string name="settings_fallback_text">Prend le relais si l\'accessibilité est coupée</string>
+	<string name="settings_fallback_ready">Prête</string>
+	<string name="settings_fallback_off">Inactive</string>
+	<string name="settings_about">À propos</string>
+	<string name="settings_source">Code source</string>
+	<string name="settings_version">Version %1$s · GPL-3.0</string>
+	<string name="journal_title">Journal</string>
+	<string name="journal_today">Aujourd\'hui</string>
+	<string name="journal_yesterday">Hier</string>
+	<string name="journal_empty">Rien pour l\'instant.</string>
+	<string name="journal_footer">Le journal reste sur le téléphone et s\'efface après 30 jours.</string>
+	<string name="journal_alert_title">Accessibilité coupée à %1$s</string>
+	<string name="journal_alert_text">Si ce n\'était pas toi, change ton code.</string>
+	<string name="journal_off">Accessibilité coupée</string>
+	<string name="journal_on">Accessibilité rétablie</string>
+	<string name="journal_locked">%1$s verrouillée</string>
+	<string name="journal_unlocked">%1$s n\'est plus verrouillée</string>
+	<string name="journal_new_app">Nouvelle appli : %1$s</string>
+	<string name="journal_clock">Heure du téléphone changée</string>
+	<string name="journal_pin">Code changé</string>
+	<string name="journal_device">Code du téléphone utilisé pour %1$s</string>
+	<string name="journal_device_app">Code du téléphone utilisé pour ouvrir Verrou</string>
+	<string name="limits_title">Limites</string>
+	<string name="limits_intro">Verrou arrête un proche, un enfant ou un collègue qui emprunte ton téléphone. Il n\'arrête pas quelqu\'un de décidé qui a déjà ton code de téléphone.</string>
+	<string name="limits_cannot">Aucune appli sans root ne peut empêcher</string>
+	<string name="limits_settings">Couper Verrou dans les réglages avec le code du téléphone · noté dans le journal</string>
+	<string name="limits_safe_mode">Démarrer le téléphone en mode sans échec</string>
+	<string name="limits_adb">Brancher un ordinateur en mode débogage · Verrou te prévient s\'il est activé</string>
+	<string name="limits_recents">Montrer l\'aperçu d\'une appli dans les récents, sur certains téléphones</string>
+	<string name="limits_more_title">Besoin de plus ?</string>
+	<string name="limits_more_text">L\'Espace privé d\'Android 15 cache et chiffre des applis au niveau du système. Il est bien plus solide, mais les applis y sont réinstallées sans leurs données.</string>
+	<string name="limits_private_space">Ouvrir les réglages de sécurité</string>
+	<string name="lock_subtitle">Saisis ton code</string>
+	<string name="lock_subtitle_biometric">Touche le capteur ou saisis ton code</string>
+	<string name="lock_wrong">Code incorrect</string>
+	<string name="lock_too_many">Trop d\'essais</string>
+	<string name="lock_retry_in">Réessaie dans %1$s</string>
+	<string name="lock_device_required">Trop d\'essais. Utilise le code du téléphone.</string>
+	<string name="lock_forgot">Code oublié ?</string>
+	<string name="lock_use_device_credential">Utiliser le code du téléphone</string>
+	<string name="lock_use_code">Utiliser le code</string>
+	<string name="lock_device_credential_subtitle">Le code du téléphone déverrouille Verrou</string>
+	<string name="recents_label">Applis récentes</string>
+	<string name="pin_biometric">Empreinte</string>
+	<string name="pin_delete">Effacer</string>
+	<string name="pin_confirm">Valider</string>
+	<string name="pin_entered_of">%1$d chiffres saisis sur %2$d</string>
+	<string name="duration_hours">%1$d h %2$02d min</string>
+	<string name="duration_minutes">%1$d min %2$02d s</string>
+	<string name="duration_seconds">%1$d s</string>
+	<string name="channel_alerts">Alertes de protection</string>
+	<string name="channel_apps">Nouvelles applis</string>
+	<string name="channel_hidden">Notifications masquées</string>
+	<string name="channel_protection">Détection de secours</string>
+	<string name="notification_protection_title">Détection de secours prête</string>
+	<string name="notification_protection_text">Prend le relais si l\'accessibilité est coupée.</string>
+	<string name="notification_off_title">Protection coupée</string>
+	<string name="notification_off_text">L\'accessibilité a été coupée. Touche pour vérifier.</string>
+	<string name="notification_new_app_title">%1$s installée</string>
+	<string name="notification_new_app_text">La verrouiller avec Verrou ?</string>
+	<string name="notification_new_app_action">Verrouiller</string>
+	<plurals name="pin_entered">
+		<item quantity="one">%1$d chiffre saisi</item>
+		<item quantity="many">%1$d chiffres saisis</item>
+		<item quantity="other">%1$d chiffres saisis</item>
+	</plurals>
+	<plurals name="code_hint_ready">
+		<item quantity="one">%1$d chiffre · tu peux valider ou continuer</item>
+		<item quantity="many">%1$d chiffres · tu peux valider ou continuer</item>
+		<item quantity="other">%1$d chiffres · tu peux valider ou continuer</item>
+	</plurals>
+	<plurals name="permissions_missing">
+		<item quantity="one">Encore %1$d autorisation</item>
+		<item quantity="many">Encore %1$d autorisations</item>
+		<item quantity="other">Encore %1$d autorisations</item>
+	</plurals>
+	<plurals name="status_apps">
+		<item quantity="one">%1$d appli · %2$s</item>
+		<item quantity="many">%1$d applis · %2$s</item>
+		<item quantity="other">%1$d applis · %2$s</item>
+	</plurals>
+	<plurals name="app_schedules">
+		<item quantity="one">%1$d plage horaire</item>
+		<item quantity="many">%1$d plages horaires</item>
+		<item quantity="other">%1$d plages horaires</item>
+	</plurals>
+	<plurals name="journal_failed">
+		<item quantity="one">%1$d code faux sur %2$s</item>
+		<item quantity="many">%1$d codes faux sur %2$s</item>
+		<item quantity="other">%1$d codes faux sur %2$s</item>
+	</plurals>
+	<plurals name="journal_failed_app">
+		<item quantity="one">%1$d code faux sur Verrou</item>
+		<item quantity="many">%1$d codes faux sur Verrou</item>
+		<item quantity="other">%1$d codes faux sur Verrou</item>
+	</plurals>
+	<plurals name="notification_hidden">
+		<item quantity="one">%1$d nouvelle notification</item>
+		<item quantity="many">%1$d nouvelles notifications</item>
+		<item quantity="other">%1$d nouvelles notifications</item>
+	</plurals>
+	<string-array name="days_short">
+		<item>L</item>
+		<item>M</item>
+		<item>M</item>
+		<item>J</item>
+		<item>V</item>
+		<item>S</item>
+		<item>D</item>
+	</string-array>
+	<string-array name="days_long">
+		<item>Lundi</item>
+		<item>Mardi</item>
+		<item>Mercredi</item>
+		<item>Jeudi</item>
+		<item>Vendredi</item>
+		<item>Samedi</item>
+		<item>Dimanche</item>
+	</string-array>
+</resources>
