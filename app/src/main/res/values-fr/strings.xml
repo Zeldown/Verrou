@@ -162,7 +162,8 @@
 	<string name="recovery_device">Code du téléphone</string>
 	<string name="recovery_device_text">Quiconque connaît le code du téléphone pourra changer ton code.</string>
 	<string name="recovery_device_missing">Ce téléphone n\'a pas de verrouillage d\'écran.</string>
-	<string name="recovery_reset_note">Sans aucun de ces moyens, le seul retour possible est d\'effacer les données de Verrou dans les paramètres du téléphone : tout est remis à zéro.</string>
+	<string name="recovery_reset_note">Sans aucun de ces moyens, le seul retour possible est de désinstaller Verrou : tout est remis à zéro.</string>
+	<string name="recovery_biometric_only">Ajouter une empreinte au téléphone désactive ce moyen. Ajoutes-en un autre pour ne jamais rester bloqué.</string>
 	<string name="recovery_choose_none">Choisis au moins un moyen</string>
 	<string name="recovery_key_title">Note ta clé de secours</string>
 	<string name="recovery_key_subtitle">Écris-la sur papier et range-la en lieu sûr. Elle ne s\'affiche qu\'une fois.</string>
@@ -208,6 +209,7 @@
 	<string name="limits_recents">Montrer l\'aperçu d\'une appli dans les récents, sur certains téléphones</string>
 	<string name="limits_elsewhere">Montrer les données d\'une appli verrouillée ailleurs : widgets de l\'écran d\'accueil, recherche du lanceur, sélecteur de photos, gestionnaire de fichiers</string>
 	<string name="limits_ongoing">Masquer les notifications permanentes : musique, appels, navigation</string>
+	<string name="limits_hidden">Détecter les applis qui se cachent de l\'accessibilité, comme certaines applis bancaires, sans l\'accès à l\'utilisation</string>
 	<string name="limits_boot">Ouvrir une appli dans les premières secondes après le démarrage du téléphone, avant que Verrou soit prêt</string>
 	<string name="limits_more_title">Besoin de plus ?</string>
 	<string name="limits_more_text">L\'Espace privé d\'Android 15 cache et chiffre des applis au niveau du système. Il est bien plus solide, mais les applis y sont réinstallées sans leurs données.</string>

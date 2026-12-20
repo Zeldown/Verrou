@@ -51,6 +51,8 @@ public class Verrou(context: Context) {
 
 	public val screenOff: MutableStateFlow<Long> = MutableStateFlow(0L)
 
+	public val elsewhere: MutableStateFlow<Long> = MutableStateFlow(0L)
+
 	public companion object {
 		public fun of(context: Context): Verrou = (context.applicationContext as VerrouApplication).verrou
 	}

@@ -12,7 +12,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 
 	@Synchronized
 	public fun evaluate(state: VerrouState, windows: List<VisibleWindow>, own: List<VisibleWindow>, screen: Rect): Verdict {
-		val packages = windows.mapTo(HashSet()) { it.packageName }
+		val packages = windows.filter { it.application }.mapTo(HashSet()) { it.packageName }
 		this.pending.removeAll(packages)
 		for (gone in (this.visible - packages) + this.pending.toList()) {
 			if (this.sessions.left(gone, state.relock)) {
@@ -28,6 +28,9 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) }
 		return Verdict(exposed.map { it.bounds }, blocked.firstOrNull { this.fills(it.bounds, screen) || it.focused }?.packageName, shielded)
 	}
+
+	@Synchronized
+	public fun hasPending(): Boolean = this.pending.isNotEmpty()
 
 	@Synchronized
 	public fun reset() {
@@ -49,11 +52,13 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		return this.rules.isProtected(packageName, state, now)
 	}
 
-	public data class VisibleWindow(public val packageName: String, public val bounds: Rect, public val layer: Int, public val focused: Boolean)
+	public data class VisibleWindow(public val packageName: String, public val bounds: Rect, public val layer: Int, public val focused: Boolean, public val application: Boolean = true)
 
 	public data class Verdict(public val covers: List<Rect>, public val target: String?, public val shielded: Boolean)
 
 	public companion object {
 		public const val RECENTS: String = "dev.verrou.recents"
+
+		public val PERMISSION_CONTROLLERS: Set<String> = setOf("com.google.android.permissioncontroller", "com.android.permissioncontroller")
 	}
 }

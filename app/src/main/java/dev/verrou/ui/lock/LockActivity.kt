@@ -48,11 +48,12 @@ public class LockActivity : FragmentActivity() {
 		this.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 			this.window.setHideOverlayWindows(true)
+		} else {
+			this.window.decorView.filterTouchesWhenObscured = true
 		}
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			this.setRecentsScreenshotEnabled(false)
 		}
-		this.window.decorView.filterTouchesWhenObscured = true
 		this.verrou = Verrou.of(this)
 		this.unlocker = Unlocker(this, this.verrou)
 		this.biometrics = Biometrics(this, this.verrou)

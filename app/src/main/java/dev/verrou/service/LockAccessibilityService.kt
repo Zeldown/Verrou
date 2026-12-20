@@ -1,6 +1,8 @@
 package dev.verrou.service
 
 import android.accessibilityservice.AccessibilityService
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -21,6 +23,7 @@ import dev.verrou.lock.Guard
 import dev.verrou.ui.lock.LockActivity
 import dev.verrou.util.Notifications
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -43,6 +46,8 @@ public class LockAccessibilityService : AccessibilityService() {
 	private var lastTarget: String? = null
 
 	private val owners: HashMap<Int, String> = HashMap()
+
+	private var recheck: Job? = null
 
 	private val reopenRecents: (String) -> Unit = { packageName ->
 		if (packageName == Guard.RECENTS) {
@@ -183,6 +188,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		val visible = ArrayList<Guard.VisibleWindow>()
 		val own = ArrayList<Guard.VisibleWindow>()
 		val windows = this.windows
+		val foreground by lazy { this.foreground() }
 		if (this.owners.size > 64) {
 			this.owners.keys.retainAll(windows.mapTo(HashSet()) { it.id })
 		}
@@ -191,17 +197,22 @@ public class LockAccessibilityService : AccessibilityService() {
 			if (!application && window.type != AccessibilityWindowInfo.TYPE_SYSTEM) {
 				continue
 			}
-			val packageName = window.root?.packageName?.toString() ?: this.owners[window.id].takeIf { application } ?: continue
+			val known = window.root?.packageName?.toString() ?: this.owners[window.id].takeIf { application }
+			val packageName = known ?: (if (application && (window.isFocused || window.isActive)) foreground else null) ?: continue
 			if (!application && packageName !in state.locked) {
 				continue
 			}
 			val bounds = Rect()
 			window.getBoundsInScreen(bounds)
 			if (packageName == this.packageName) {
-				own += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused)
+				own += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused, application)
 			} else {
-				visible += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused)
+				visible += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused, application)
 			}
+		}
+		val trusted = this.verrou.system.packages + Guard.PERMISSION_CONTROLLERS
+		if (visible.any { it.application && it.focused && it.packageName !in trusted }) {
+			this.verrou.elsewhere.value = SystemClock.elapsedRealtime()
 		}
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
 		this.verrou.lockWindow.value?.let { own += Guard.VisibleWindow(this.packageName, it, Int.MAX_VALUE, true) }
@@ -212,6 +223,12 @@ public class LockAccessibilityService : AccessibilityService() {
 			visible += Guard.VisibleWindow(Guard.RECENTS, screen, Int.MIN_VALUE, true)
 		}
 		val verdict = this.verrou.guard.evaluate(state, visible, own, screen)
+		if (this.verrou.guard.hasPending() && this.recheck?.isActive != true) {
+			this.recheck = this.scope.launch {
+				delay(1_600L)
+				this@LockAccessibilityService.evaluate()
+			}
+		}
 		val now = SystemClock.elapsedRealtime()
 		if (own.isNotEmpty()) {
 			this.pendingUntil = 0L
@@ -242,6 +259,23 @@ public class LockAccessibilityService : AccessibilityService() {
 			delay(400L)
 			this@LockAccessibilityService.startActivity(LockActivity.intent(this@LockAccessibilityService, target))
 		}
+	}
+
+	private fun foreground(): String? {
+		if (!this.verrou.permissions.hasUsageAccess()) {
+			return null
+		}
+		val now = System.currentTimeMillis()
+		val events = this.getSystemService(UsageStatsManager::class.java).queryEvents(now - 60_000L, now)
+		val event = UsageEvents.Event()
+		var last: String? = null
+		while (events.hasNextEvent()) {
+			events.getNextEvent(event)
+			if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) {
+				last = event.packageName
+			}
+		}
+		return last
 	}
 
 	private fun findRecentsLabels(): Set<String> {

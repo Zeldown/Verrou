@@ -138,7 +138,12 @@ private enum class Stage {
 
 @Composable
 private fun ChooseScreen(step: String?, selected: MutableList<RecoveryMethod>, biometricAvailable: Boolean, deviceSecure: Boolean, onBack: () -> Unit, onContinue: () -> Unit) {
-	SetupScaffold(step, stringResource(R.string.recovery_choose_title), stringResource(R.string.recovery_choose_subtitle), onBack, stringResource(R.string.action_continue), selected.isNotEmpty(), if (selected.isEmpty()) stringResource(R.string.recovery_choose_none) else null, onContinue) {
+	val note = when {
+		selected.isEmpty() -> stringResource(R.string.recovery_choose_none)
+		selected == listOf(RecoveryMethod.BIOMETRIC) -> stringResource(R.string.recovery_biometric_only)
+		else -> null
+	}
+	SetupScaffold(step, stringResource(R.string.recovery_choose_title), stringResource(R.string.recovery_choose_subtitle), onBack, stringResource(R.string.action_continue), selected.isNotEmpty(), note, onContinue) {
 		Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
 			MethodCard(stringResource(R.string.recovery_key), stringResource(R.string.recovery_key_text), stringResource(R.string.recovery_recommended), RecoveryMethod.KEY in selected, true) { selected.toggle(RecoveryMethod.KEY, it) }
 			MethodCard(stringResource(R.string.recovery_questions), stringResource(R.string.recovery_questions_text), null, RecoveryMethod.QUESTIONS in selected, true) { selected.toggle(RecoveryMethod.QUESTIONS, it) }

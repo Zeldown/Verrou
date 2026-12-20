@@ -20,11 +20,9 @@ public class PinHasher(private val keys: KeystoreKeys) {
 	}
 
 	public fun verify(pin: CharArray, record: PinRecord): Boolean {
-		if (pin.size != record.length) {
-			return false
-		}
 		val decoder = Base64.getDecoder()
-		return MessageDigest.isEqual(this.digest(pin, decoder.decode(record.salt)), decoder.decode(record.digest))
+		val matches = MessageDigest.isEqual(this.digest(pin, decoder.decode(record.salt)), decoder.decode(record.digest))
+		return matches && pin.size == record.length
 	}
 
 	private fun digest(pin: CharArray, salt: ByteArray): ByteArray {

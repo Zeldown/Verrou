@@ -49,12 +49,12 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 			return Result.Wrong
 		}
 		return this.attempt(null, JournalType.RECOVERY_QUESTIONS) {
-			questions.zip(answers).all { (question, answer) ->
+			questions.zip(answers).map { (question, answer) ->
 				val normalized = this.verrou.secrets.normalizeAnswer(answer)
 				val valid = this.verrou.hasher.verify(normalized, question.answer)
 				normalized.fill(' ')
 				valid
-			}
+			}.all { it }
 		}
 	}
 

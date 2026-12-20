@@ -163,7 +163,8 @@
 	<string name="recovery_device">Phone code</string>
 	<string name="recovery_device_text">Anyone who knows your phone code can reset your code.</string>
 	<string name="recovery_device_missing">This phone has no screen lock.</string>
-	<string name="recovery_reset_note">Without any of these, the only way back is to erase Verrou\'s data in the phone\'s settings: everything is reset.</string>
+	<string name="recovery_reset_note">Without any of these, the only way back is to uninstall Verrou: everything is reset.</string>
+	<string name="recovery_biometric_only">Adding a fingerprint to the phone turns this method off. Add another one so you never get stuck.</string>
 	<string name="recovery_choose_none">Choose at least one method</string>
 	<string name="recovery_key_title">Write down your recovery key</string>
 	<string name="recovery_key_subtitle">Write it on paper and keep it somewhere safe. It is shown only once.</string>
@@ -209,6 +210,7 @@
 	<string name="limits_recents">Showing an app preview in recent apps, on some phones</string>
 	<string name="limits_elsewhere">Showing a locked app\'s data elsewhere: home screen widgets, launcher search, photo picker, file manager</string>
 	<string name="limits_ongoing">Hiding ongoing notifications: music, calls, navigation</string>
+	<string name="limits_hidden">Detecting apps that hide from accessibility, like some banking apps, without usage access</string>
 	<string name="limits_boot">Opening an app in the first seconds after the phone starts, before Verrou is ready</string>
 	<string name="limits_more_title">Need more?</string>
 	<string name="limits_more_text">Android 15 Private Space hides and encrypts apps at system level. It is much stronger, but apps are reinstalled there without their data.</string>
