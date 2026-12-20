@@ -55,7 +55,7 @@ public class AppCatalog(private val context: Context) {
 		val manager = this.context.packageManager
 		val home = manager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 		val dialer = this.context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
-		val keyboards = this.context.getSystemService(InputMethodManager::class.java)?.inputMethodList?.map { it.packageName }.orEmpty()
+		val keyboards = this.context.getSystemService(InputMethodManager::class.java)?.enabledInputMethodList?.map { it.packageName }.orEmpty()
 		this.excluded = setOfNotNull(this.context.packageName, home, dialer) + keyboards
 		this.checkedAt = now
 		return this.excluded

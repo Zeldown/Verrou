@@ -79,6 +79,7 @@ public class LockAccessibilityService : AccessibilityService() {
 					this@LockAccessibilityService.recents = false
 					this@LockAccessibilityService.shortcuts = false
 					this@LockAccessibilityService.verrou.relockAll()
+					this@LockAccessibilityService.evaluate()
 				}
 				Intent.ACTION_USER_PRESENT -> {
 					this@LockAccessibilityService.verrou.relockAll()
@@ -110,7 +111,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		val provider = if (recentsId == 0) null else ComponentName.unflattenFromString(Resources.getSystem().getString(recentsId))?.packageName
 		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, provider, "com.android.systemui")
 		this.recentsLabels = this.findRecentsLabels()
-		this.keyboards = this.getSystemService(InputMethodManager::class.java).inputMethodList.mapTo(HashSet()) { it.packageName }
+		this.keyboards = this.getSystemService(InputMethodManager::class.java).enabledInputMethodList.mapTo(HashSet()) { it.packageName }
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
 		this.verrou.store.now()
 		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter().apply {
@@ -211,7 +212,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		val visible = ArrayList<Guard.VisibleWindow>()
 		val own = ArrayList<Guard.VisibleWindow>()
 		val windows = this.windows
-		val foreground by lazy { this.foreground() }
+		val resumed by lazy { this.resumed() }
 		if (this.owners.size > 64) {
 			this.owners.keys.retainAll(windows.mapTo(HashSet()) { it.id })
 		}
@@ -221,7 +222,8 @@ public class LockAccessibilityService : AccessibilityService() {
 				continue
 			}
 			val known = window.root?.packageName?.toString() ?: this.owners[window.id].takeIf { application }
-			val packageName = known ?: (if (application && (window.isFocused || window.isActive)) foreground else null) ?: continue
+			val guessed = if (window.isFocused || window.isActive) resumed.firstOrNull() else resumed.getOrNull(1)
+			val packageName = known ?: guessed.takeIf { application } ?: continue
 			if (!application && packageName !in state.locked) {
 				continue
 			}
@@ -302,21 +304,26 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 	}
 
-	private fun foreground(): String? {
+	private fun resumed(): List<String> {
 		if (!this.verrou.permissions.hasUsageAccess()) {
-			return null
+			return emptyList()
 		}
 		val now = System.currentTimeMillis()
 		val events = this.getSystemService(UsageStatsManager::class.java).queryEvents(now - 60_000L, now)
 		val event = UsageEvents.Event()
-		var last: String? = null
+		val activities = LinkedHashMap<String, String>()
 		while (events.hasNextEvent()) {
 			events.getNextEvent(event)
-			if (event.eventType == UsageEvents.Event.ACTIVITY_RESUMED) {
-				last = event.packageName
+			val activity = event.packageName + "/" + event.className
+			when (event.eventType) {
+				UsageEvents.Event.ACTIVITY_RESUMED -> {
+					activities.remove(activity)
+					activities[activity] = event.packageName
+				}
+				UsageEvents.Event.ACTIVITY_PAUSED, UsageEvents.Event.ACTIVITY_STOPPED -> activities.remove(activity)
 			}
 		}
-		return last
+		return activities.values.reversed().distinct().filter { it != this.packageName }
 	}
 
 	private fun findRecentsLabels(): Set<String> {

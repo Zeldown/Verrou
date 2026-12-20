@@ -2,7 +2,10 @@ package dev.verrou.ui
 
 import android.Manifest
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,6 +86,12 @@ public class MainActivity : FragmentActivity() {
 
 	private var recovering: Boolean by mutableStateOf(false)
 
+	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+		override fun onReceive(context: Context, intent: Intent) {
+			this@MainActivity.verrou.screenOff.value = SystemClock.elapsedRealtime()
+		}
+	}
+
 	private val notificationRequest = this.registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -97,6 +107,7 @@ public class MainActivity : FragmentActivity() {
 			this.setRecentsScreenshotEnabled(false)
 		}
 		this.verrou = Verrou.of(this)
+		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
 		this.lifecycleScope.launch {
 			this@MainActivity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
 				this@MainActivity.verrou.screenOff.collect { relocked ->
@@ -141,6 +152,11 @@ public class MainActivity : FragmentActivity() {
 				this.biometrics.authenticate(this.getString(R.string.app_name)) { this.unlockGate() }
 			}
 		}
+	}
+
+	override fun onDestroy() {
+		this.unregisterReceiver(this.screenReceiver)
+		super.onDestroy()
 	}
 
 	override fun onStop() {

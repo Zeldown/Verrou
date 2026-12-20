@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
 import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
@@ -47,7 +48,7 @@ public class LockActivity : FragmentActivity() {
 		this.enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		this.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-		this.setShowWhenLocked(true)
+		this.setShowWhenLocked(this.getSystemService(PowerManager::class.java).isInteractive)
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 			this.window.setHideOverlayWindows(true)
 		} else {
@@ -120,6 +121,7 @@ public class LockActivity : FragmentActivity() {
 
 	override fun onResume() {
 		super.onResume()
+		this.setShowWhenLocked(true)
 		val target = this.target ?: return
 		val state = this.verrou.store.current.value ?: return
 		if (!this.recovering && state.biometric && this.prompted != target && this.biometrics.isAvailable()) {
@@ -136,7 +138,9 @@ public class LockActivity : FragmentActivity() {
 	override fun onStop() {
 		super.onStop()
 		this.verrou.lockWindow.value = null
-		if (!this.isChangingConfigurations) {
+		if (!this.getSystemService(PowerManager::class.java).isInteractive) {
+			this.setShowWhenLocked(false)
+		} else if (!this.isChangingConfigurations) {
 			this.prompted = null
 			this.recovering = false
 			this.finish()
