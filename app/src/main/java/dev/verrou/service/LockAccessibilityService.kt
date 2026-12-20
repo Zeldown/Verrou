@@ -281,7 +281,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			delay(2_100L)
 			this@LockAccessibilityService.evaluate()
 		}
-		if (target != Guard.RECENTS) {
+		if (target != Guard.RECENTS && !verdict.split) {
 			this.startActivity(LockActivity.intent(this, target))
 			return
 		}

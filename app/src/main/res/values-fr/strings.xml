@@ -136,7 +136,7 @@
 	<string name="journal_today">Aujourd\'hui</string>
 	<string name="journal_yesterday">Hier</string>
 	<string name="journal_empty">Rien pour l\'instant.</string>
-	<string name="journal_footer">Le journal reste sur le téléphone et s\'efface après 30 jours.</string>
+	<string name="journal_footer">Le journal reste sur le téléphone et garde les 500 derniers événements.</string>
 	<string name="journal_alert_title">Accessibilité coupée à %1$s</string>
 	<string name="journal_alert_text">Si ce n\'était pas toi, change ton code.</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
@@ -163,7 +163,7 @@
 	<string name="recovery_device">Code du téléphone</string>
 	<string name="recovery_device_text">Quiconque connaît le code du téléphone pourra changer ton code.</string>
 	<string name="recovery_device_missing">Ce téléphone n\'a pas de verrouillage d\'écran.</string>
-	<string name="recovery_reset_note">Sans aucun de ces moyens, le seul retour possible est de désinstaller Verrou : tout est remis à zéro.</string>
+	<string name="recovery_reset_note">Sans aucun de ces moyens, le seul retour possible est de redémarrer le téléphone en mode sans échec et de désinstaller Verrou : tout est remis à zéro.</string>
 	<string name="recovery_biometric_only">Ajouter une empreinte au téléphone désactive ce moyen. Ajoutes-en un autre pour ne jamais rester bloqué.</string>
 	<string name="recovery_device_only">Retirer le verrouillage d\'écran du téléphone désactive ce moyen. Ajoutes-en un autre pour ne jamais rester bloqué.</string>
 	<string name="recovery_choose_none">Choisis au moins un moyen</string>
@@ -187,7 +187,7 @@
 	<string name="recovery_questions_change">Les changer</string>
 	<string name="recovery_flow_title">Récupérer ton code</string>
 	<string name="recovery_flow_subtitle">Choisis un moyen. Tu choisiras ensuite un nouveau code.</string>
-	<string name="recovery_flow_none">Aucun moyen de récupération n\'est configuré. Le seul retour possible est d\'effacer les données de Verrou : Paramètres, Applis, Verrou, Stockage, Effacer les données. Tout sera remis à zéro.</string>
+	<string name="recovery_flow_none">Aucun moyen de récupération ne fonctionne. Le seul retour possible est de redémarrer le téléphone en mode sans échec, puis de désinstaller Verrou ou d\'effacer ses données. Tout sera remis à zéro.</string>
 	<string name="recovery_key_enter">Tape la clé que tu as notée. Les tirets et les espaces ne comptent pas.</string>
 	<string name="recovery_key_label">Clé de secours</string>
 	<string name="recovery_questions_enter">Réponds aux deux questions.</string>
@@ -212,6 +212,7 @@
 	<string name="limits_elsewhere">Montrer les données d\'une appli verrouillée ailleurs : widgets de l\'écran d\'accueil, recherche du lanceur, sélecteur de photos, gestionnaire de fichiers</string>
 	<string name="limits_ongoing">Masquer les notifications permanentes : musique, appels, navigation</string>
 	<string name="limits_hidden">Détecter les applis qui se cachent de l\'accessibilité, comme certaines applis bancaires, sans l\'accès à l\'utilisation</string>
+	<string name="limits_readers">Empêcher un lecteur d\'écran que tu as activé toi-même de lire les fenêtres flottantes, l\'image dans l\'image et les bulles que Verrou couvre</string>
 	<string name="limits_boot">Ouvrir une appli dans les premières secondes après le démarrage du téléphone, avant que Verrou soit prêt</string>
 	<string name="limits_more_title">Besoin de plus ?</string>
 	<string name="limits_more_text">L\'Espace privé d\'Android 15 cache et chiffre des applis au niveau du système. Il est bien plus solide, mais les applis y sont réinstallées sans leurs données.</string>

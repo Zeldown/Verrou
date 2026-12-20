@@ -140,6 +140,8 @@ public class LockActivity : FragmentActivity() {
 		this.verrou.lockWindow.value = null
 		if (!this.getSystemService(PowerManager::class.java).isInteractive) {
 			this.setShowWhenLocked(false)
+			this.prompted = null
+			this.recovering = false
 		} else if (!this.isChangingConfigurations) {
 			this.prompted = null
 			this.recovering = false

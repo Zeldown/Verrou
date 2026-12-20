@@ -36,11 +36,12 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 			window.packageName != this.ownPackage && guarded && !open
 		}
 		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || (!window.application && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
-		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) || it.focused }
+		val split = strict && exposed.any { it.application && !this.fills(it.bounds, screen) }
+		val shielded = own.isNotEmpty() && !split && exposed.none { this.fills(it.bounds, screen) || it.focused }
 		val covers = exposed.flatMap { window ->
 			own.filter { (it.layer > window.layer || it.focused) && it.layer != Int.MAX_VALUE }.fold(listOf(Rect(window.bounds))) { parts, hole -> parts.flatMap { Guard.subtract(it, hole.bounds) } }
 		}
-		return Verdict(covers, blocked.firstOrNull { it.application && (strict || this.fills(it.bounds, screen) || it.focused) }?.packageName, shielded)
+		return Verdict(covers, blocked.firstOrNull { it.application && (strict || this.fills(it.bounds, screen) || it.focused) }?.packageName, shielded, split)
 	}
 
 	@Synchronized
@@ -78,7 +79,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 
 	public data class VisibleWindow(public val packageName: String, public val bounds: Rect, public val layer: Int, public val focused: Boolean, public val application: Boolean = true)
 
-	public data class Verdict(public val covers: List<Rect>, public val target: String?, public val shielded: Boolean)
+	public data class Verdict(public val covers: List<Rect>, public val target: String?, public val shielded: Boolean, public val split: Boolean)
 
 	public companion object {
 		public const val RECENTS: String = "dev.verrou.recents"
