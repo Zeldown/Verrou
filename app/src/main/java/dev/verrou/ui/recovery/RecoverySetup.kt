@@ -84,7 +84,7 @@ internal fun RecoverySetupFlow(
 ) {
 	val existing = current ?: Recovery()
 	var stage by remember { mutableStateOf(Stage.CHOOSE) }
-	val selected = remember { mutableStateListOf<RecoveryMethod>().apply { this.addAll(if (current == null) listOf(RecoveryMethod.KEY) else existing.methods()) } }
+	val selected = remember { mutableStateListOf<RecoveryMethod>().apply { this.addAll(if (current == null) listOf(RecoveryMethod.KEY) else existing.methods().filter { (it != RecoveryMethod.DEVICE || deviceSecure) && (it != RecoveryMethod.BIOMETRIC || biometricAvailable) }) } }
 	var key by remember { mutableStateOf<PinRecord?>(existing.key) }
 	var questions by remember { mutableStateOf(existing.questions) }
 	val finish = {

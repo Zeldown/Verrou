@@ -144,6 +144,7 @@
 	<string name="journal_service">Another accessibility service was turned on</string>
 	<string name="journal_biometric_on">Fingerprint unlock turned on</string>
 	<string name="journal_reinforced_off">Reinforced protection turned off</string>
+	<string name="journal_screen_lock">The phone\'s screen lock was removed: phone code recovery turned off</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -253,6 +254,8 @@
 	<string name="notification_fingerprint_text">Fingerprint unlock is off. Check the fingerprints saved on the phone before turning it back on.</string>
 	<string name="notification_service_title">An accessibility service was turned on</string>
 	<string name="notification_service_text">A screen reader or another tool can now read the screen. Tap to check.</string>
+	<string name="notification_screen_lock_title">Phone code recovery turned off</string>
+	<string name="notification_screen_lock_text">The phone has no screen lock anymore. Check your recovery methods.</string>
 	<string name="notification_interrupted_title">Verrou was stopped</string>
 	<string name="notification_interrupted_text">Someone may have stopped the protection. Tap to check.</string>
 	<string name="notification_new_app_title">%1$s installed</string>

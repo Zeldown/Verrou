@@ -90,6 +90,7 @@ public enum class JournalType {
 	SERVICE_ADDED,
 	BIOMETRIC_ON,
 	REINFORCED_OFF,
+	SCREEN_LOCK_REMOVED,
 }
 
 @Serializable

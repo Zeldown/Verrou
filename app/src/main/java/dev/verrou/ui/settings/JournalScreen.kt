@@ -102,7 +102,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 @Composable
 private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 	val label = entry.packageName?.let { catalog.label(it) }.orEmpty()
-	val bad = entry.type == JournalType.ACCESSIBILITY_OFF || entry.type == JournalType.FAILED_ATTEMPTS || entry.type == JournalType.CLOCK_CHANGED || entry.type == JournalType.PROTECTION_INTERRUPTED || entry.type == JournalType.FINGERPRINT_ADDED || entry.type == JournalType.SERVICE_ADDED || entry.type == JournalType.REINFORCED_OFF
+	val bad = entry.type == JournalType.ACCESSIBILITY_OFF || entry.type == JournalType.FAILED_ATTEMPTS || entry.type == JournalType.CLOCK_CHANGED || entry.type == JournalType.PROTECTION_INTERRUPTED || entry.type == JournalType.FINGERPRINT_ADDED || entry.type == JournalType.SERVICE_ADDED || entry.type == JournalType.REINFORCED_OFF || entry.type == JournalType.SCREEN_LOCK_REMOVED
 	val good = entry.type == JournalType.ACCESSIBILITY_ON || entry.type == JournalType.APP_LOCKED || entry.type == JournalType.PIN_CHANGED
 	val (container, content) = when {
 		bad -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
@@ -110,7 +110,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
 	}
 	val icon: ImageVector = when (entry.type) {
-		JournalType.ACCESSIBILITY_OFF, JournalType.FAILED_ATTEMPTS, JournalType.PROTECTION_INTERRUPTED, JournalType.FINGERPRINT_ADDED, JournalType.SERVICE_ADDED, JournalType.REINFORCED_OFF -> Icons.Close
+		JournalType.ACCESSIBILITY_OFF, JournalType.FAILED_ATTEMPTS, JournalType.PROTECTION_INTERRUPTED, JournalType.FINGERPRINT_ADDED, JournalType.SERVICE_ADDED, JournalType.REINFORCED_OFF, JournalType.SCREEN_LOCK_REMOVED -> Icons.Close
 		JournalType.ACCESSIBILITY_ON -> Icons.Shield
 		JournalType.APP_LOCKED, JournalType.PIN_CHANGED -> Icons.Lock
 		JournalType.NEW_APP -> Icons.Plus
@@ -124,6 +124,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		JournalType.SERVICE_ADDED -> stringResource(R.string.journal_service)
 		JournalType.BIOMETRIC_ON -> stringResource(R.string.journal_biometric_on)
 		JournalType.REINFORCED_OFF -> stringResource(R.string.journal_reinforced_off)
+		JournalType.SCREEN_LOCK_REMOVED -> stringResource(R.string.journal_screen_lock)
 		JournalType.ACCESSIBILITY_ON -> stringResource(R.string.journal_on)
 		JournalType.FAILED_ATTEMPTS -> if (label.isEmpty()) pluralStringResource(R.plurals.journal_failed_app, entry.count, entry.count) else pluralStringResource(R.plurals.journal_failed, entry.count, entry.count, label)
 		JournalType.APP_LOCKED -> stringResource(R.string.journal_locked, label)

@@ -143,6 +143,7 @@
 	<string name="journal_service">Un autre service d\'accessibilité a été activé</string>
 	<string name="journal_biometric_on">Déverrouillage par empreinte activé</string>
 	<string name="journal_reinforced_off">Protection renforcée désactivée</string>
+	<string name="journal_screen_lock">Le verrouillage d\'écran du téléphone a été retiré : récupération par le code du téléphone désactivée</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -252,6 +253,8 @@
 	<string name="notification_fingerprint_text">Le déverrouillage par empreinte est coupé. Vérifie les empreintes du téléphone avant de le réactiver.</string>
 	<string name="notification_service_title">Un service d\'accessibilité a été activé</string>
 	<string name="notification_service_text">Un lecteur d\'écran ou un autre outil peut maintenant lire l\'écran. Touche pour vérifier.</string>
+	<string name="notification_screen_lock_title">Récupération par le code du téléphone désactivée</string>
+	<string name="notification_screen_lock_text">Le téléphone n\'a plus de verrouillage d\'écran. Vérifie tes moyens de récupération.</string>
 	<string name="notification_interrupted_title">Verrou a été arrêté</string>
 	<string name="notification_interrupted_text">Quelqu\'un a peut-être arrêté la protection. Touche pour vérifier.</string>
 	<string name="notification_new_app_title">%1$s installée</string>

@@ -469,7 +469,7 @@ public class MainActivity : FragmentActivity() {
 					shuffle = state.shuffle,
 					unlocker = this.unlocker,
 					packageName = null,
-					onBiometric = if (state.biometric && this.biometrics.isAvailable()) ({ this.biometrics.authenticate(this.getString(R.string.app_name)) { stack[stack.size - 1] = route.next } }) else null,
+					onBiometric = null,
 					onForgot = null,
 					onUnlocked = { stack[stack.size - 1] = route.next },
 				)
