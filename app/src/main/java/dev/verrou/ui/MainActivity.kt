@@ -11,7 +11,9 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.MotionEvent
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -147,6 +149,7 @@ public class MainActivity : FragmentActivity() {
 		val state = this.verrou.store.current.value ?: return
 		if (state.onboarded) {
 			this.verrou.noteAccessibilityOff(this)
+			this.biometrics.check()
 			FallbackService.start(this)
 			if (!this.unlocked && !this.prompted && state.biometric && this.biometrics.isAvailable()) {
 				this.prompted = true
@@ -158,6 +161,13 @@ public class MainActivity : FragmentActivity() {
 	override fun onDestroy() {
 		this.unregisterReceiver(this.screenReceiver)
 		super.onDestroy()
+	}
+
+	override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && event.actionMasked == MotionEvent.ACTION_DOWN && event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0) {
+			Toast.makeText(this, R.string.obscured_touch, Toast.LENGTH_LONG).show()
+		}
+		return super.dispatchTouchEvent(event)
 	}
 
 	override fun onStop() {

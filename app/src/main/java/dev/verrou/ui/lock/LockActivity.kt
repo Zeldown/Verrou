@@ -5,7 +5,9 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.view.MotionEvent
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -18,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import dev.verrou.R
 import dev.verrou.Verrou
 import dev.verrou.data.Palette
 import dev.verrou.data.Recovery
@@ -133,6 +136,13 @@ public class LockActivity : FragmentActivity() {
 	override fun onWindowFocusChanged(hasFocus: Boolean) {
 		super.onWindowFocusChanged(hasFocus)
 		this.verrou.lockWindow.value = if (hasFocus) this.windowManager.currentWindowMetrics.bounds else null
+	}
+
+	override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S && event.actionMasked == MotionEvent.ACTION_DOWN && event.flags and MotionEvent.FLAG_WINDOW_IS_OBSCURED != 0) {
+			Toast.makeText(this, R.string.obscured_touch, Toast.LENGTH_LONG).show()
+		}
+		return super.dispatchTouchEvent(event)
 	}
 
 	override fun onStop() {

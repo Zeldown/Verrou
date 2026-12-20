@@ -17,21 +17,29 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 
 	public fun isAvailable(): Boolean = BiometricManager.from(this.activity).canAuthenticate(BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
 
-	public fun isReady(): Boolean = this.isAvailable() && this.verrou.keys.biometricCipher() != null
+	public fun isReady(): Boolean {
+		if (!this.isAvailable()) {
+			return false
+		}
+		if (this.verrou.keys.biometricCipher() != null) {
+			return true
+		}
+		this.invalidate()
+		return false
+	}
+
+	public fun check() {
+		if (this.verrou.keys.biometricCipher() == null) {
+			this.invalidate()
+		}
+	}
 
 	public fun isDeviceSecure(): Boolean = this.activity.getSystemService(KeyguardManager::class.java).isDeviceSecure
 
 	public fun authenticate(title: String, onSuccess: () -> Unit) {
 		val cipher = this.verrou.keys.biometricCipher()
 		if (cipher == null) {
-			if (this.verrou.store.now().let { it.biometric || it.recovery?.biometric == true }) {
-				Notifications(this.activity).alertFingerprint()
-			}
-			this.verrou.store.launchUpdate { state ->
-				val recovery = state.recovery?.copy(biometric = false)
-				val journal = if (state.biometric || state.recovery?.biometric == true) this.verrou.journal.append(state.journal, JournalType.FINGERPRINT_ADDED, null) else state.journal
-				state.copy(biometric = false, recovery = recovery?.takeIf { it.methods().isNotEmpty() }, journal = journal)
-			}
+			this.invalidate()
 			return
 		}
 		val prompt = BiometricPrompt(this.activity, this.activity.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {
@@ -57,6 +65,18 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 	public fun enroll(title: String, onSuccess: () -> Unit) {
 		this.verrou.keys.createBiometricKey()
 		this.authenticate(title, onSuccess)
+	}
+
+	private fun invalidate() {
+		val state = this.verrou.store.now()
+		if (!state.biometric && state.recovery?.biometric != true) {
+			return
+		}
+		Notifications(this.activity).alertFingerprint()
+		this.verrou.store.launchUpdate { current ->
+			val recovery = current.recovery?.copy(biometric = false)
+			current.copy(biometric = false, recovery = recovery?.takeIf { it.methods().isNotEmpty() }, journal = this.verrou.journal.append(current.journal, JournalType.FINGERPRINT_ADDED, null))
+		}
 	}
 
 	public fun deviceCredential(title: String, onSuccess: () -> Unit) {

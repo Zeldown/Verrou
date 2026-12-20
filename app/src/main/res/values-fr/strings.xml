@@ -221,7 +221,8 @@
 	<string name="lock_subtitle">Saisis ton code</string>
 	<string name="lock_subtitle_biometric">Touche le capteur ou saisis ton code</string>
 	<string name="lock_wrong">Code incorrect</string>
-	<string name="lock_wait">Patiente ou utilise le code du téléphone</string>
+	<string name="lock_wait">Patiente avant de réessayer</string>
+	<string name="obscured_touch">Une autre appli s\'affiche par-dessus l\'écran. Coupe-la pour taper ton code.</string>
 	<string name="lock_too_many">Trop d\'essais</string>
 	<string name="lock_retry_in">Réessaie dans %1$s</string>
 	<string name="lock_forgot">Code oublié ?</string>

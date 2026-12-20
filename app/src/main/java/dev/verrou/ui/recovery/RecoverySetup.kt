@@ -110,7 +110,7 @@ internal fun RecoverySetupFlow(
 				stage = if (RecoveryMethod.KEY in selected) Stage.KEY else if (RecoveryMethod.QUESTIONS in selected) Stage.QUESTIONS else Stage.DONE
 				if (stage == Stage.DONE) finish()
 			}
-			if (RecoveryMethod.BIOMETRIC in selected && !existing.biometric && verrou.keys.biometricCipher() == null) {
+			if (RecoveryMethod.BIOMETRIC in selected && verrou.keys.biometricCipher() == null) {
 				onEnrollBiometric(next)
 			} else {
 				next()
