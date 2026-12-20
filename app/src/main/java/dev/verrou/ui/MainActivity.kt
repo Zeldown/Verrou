@@ -61,6 +61,7 @@ import dev.verrou.ui.settings.LimitsScreen
 import dev.verrou.ui.settings.ScheduleScreen
 import dev.verrou.ui.settings.SettingsScreen
 import dev.verrou.ui.theme.VerrouTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 public class MainActivity : FragmentActivity() {
@@ -113,11 +114,11 @@ public class MainActivity : FragmentActivity() {
 		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
 		this.lifecycleScope.launch {
 			this@MainActivity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-				this@MainActivity.verrou.screenOff.collect { relocked ->
-					if (this@MainActivity.unlocked && relocked > this@MainActivity.unlockedAt) {
-						this@MainActivity.unlocked = false
-						this@MainActivity.prompted = false
-					}
+				this.launch { this@MainActivity.verrou.screenOff.collect { this@MainActivity.relockIfStale() } }
+				this.launch { this@MainActivity.verrou.elsewhere.collect { this@MainActivity.relockIfStale() } }
+				while (true) {
+					delay(5_000L)
+					this@MainActivity.relockIfStale()
 				}
 			}
 		}
@@ -141,11 +142,7 @@ public class MainActivity : FragmentActivity() {
 	override fun onResume() {
 		super.onResume()
 		this.external = false
-		val now = SystemClock.elapsedRealtime()
-		if (this.unlocked && (this.verrou.screenOff.value > this.unlockedAt || this.verrou.elsewhere.value > this.unlockedAt || now - this.unlockedAt > 180_000L)) {
-			this.unlocked = false
-			this.prompted = false
-		}
+		this.relockIfStale()
 		this.refresh()
 		val state = this.verrou.store.current.value ?: return
 		if (state.onboarded) {
@@ -179,6 +176,14 @@ public class MainActivity : FragmentActivity() {
 		}
 		this.recovering = false
 		this.external = false
+	}
+
+	private fun relockIfStale() {
+		val now = SystemClock.elapsedRealtime()
+		if (this.unlocked && (this.verrou.screenOff.value > this.unlockedAt || this.verrou.elsewhere.value > this.unlockedAt || now - this.unlockedAt > 180_000L)) {
+			this.unlocked = false
+			this.prompted = false
+		}
 	}
 
 	private fun refresh() {
@@ -363,7 +368,30 @@ public class MainActivity : FragmentActivity() {
 			BackHandler { stack.removeAt(stack.size - 1) }
 		}
 		val back = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
-		if (state.recovery == null) {
+		var forced by remember { mutableStateOf(false) }
+		var confirmed by remember { mutableStateOf(false) }
+		LaunchedEffect(state.recovery == null) {
+			if (state.recovery == null && !forced) {
+				confirmed = SystemClock.elapsedRealtime() - this@MainActivity.unlockedAt < 30_000L
+				forced = true
+			}
+		}
+		if (forced && !confirmed) {
+			val pin = state.pin ?: return
+			UnlockScreen(
+				title = stringResource(R.string.confirm_code_title),
+				icon = null,
+				pinLength = pin.length,
+				shuffle = state.shuffle,
+				unlocker = this.unlocker,
+				packageName = null,
+				onBiometric = null,
+				onForgot = null,
+				onUnlocked = { confirmed = true },
+			)
+			return
+		}
+		if (forced) {
 			RecoverySetupFlow(
 				verrou = this.verrou,
 				current = null,
@@ -374,6 +402,7 @@ public class MainActivity : FragmentActivity() {
 				onEnrollBiometric = { next -> this.biometrics.enroll(this.getString(R.string.app_name)) { next() } },
 			) { recovery ->
 				this.update { it.copy(recovery = recovery) }
+				forced = false
 			}
 			return
 		}
