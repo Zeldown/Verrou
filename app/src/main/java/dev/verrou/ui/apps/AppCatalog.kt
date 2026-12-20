@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
+import android.telecom.TelecomManager
 import androidx.core.graphics.drawable.toBitmap
 import java.text.Collator
 import java.util.concurrent.ConcurrentHashMap
@@ -25,12 +26,20 @@ public class AppCatalog(private val context: Context) {
 			@Suppress("DEPRECATION")
 			manager.queryIntentActivities(launcher, 0)
 		}
+		val excluded = this@AppCatalog.excluded()
 		activities
 			.map { it.activityInfo.packageName }
 			.distinct()
-			.filter { it != this@AppCatalog.context.packageName }
+			.filter { it !in excluded }
 			.map { App(it, this@AppCatalog.label(it)) }
 			.sortedWith { first, second -> collator.compare(first.label, second.label) }
+	}
+
+	public fun excluded(): Set<String> {
+		val manager = this.context.packageManager
+		val home = manager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+		val dialer = this.context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
+		return setOfNotNull(this.context.packageName, home, dialer)
 	}
 
 	public fun label(packageName: String): String {

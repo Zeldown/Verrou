@@ -149,7 +149,6 @@
 	<string name="journal_pin">Code changé</string>
 	<string name="action_continue">Continuer</string>
 	<string name="lock_recover">Récupérer mon code</string>
-	<string name="lock_recovery_required">Trop d\'essais. Utilise un moyen de récupération.</string>
 	<string name="recovery_choose_title">Si tu oublies ton code</string>
 	<string name="recovery_choose_subtitle">Choisis comment tu pourras revenir. Au moins un moyen ; tu pourras changer plus tard dans les Réglages.</string>
 	<string name="recovery_recommended">Recommandé</string>
@@ -207,6 +206,9 @@
 	<string name="limits_safe_mode">Démarrer le téléphone en mode sans échec</string>
 	<string name="limits_adb">Brancher un ordinateur en mode débogage · Verrou te prévient s\'il est activé</string>
 	<string name="limits_recents">Montrer l\'aperçu d\'une appli dans les récents, sur certains téléphones</string>
+	<string name="limits_elsewhere">Montrer les données d\'une appli verrouillée ailleurs : widgets de l\'écran d\'accueil, recherche du lanceur, sélecteur de photos, gestionnaire de fichiers</string>
+	<string name="limits_ongoing">Masquer les notifications permanentes : musique, appels, navigation</string>
+	<string name="limits_boot">Ouvrir une appli dans les premières secondes après le démarrage du téléphone, avant que Verrou soit prêt</string>
 	<string name="limits_more_title">Besoin de plus ?</string>
 	<string name="limits_more_text">L\'Espace privé d\'Android 15 cache et chiffre des applis au niveau du système. Il est bien plus solide, mais les applis y sont réinstallées sans leurs données.</string>
 	<string name="limits_private_space">Ouvrir les réglages de sécurité</string>

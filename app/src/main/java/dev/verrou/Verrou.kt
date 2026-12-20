@@ -15,6 +15,7 @@ import dev.verrou.security.RecoverySecrets
 import dev.verrou.ui.apps.AppCatalog
 import dev.verrou.util.Permissions
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
 
 public class Verrou(context: Context) {
 
@@ -33,6 +34,8 @@ public class Verrou(context: Context) {
 	public val rules: LockRules = LockRules()
 
 	public val sessions: Sessions = Sessions()
+
+	public val attempts: Mutex = Mutex()
 
 	public val system: SystemApps = SystemApps(context)
 

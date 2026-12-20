@@ -11,7 +11,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 	private val pending: MutableSet<String> = HashSet()
 
 	@Synchronized
-	public fun evaluate(state: VerrouState, windows: List<VisibleWindow>, own: List<Rect>, screen: Rect): Verdict {
+	public fun evaluate(state: VerrouState, windows: List<VisibleWindow>, own: List<VisibleWindow>, screen: Rect): Verdict {
 		val packages = windows.mapTo(HashSet()) { it.packageName }
 		this.pending.removeAll(packages)
 		for (gone in (this.visible - packages) + this.pending.toList()) {
@@ -24,8 +24,9 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		this.visible = packages
 		val now = LocalDateTime.now()
 		val blocked = windows.filter { it.packageName != this.ownPackage && this.isProtected(it.packageName, state, now) && !this.sessions.isOpen(it.packageName, state.relock) }
-		val covers = blocked.map { it.bounds }.filter { bounds -> !this.fills(bounds, screen) || own.none { it.contains(bounds) } }
-		return Verdict(covers, blocked.firstOrNull()?.packageName)
+		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
+		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) }
+		return Verdict(exposed.map { it.bounds }, blocked.firstOrNull { this.fills(it.bounds, screen) }?.packageName, shielded)
 	}
 
 	@Synchronized
@@ -48,9 +49,9 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		return this.rules.isProtected(packageName, state, now)
 	}
 
-	public data class VisibleWindow(public val packageName: String, public val bounds: Rect)
+	public data class VisibleWindow(public val packageName: String, public val bounds: Rect, public val layer: Int)
 
-	public data class Verdict(public val covers: List<Rect>, public val target: String?)
+	public data class Verdict(public val covers: List<Rect>, public val target: String?, public val shielded: Boolean)
 
 	public companion object {
 		public const val RECENTS: String = "dev.verrou.recents"

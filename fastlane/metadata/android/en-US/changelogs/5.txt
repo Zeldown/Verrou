@@ -1,0 +1,1 @@
+Second security audit: your right code is always accepted (nobody can lock you out by failing on purpose), locked apps opened on top of the lock screen are caught, chat heads of locked apps are covered, phone makers' security centers ask for the code, the Phone app and the launcher can no longer be locked, fingerprint recovery is only offered while it works.

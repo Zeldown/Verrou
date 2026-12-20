@@ -13,9 +13,18 @@ public class SystemApps(private val context: Context) {
 
 	private fun resolve(): Set<String> {
 		val manager = this.context.packageManager
+		val own = Uri.fromParts("package", this.context.packageName, null)
 		val intents = listOf(
 			Intent(Settings.ACTION_SETTINGS),
-			Intent(Intent.ACTION_DELETE, Uri.fromParts("package", this.context.packageName, null)),
+			Intent(Intent.ACTION_DELETE, own),
+			Intent(Intent.ACTION_UNINSTALL_PACKAGE, own),
+			Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, own),
+			Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
+			Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+			Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, own),
+			Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
+			Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS),
+			Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS),
 		)
 		val resolved = intents.flatMap { intent ->
 			val activities = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -26,8 +35,26 @@ public class SystemApps(private val context: Context) {
 			}
 			activities.map { it.activityInfo.packageName }
 		}
-		val known = listOf("com.android.settings", "com.google.android.packageinstaller", "com.android.packageinstaller", "com.android.vending").filter { this.installed(it) }
-		return (resolved + known).filter { it != this.context.packageName && it != "android" }.toSet()
+		val known = listOf(
+			"com.android.settings",
+			"com.android.vending",
+			"com.android.packageinstaller",
+			"com.google.android.packageinstaller",
+			"com.miui.securitycenter",
+			"com.samsung.android.lool",
+			"com.samsung.android.sm.devicesecurity",
+			"com.coloros.safecenter",
+			"com.oplus.safecenter",
+			"com.oplus.battery",
+			"com.huawei.systemmanager",
+			"com.hihonor.systemmanager",
+			"com.iqoo.secure",
+			"com.oneplus.security",
+			"com.transsion.phonemaster",
+		).filter { this.installed(it) }
+		val home = manager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+		val excluded = setOfNotNull(this.context.packageName, home, "android", "com.android.systemui")
+		return (resolved + known).filter { it !in excluded }.toSet()
 	}
 
 	private fun installed(packageName: String): Boolean = try {

@@ -20,7 +20,7 @@ Popular app lockers show ads on the lock screen, sell usage data, and still let 
 - **Free for good.** No ads, no subscription, no paid feature. Verrou has no Internet permission, so nothing can leave your phone.
 - **The lock comes first.** A protected app is covered the moment it opens, so its content never shows, even for an instant. Split screen, floating windows, picture-in-picture and bubbles are covered too.
 - **Your code is really protected.** It is hashed with Argon2id and a key kept in your phone's security chip. Fingerprint unlocking is bound to a cryptographic key that Android invalidates if a new fingerprint is added.
-- **No way around the lock.** Growing delays after wrong codes, like Android itself. Changing the phone time does not shorten them. The lock screen blocks screenshots, screen recording and overlays, and offers no link, ad or shortcut out.
+- **No way around the lock.** Growing delays after wrong codes, like Android itself, up to one hour between attempts; your right code is always accepted, so nobody can lock you out by failing on purpose. Changing the phone time does not shorten them. The lock screen blocks screenshots, screen recording and overlays, and offers no link, ad or shortcut out.
 - **Can't be turned off behind your back.** Reinforced protection, on by default, asks for your code to open Settings, the uninstaller and the Play Store, so nobody can stop, wipe or uninstall Verrou without it. If Verrou is stopped anyway, it warns you as soon as it is back.
 - **Forgot your code? You choose how to get back in.** A recovery key to write on paper, two security questions you write yourself, your fingerprint or your phone code: pick at least one when you set Verrou up. Recovery attempts are limited, and your own code does not reset their counter. No account, nothing online.
 - **Honest about its limits.** Verrou tells you what no app without root can prevent, records it in its journal, and points you to Android's Private Space when you need stronger isolation.
@@ -75,7 +75,7 @@ No Internet, no camera, no location, no contacts.
 
 ## Limits
 
-No app without root can stop someone who knows your phone code from starting the phone in safe mode, where no third-party app runs, or plugging it into a computer in debugging mode. Verrou warns you when USB debugging is on, and tells you when it comes back if it was stopped. Verrou does not cover home screen widgets, external displays, or the sound of an app that is already playing either. For stronger isolation, use Android 15's Private Space.
+No app without root can stop someone who knows your phone code from starting the phone in safe mode, where no third-party app runs, or plugging it into a computer in debugging mode. Verrou warns you when USB debugging is on, and tells you when it comes back if it was stopped. Verrou does not cover a locked app's data shown elsewhere (home screen widgets, launcher search, photo picker, file manager), ongoing notifications (music, calls, navigation), the first seconds after the phone starts, external displays, or the sound of an app that is already playing either. For stronger isolation, use Android 15's Private Space.
 
 If you turn reinforced protection off, anyone can erase Verrou's data from the phone's settings (Settings, Apps, Verrou, Storage, Clear data): everything is reset.
 

@@ -8,18 +8,24 @@ import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
 import dev.verrou.R
 import dev.verrou.Verrou
+import dev.verrou.ui.recovery.methods
 import java.security.GeneralSecurityException
 
 public class Biometrics(private val activity: FragmentActivity, private val verrou: Verrou) {
 
 	public fun isAvailable(): Boolean = BiometricManager.from(this.activity).canAuthenticate(BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
 
+	public fun isReady(): Boolean = this.isAvailable() && this.verrou.keys.biometricCipher() != null
+
 	public fun isDeviceSecure(): Boolean = this.activity.getSystemService(KeyguardManager::class.java).isDeviceSecure
 
 	public fun authenticate(title: String, onSuccess: () -> Unit) {
 		val cipher = this.verrou.keys.biometricCipher()
 		if (cipher == null) {
-			this.verrou.store.launchUpdate { it.copy(biometric = false) }
+			this.verrou.store.launchUpdate { state ->
+				val recovery = state.recovery?.copy(biometric = false)
+				state.copy(biometric = false, recovery = recovery?.takeIf { it.methods().isNotEmpty() })
+			}
 			return
 		}
 		val prompt = BiometricPrompt(this.activity, this.activity.mainExecutor, object : BiometricPrompt.AuthenticationCallback() {

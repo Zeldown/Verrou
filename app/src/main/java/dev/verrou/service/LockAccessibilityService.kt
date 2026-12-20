@@ -178,31 +178,35 @@ public class LockAccessibilityService : AccessibilityService() {
 			return
 		}
 		val visible = ArrayList<Guard.VisibleWindow>()
-		val own = ArrayList<Rect>()
+		val own = ArrayList<Guard.VisibleWindow>()
 		val windows = this.windows
 		if (this.owners.size > 64) {
 			this.owners.keys.retainAll(windows.mapTo(HashSet()) { it.id })
 		}
 		for (window in windows) {
-			if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION) {
+			val application = window.type == AccessibilityWindowInfo.TYPE_APPLICATION
+			if (!application && window.type != AccessibilityWindowInfo.TYPE_SYSTEM) {
 				continue
 			}
-			val packageName = window.root?.packageName?.toString() ?: this.owners[window.id] ?: continue
+			val packageName = window.root?.packageName?.toString() ?: this.owners[window.id].takeIf { application } ?: continue
+			if (!application && packageName !in state.locked) {
+				continue
+			}
 			val bounds = Rect()
 			window.getBoundsInScreen(bounds)
 			if (packageName == this.packageName) {
-				own += bounds
+				own += Guard.VisibleWindow(packageName, bounds, window.layer)
 			} else {
-				visible += Guard.VisibleWindow(packageName, bounds)
+				visible += Guard.VisibleWindow(packageName, bounds, window.layer)
 			}
 		}
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
-		this.verrou.lockWindow.value?.let { own += it }
+		this.verrou.lockWindow.value?.let { own += Guard.VisibleWindow(this.packageName, it, Int.MAX_VALUE) }
 		if (opening != null && opening != this.packageName && visible.none { it.packageName == opening }) {
-			visible += Guard.VisibleWindow(opening, screen)
+			visible += Guard.VisibleWindow(opening, screen, Int.MIN_VALUE)
 		}
 		if (this.recents) {
-			visible += Guard.VisibleWindow(Guard.RECENTS, screen)
+			visible += Guard.VisibleWindow(Guard.RECENTS, screen, Int.MIN_VALUE)
 		}
 		val verdict = this.verrou.guard.evaluate(state, visible, own, screen)
 		val now = SystemClock.elapsedRealtime()
@@ -212,7 +216,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		val waiting = verdict.target == null && now < this.pendingUntil && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, state.relock) } == true
 		this.cover.show(if (waiting) listOf(screen) else verdict.covers)
 		val target = verdict.target ?: return
-		if (own.isNotEmpty() && target == this.lastTarget) {
+		if (verdict.shielded && target == this.lastTarget) {
 			return
 		}
 		if (target == this.lastTarget && now - this.lastLaunch < 700L) {

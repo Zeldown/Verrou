@@ -54,7 +54,6 @@ internal fun UnlockScreen(
 	icon: Bitmap?,
 	pinLength: Int,
 	shuffle: Boolean,
-	failures: Int,
 	unlocker: Unlocker,
 	packageName: String?,
 	onBiometric: (() -> Unit)?,
@@ -65,7 +64,6 @@ internal fun UnlockScreen(
 	var error by remember { mutableStateOf(false) }
 	var busy by remember { mutableStateOf(false) }
 	var remaining by remember { mutableLongStateOf(0L) }
-	var deviceRequired by remember(failures) { mutableStateOf(failures >= 20) }
 	val scope = rememberCoroutineScope()
 	val view = LocalView.current
 	LaunchedEffect(Unit) {
@@ -77,7 +75,7 @@ internal fun UnlockScreen(
 			remaining = maxOf(0L, remaining - 1_000L)
 		}
 	}
-	val blocked = remaining > 0L || deviceRequired
+	val blocked = remaining > 0L
 	val submit: () -> Unit = {
 		busy = true
 		val pin = entered.toCharArray()
@@ -92,10 +90,6 @@ internal fun UnlockScreen(
 				}
 				Unlocker.Result.Wrong -> {
 					error = true
-					view.performHapticFeedback(HapticFeedbackConstants.REJECT)
-				}
-				Unlocker.Result.RecoveryRequired -> {
-					deviceRequired = true
 					view.performHapticFeedback(HapticFeedbackConstants.REJECT)
 				}
 				is Unlocker.Result.LockedOut -> {
@@ -128,7 +122,6 @@ internal fun UnlockScreen(
 		}
 		Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 16.dp))
 		val subtitle = when {
-			deviceRequired -> stringResource(R.string.lock_recovery_required)
 			remaining > 0L -> stringResource(R.string.lock_wait)
 			error -> stringResource(R.string.lock_wrong)
 			onBiometric != null && !blocked -> stringResource(R.string.lock_subtitle_biometric)
@@ -161,7 +154,7 @@ internal fun UnlockScreen(
 					Text(stringResource(R.string.lock_retry_in, formatDuration(remaining)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
 				}
 			}
-		} else if (!deviceRequired) {
+		} else {
 			PinDots(entered.size, pinLength, error, Modifier.padding(top = 48.dp))
 		}
 		Spacer(Modifier.weight(1F))

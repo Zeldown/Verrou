@@ -276,7 +276,7 @@ public class MainActivity : FragmentActivity() {
 			RecoveryFlow(
 				recovery = state.recovery ?: Recovery(),
 				unlocker = this.unlocker,
-				biometricReady = this.biometrics.isAvailable(),
+				biometricReady = this.biometrics.isReady(),
 				deviceSecure = this.biometrics.isDeviceSecure(),
 				onBiometric = { ok -> this.biometrics.authenticate(this.getString(R.string.app_name)) { ok() } },
 				onDeviceCredential = { ok -> this.biometrics.deviceCredential(this.getString(R.string.app_name)) { ok() } },
@@ -296,7 +296,6 @@ public class MainActivity : FragmentActivity() {
 			icon = null,
 			pinLength = pin.length,
 			shuffle = state.shuffle,
-			failures = state.failures,
 			unlocker = this.unlocker,
 			packageName = null,
 			onBiometric = if (state.biometric && this.biometrics.isAvailable()) ({ this.biometrics.authenticate(this.getString(R.string.app_name)) { this.unlockGate() } }) else null,
@@ -361,7 +360,7 @@ public class MainActivity : FragmentActivity() {
 				onRecovery = { stack += Route.Confirm(Route.Recovery) },
 				onFallback = { this.openExternal(this.verrou.permissions.usageAccessIntent()) },
 				onLimits = { stack += Route.Limits },
-				onSource = { this.openExternal(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Zeldown/Verrou"))) },
+				onSource = { this.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Zeldown/Verrou"))) },
 			)
 			Route.Journal -> JournalScreen(state.journal, this.verrou.catalog) { back() }
 			Route.Limits -> LimitsScreen(Build.VERSION.SDK_INT >= 35, onBack = { back() }, onPrivateSpace = { this.openExternal(Intent(Settings.ACTION_SECURITY_SETTINGS)) })
@@ -373,7 +372,6 @@ public class MainActivity : FragmentActivity() {
 					icon = null,
 					pinLength = pin.length,
 					shuffle = state.shuffle,
-					failures = state.failures,
 					unlocker = this.unlocker,
 					packageName = null,
 					onBiometric = if (state.biometric && this.biometrics.isAvailable()) ({ this.biometrics.authenticate(this.getString(R.string.app_name)) { stack[stack.size - 1] = route.next } }) else null,

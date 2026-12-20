@@ -150,7 +150,6 @@
 	<string name="journal_pin">Code changed</string>
 	<string name="action_continue">Continue</string>
 	<string name="lock_recover">Recover my code</string>
-	<string name="lock_recovery_required">Too many attempts. Use a recovery method.</string>
 	<string name="recovery_choose_title">If you forget your code</string>
 	<string name="recovery_choose_subtitle">Choose how you will get back in. Pick at least one; you can change this later in Settings.</string>
 	<string name="recovery_recommended">Recommended</string>
@@ -208,6 +207,9 @@
 	<string name="limits_safe_mode">Starting the phone in safe mode</string>
 	<string name="limits_adb">Plugging in a computer in debugging mode · Verrou warns you if it is on</string>
 	<string name="limits_recents">Showing an app preview in recent apps, on some phones</string>
+	<string name="limits_elsewhere">Showing a locked app\'s data elsewhere: home screen widgets, launcher search, photo picker, file manager</string>
+	<string name="limits_ongoing">Hiding ongoing notifications: music, calls, navigation</string>
+	<string name="limits_boot">Opening an app in the first seconds after the phone starts, before Verrou is ready</string>
 	<string name="limits_more_title">Need more?</string>
 	<string name="limits_more_text">Android 15 Private Space hides and encrypts apps at system level. It is much stronger, but apps are reinstalled there without their data.</string>
 	<string name="limits_private_space">Open security settings</string>

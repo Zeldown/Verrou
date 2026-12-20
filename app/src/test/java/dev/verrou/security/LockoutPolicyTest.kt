@@ -28,9 +28,9 @@ public class LockoutPolicyTest {
 	}
 
 	@Test
-	public fun recoveryAfterTwentyFailures() {
-		assertFalse(this.policy.requiresRecovery(19))
-		assertTrue(this.policy.requiresRecovery(20))
+	public fun delayStaysAtOneHourAfterManyFailures() {
+		assertEquals(3_600_000L, this.policy.delayAfter(20))
+		assertEquals(3_600_000L, this.policy.delayAfter(500))
 	}
 
 	@Test

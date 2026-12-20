@@ -74,7 +74,7 @@ public class LockActivity : FragmentActivity() {
 						RecoveryFlow(
 							recovery = current.recovery ?: Recovery(),
 							unlocker = this.unlocker,
-							biometricReady = this.biometrics.isAvailable(),
+							biometricReady = this.biometrics.isReady(),
 							deviceSecure = this.biometrics.isDeviceSecure(),
 							onBiometric = { ok -> this.biometrics.authenticate(this.title(target)) { ok() } },
 							onDeviceCredential = { ok -> this.biometrics.deviceCredential(this.title(target)) { ok() } },
@@ -95,7 +95,6 @@ public class LockActivity : FragmentActivity() {
 							icon = if (target == Guard.RECENTS) null else this.verrou.catalog.icon(target),
 							pinLength = pin.length,
 							shuffle = current.shuffle,
-							failures = current.failures,
 							unlocker = this.unlocker,
 							packageName = target,
 							onBiometric = if (biometric) ({ this.promptBiometric(target) }) else null,
@@ -116,13 +115,17 @@ public class LockActivity : FragmentActivity() {
 
 	override fun onResume() {
 		super.onResume()
-		this.verrou.lockWindow.value = this.windowManager.currentWindowMetrics.bounds
 		val target = this.target ?: return
 		val state = this.verrou.store.current.value ?: return
 		if (!this.recovering && state.biometric && this.prompted != target && this.biometrics.isAvailable()) {
 			this.prompted = target
 			this.promptBiometric(target)
 		}
+	}
+
+	override fun onWindowFocusChanged(hasFocus: Boolean) {
+		super.onWindowFocusChanged(hasFocus)
+		this.verrou.lockWindow.value = if (hasFocus) this.windowManager.currentWindowMetrics.bounds else null
 	}
 
 	override fun onStop() {
