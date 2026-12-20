@@ -9,6 +9,8 @@ import android.os.SystemClock
 import android.telecom.TelecomManager
 import android.view.inputmethod.InputMethodManager
 import androidx.core.graphics.drawable.toBitmap
+import dev.verrou.R
+import dev.verrou.lock.Guard
 import java.text.Collator
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +59,10 @@ public class AppCatalog(private val context: Context) {
 	}
 
 	public fun label(packageName: String): String {
+		when (packageName) {
+			Guard.RECENTS -> return this.context.getString(R.string.recents_label)
+			Guard.SHORTCUTS -> return this.context.getString(R.string.shortcuts_label)
+		}
 		val manager = this.context.packageManager
 		return try {
 			manager.getApplicationLabel(manager.getApplicationInfo(packageName, 0)).toString()

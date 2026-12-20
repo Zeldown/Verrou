@@ -12,7 +12,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 	private val pending: MutableSet<String> = HashSet()
 
 	@Synchronized
-	public fun evaluate(state: VerrouState, windows: List<VisibleWindow>, own: List<VisibleWindow>, screen: Rect, hold: Boolean): Verdict {
+	public fun evaluate(state: VerrouState, windows: List<VisibleWindow>, own: List<VisibleWindow>, screen: Rect, hold: Boolean, strict: Boolean): Verdict {
 		val packages = windows.filter { it.application }.mapTo(HashSet()) { it.packageName }
 		this.pending.removeAll(packages)
 		if (hold) {
@@ -34,7 +34,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		}
 		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
 		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) }
-		return Verdict(exposed.map { it.bounds }, blocked.firstOrNull { this.fills(it.bounds, screen) || it.focused }?.packageName, shielded)
+		return Verdict(exposed.map { it.bounds }, blocked.firstOrNull { strict || this.fills(it.bounds, screen) || it.focused }?.packageName, shielded)
 	}
 
 	@Synchronized
@@ -46,7 +46,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		this.pending.clear()
 	}
 
-	public fun relock(packageName: String, state: VerrouState): RelockMode = if (this.isReinforced(state) && (packageName in this.system() || packageName in Guard.PERMISSION_CONTROLLERS)) RelockMode.LEAVE else state.relock
+	public fun relock(packageName: String, state: VerrouState): RelockMode = if (this.isReinforced(state) && (packageName in this.system() || packageName in Guard.PERMISSION_CONTROLLERS || packageName == Guard.SHORTCUTS)) RelockMode.LEAVE else state.relock
 
 	public fun isActive(state: VerrouState): Boolean = state.locked.isNotEmpty() || (state.onboarded && state.reinforced)
 
@@ -57,6 +57,9 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 	private fun isProtected(packageName: String, state: VerrouState, now: LocalDateTime): Boolean {
 		if (packageName == Guard.RECENTS) {
 			return state.lockRecents && this.isActive(state)
+		}
+		if (packageName == Guard.SHORTCUTS) {
+			return this.isReinforced(state)
 		}
 		if (this.isReinforced(state) && packageName in this.system()) {
 			return true
@@ -70,6 +73,8 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 
 	public companion object {
 		public const val RECENTS: String = "dev.verrou.recents"
+
+		public const val SHORTCUTS: String = "dev.verrou.shortcuts"
 
 		public val PERMISSION_CONTROLLERS: Set<String> = setOf("com.android.permissioncontroller", "com.google.android.permissioncontroller")
 

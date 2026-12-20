@@ -80,7 +80,7 @@ public class NotificationGuardService : NotificationListenerService() {
 			return
 		}
 		val state = this.verrou.store.current.value ?: return
-		if (packageName !in state.hiddenNotifications || !this.verrou.rules.isProtected(packageName, state, LocalDateTime.now()) || this.verrou.sessions.isOpen(packageName, state.relock)) {
+		if (packageName !in state.hiddenNotifications || packageName in this.verrou.catalog.excluded() || !this.verrou.rules.isProtected(packageName, state, LocalDateTime.now()) || this.verrou.sessions.isOpen(packageName, state.relock)) {
 			return
 		}
 		try {

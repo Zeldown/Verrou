@@ -43,6 +43,8 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private var recents: Boolean = false
 
+	private var shortcuts: Boolean = false
+
 	private var lastLaunch: Long = 0L
 
 	private var lastTarget: String? = null
@@ -73,6 +75,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			when (intent.action) {
 				Intent.ACTION_SCREEN_OFF, Intent.ACTION_DREAMING_STARTED -> {
 					this@LockAccessibilityService.recents = false
+					this@LockAccessibilityService.shortcuts = false
 					this@LockAccessibilityService.verrou.relockAll()
 				}
 				Intent.ACTION_USER_PRESENT -> {
@@ -155,6 +158,11 @@ public class LockAccessibilityService : AccessibilityService() {
 			} else if (name.isNotEmpty() && !name.startsWith("android.widget") && !name.startsWith("android.app.Dialog")) {
 				this.recents = false
 			}
+			if (name.endsWith("AccessibilityShortcutChooserActivity") || name.endsWith("AccessibilityButtonChooserActivity")) {
+				this.shortcuts = true
+			} else if (name.isNotEmpty() && !name.startsWith("android.widget") && !name.startsWith("android.app.Dialog")) {
+				this.shortcuts = false
+			}
 		}
 		this.evaluate(if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) event.packageName?.toString() else null)
 	}
@@ -234,8 +242,12 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (this.recents) {
 			visible += Guard.VisibleWindow(Guard.RECENTS, screen, Int.MIN_VALUE, true)
 		}
+		if (this.shortcuts) {
+			visible += Guard.VisibleWindow(Guard.SHORTCUTS, screen, Int.MIN_VALUE, true)
+		}
+		val strict = Settings.Secure.getString(this.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':').any { it.isNotBlank() && !it.startsWith(this.packageName + "/") }
 		val focused = (visible + own).firstOrNull { it.application && it.focused }?.packageName
-		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, focused == null || focused in Guard.SHEETS)
+		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, focused == null || focused in Guard.SHEETS, strict)
 		if (this.verrou.guard.hasPending() && this.recheck?.isActive != true) {
 			this.recheck = this.scope.launch {
 				delay(1_600L)

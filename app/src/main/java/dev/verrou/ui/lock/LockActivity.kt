@@ -17,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
-import dev.verrou.R
 import dev.verrou.Verrou
 import dev.verrou.data.Recovery
 import dev.verrou.data.Palette
@@ -94,7 +93,7 @@ public class LockActivity : FragmentActivity() {
 					key(target) {
 						UnlockScreen(
 							title = this.title(target),
-							icon = if (target == Guard.RECENTS) null else this.verrou.catalog.icon(target),
+							icon = if (target == Guard.RECENTS || target == Guard.SHORTCUTS) null else this.verrou.catalog.icon(target),
 							pinLength = pin.length,
 							shuffle = current.shuffle,
 							unlocker = this.unlocker,
@@ -140,7 +139,7 @@ public class LockActivity : FragmentActivity() {
 		}
 	}
 
-	private fun title(target: String): String = if (target == Guard.RECENTS) this.getString(R.string.recents_label) else this.verrou.catalog.label(target)
+	private fun title(target: String): String = this.verrou.catalog.label(target)
 
 	private fun promptBiometric(target: String) {
 		this.biometrics.authenticate(this.title(target)) {

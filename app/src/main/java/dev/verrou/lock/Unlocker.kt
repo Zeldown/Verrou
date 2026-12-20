@@ -63,7 +63,8 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		if (remaining > 0L) {
 			return@withLock Result.LockedOut(remaining)
 		}
-		if (recovery != null) {
+		val key = recovery == JournalType.RECOVERY_KEY
+		if (recovery != null && !key) {
 			val capped = this.recoveryRemaining()
 			if (capped > 0L) {
 				return@withLock Result.LockedOut(capped)
@@ -72,7 +73,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		val boot = this.bootCount()
 		val now = SystemClock.elapsedRealtime()
 		val before = this.verrou.store.now()
-		val updated = this.verrou.store.update { state ->
+		val updated = if (key) before else this.verrou.store.update { state ->
 			if (recovery != null) {
 				val recoveryFailures = state.recoveryFailures + 1
 				val capped = this.verrou.lockout.recoveryCapped(recoveryFailures)
@@ -83,7 +84,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 				state.copy(failures = failures, lockout = if (delay > 0L) Lockout(now + delay, boot, delay) else null)
 			}
 		}
-		val charged = if (recovery != null) updated.recoveryFailures > before.recoveryFailures else updated.failures > before.failures
+		val charged = key || if (recovery != null) updated.recoveryFailures > before.recoveryFailures else updated.failures > before.failures
 		if (!charged) {
 			return@withLock Result.LockedOut(60_000L)
 		}

@@ -224,6 +224,7 @@
 	<string name="lock_use_code">Utiliser le code</string>
 	<string name="lock_device_credential_subtitle">Confirme avec le code du téléphone</string>
 	<string name="recents_label">Applis récentes</string>
+	<string name="shortcuts_label">Raccourci d\'accessibilité</string>
 	<string name="pin_biometric">Empreinte</string>
 	<string name="pin_delete">Effacer</string>
 	<string name="pin_confirm">Valider</string>

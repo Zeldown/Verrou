@@ -225,6 +225,7 @@
 	<string name="lock_use_code">Use the code</string>
 	<string name="lock_device_credential_subtitle">Confirm with your phone code</string>
 	<string name="recents_label">Recent apps</string>
+	<string name="shortcuts_label">Accessibility shortcut</string>
 	<string name="pin_biometric">Fingerprint</string>
 	<string name="pin_delete">Delete</string>
 	<string name="pin_confirm">Confirm</string>
