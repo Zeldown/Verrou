@@ -113,22 +113,23 @@ internal fun UnlockScreen(
 			.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 16.dp),
 		horizontalAlignment = Alignment.CenterHorizontally,
 	) {
-		Box(
-			modifier = Modifier
-				.size(64.dp)
-				.clip(RoundedCornerShape(20.dp))
-				.background(MaterialTheme.colorScheme.primary),
-			contentAlignment = Alignment.Center,
-		) {
-			if (icon != null) {
-				Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(64.dp))
-			} else {
+		if (icon != null) {
+			Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(64.dp))
+		} else {
+			Box(
+				modifier = Modifier
+					.size(64.dp)
+					.clip(RoundedCornerShape(20.dp))
+					.background(MaterialTheme.colorScheme.primary),
+				contentAlignment = Alignment.Center,
+			) {
 				Icon(Icons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(32.dp))
 			}
 		}
 		Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 16.dp))
 		val subtitle = when {
 			deviceRequired -> stringResource(R.string.lock_device_required)
+			remaining > 0L -> stringResource(R.string.lock_wait)
 			error -> stringResource(R.string.lock_wrong)
 			onBiometric != null && !blocked -> stringResource(R.string.lock_subtitle_biometric)
 			else -> stringResource(R.string.lock_subtitle)

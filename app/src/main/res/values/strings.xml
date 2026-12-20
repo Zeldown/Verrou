@@ -141,6 +141,7 @@
 	<string name="lock_subtitle">Enter your code</string>
 	<string name="lock_subtitle_biometric">Touch the sensor or enter your code</string>
 	<string name="lock_wrong">Wrong code</string>
+	<string name="lock_wait">Wait, or use your phone code</string>
 	<string name="lock_too_many">Too many attempts</string>
 	<string name="lock_retry_in">Try again in %1$s</string>
 	<string name="lock_device_required">Too many attempts. Use your phone code.</string>

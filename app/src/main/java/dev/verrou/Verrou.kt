@@ -1,6 +1,7 @@
 package dev.verrou
 
 import android.content.Context
+import android.graphics.Rect
 import dev.verrou.data.Journal
 import dev.verrou.data.StateStore
 import dev.verrou.lock.Guard
@@ -36,6 +37,8 @@ public class Verrou(context: Context) {
 	public val catalog: AppCatalog = AppCatalog(context)
 
 	public val accessibilityActive: MutableStateFlow<Boolean> = MutableStateFlow(false)
+
+	public val lockWindow: MutableStateFlow<Rect?> = MutableStateFlow(null)
 
 	public companion object {
 		public fun of(context: Context): Verrou = (context.applicationContext as VerrouApplication).verrou

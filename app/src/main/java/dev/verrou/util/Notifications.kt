@@ -36,7 +36,7 @@ public class Notifications(private val context: Context) {
 		.build()
 
 	public fun alertAccessibilityOff() {
-		this.notify(1, Notification.Builder(this.context, "alerts")
+		this.notify(2, Notification.Builder(this.context, "alerts")
 			.setSmallIcon(R.drawable.ic_lock)
 			.setContentTitle(this.context.getString(R.string.notification_off_title))
 			.setContentText(this.context.getString(R.string.notification_off_text))

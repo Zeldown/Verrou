@@ -87,6 +87,7 @@ public class LockActivity : FragmentActivity() {
 
 	override fun onResume() {
 		super.onResume()
+		this.verrou.lockWindow.value = this.windowManager.currentWindowMetrics.bounds
 		val target = this.target ?: return
 		val state = this.verrou.store.current.value ?: return
 		if (state.biometric && this.prompted != target && this.biometrics.isAvailable() && state.failures < 20) {
@@ -97,6 +98,7 @@ public class LockActivity : FragmentActivity() {
 
 	override fun onStop() {
 		super.onStop()
+		this.verrou.lockWindow.value = null
 		if (!this.isChangingConfigurations) {
 			this.prompted = null
 			this.finish()

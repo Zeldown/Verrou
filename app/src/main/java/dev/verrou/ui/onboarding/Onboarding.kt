@@ -198,6 +198,7 @@ internal class PermissionState(
 @Composable
 internal fun PermissionsScreen(
 	state: PermissionState,
+	steps: Int,
 	onBack: () -> Unit,
 	onAccessibility: () -> Unit,
 	onOverlay: () -> Unit,
@@ -219,7 +220,7 @@ internal fun PermissionsScreen(
 				Icon(Icons.Back, contentDescription = stringResource(R.string.action_back))
 			}
 			Spacer(Modifier.weight(1F))
-			Text(stringResource(R.string.onboarding_step, 3, 3), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+			Text(stringResource(R.string.onboarding_step, steps, steps), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 		}
 		Column(modifier = Modifier.weight(1F).verticalScroll(rememberScrollState())) {
 			Text(stringResource(R.string.permissions_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 24.dp).semantics { this.heading() })

@@ -5,6 +5,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Rect
 import android.os.SystemClock
 import android.view.WindowManager
@@ -20,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
@@ -36,6 +40,21 @@ public class LockAccessibilityService : AccessibilityService() {
 	private var lastLaunch: Long = 0L
 
 	private var lastTarget: String? = null
+
+	private val owners: HashMap<Int, String> = HashMap()
+
+	private val reopenRecents: (String) -> Unit = { packageName ->
+		if (packageName == Guard.RECENTS) {
+			this.scope.launch {
+				delay(300L)
+				this@LockAccessibilityService.performGlobalAction(AccessibilityService.GLOBAL_ACTION_RECENTS)
+			}
+		}
+	}
+
+	private var pendingUntil: Long = 0L
+
+	private var recentsLabels: Set<String> = emptySet()
 
 	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 		override fun onReceive(context: Context, intent: Intent) {
@@ -65,6 +84,8 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.verrou = Verrou.of(this)
 		this.cover = CoverOverlay(this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
 		this.verrou.accessibilityActive.value = true
+		this.recentsLabels = this.findRecentsLabels()
+		this.verrou.sessions.onAuthorize(this.reopenRecents)
 		this.verrou.store.now()
 		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter().apply {
 			this.addAction(Intent.ACTION_SCREEN_OFF)
@@ -82,18 +103,22 @@ public class LockAccessibilityService : AccessibilityService() {
 			}
 		}
 		this.scope.launch { this@LockAccessibilityService.verrou.store.current.filterNotNull().collect { this@LockAccessibilityService.evaluate() } }
+		this.scope.launch { this@LockAccessibilityService.verrou.lockWindow.collect { this@LockAccessibilityService.evaluate() } }
 	}
 
 	override fun onAccessibilityEvent(event: AccessibilityEvent) {
+		if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.windowId != -1) {
+			event.packageName?.toString()?.let { this.owners[event.windowId] = it }
+		}
 		if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
 			val name = event.className?.toString().orEmpty()
-			if (event.packageName?.toString() != this.packageName && (name.contains("Recents") || name.contains("Overview"))) {
+			if (event.packageName?.toString() != this.packageName && (name.contains("Recents") || name.contains("Overview") || event.text.any { it.toString() in this.recentsLabels })) {
 				this.recents = true
 			} else if (name.isNotEmpty() && !name.startsWith("android.widget") && !name.startsWith("android.app.Dialog")) {
 				this.recents = false
 			}
 		}
-		this.evaluate()
+		this.evaluate(if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) event.packageName?.toString() else null)
 	}
 
 	override fun onInterrupt() {
@@ -114,6 +139,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			return
 		}
 		this.verrou.accessibilityActive.value = false
+		this.verrou.sessions.removeOnAuthorize(this.reopenRecents)
 		this.cover.hide()
 		this.scope.cancel()
 		this.unregisterReceiver(this.screenReceiver)
@@ -123,7 +149,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		FallbackService.start(this)
 	}
 
-	private fun evaluate() {
+	private fun evaluate(opening: String? = null) {
 		if (!this::verrou.isInitialized) {
 			return
 		}
@@ -134,11 +160,15 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		val visible = ArrayList<Guard.VisibleWindow>()
 		val own = ArrayList<Rect>()
-		for (window in this.windows) {
+		val windows = this.windows
+		if (this.owners.size > 64) {
+			this.owners.keys.retainAll(windows.mapTo(HashSet()) { it.id })
+		}
+		for (window in windows) {
 			if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION) {
 				continue
 			}
-			val packageName = window.root?.packageName?.toString() ?: continue
+			val packageName = window.root?.packageName?.toString() ?: this.owners[window.id] ?: continue
 			val bounds = Rect()
 			window.getBoundsInScreen(bounds)
 			if (packageName == this.packageName) {
@@ -147,13 +177,22 @@ public class LockAccessibilityService : AccessibilityService() {
 				visible += Guard.VisibleWindow(packageName, bounds)
 			}
 		}
+		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
+		this.verrou.lockWindow.value?.let { own += it }
+		if (opening != null && opening != this.packageName && visible.none { it.packageName == opening }) {
+			visible += Guard.VisibleWindow(opening, screen)
+		}
 		if (this.recents) {
-			visible += Guard.VisibleWindow(Guard.RECENTS, this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds)
+			visible += Guard.VisibleWindow(Guard.RECENTS, screen)
 		}
 		val verdict = this.verrou.guard.evaluate(state, visible, own)
-		this.cover.show(verdict.covers)
-		val target = verdict.target ?: return
 		val now = SystemClock.elapsedRealtime()
+		if (own.isNotEmpty()) {
+			this.pendingUntil = 0L
+		}
+		val waiting = verdict.target == null && now < this.pendingUntil && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, state.relock) } == true
+		this.cover.show(if (waiting) listOf(screen) else verdict.covers)
+		val target = verdict.target ?: return
 		if (own.isNotEmpty() && target == this.lastTarget) {
 			return
 		}
@@ -162,7 +201,30 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		this.lastTarget = target
 		this.lastLaunch = now
+		this.pendingUntil = now + 2_000L
+		if (target == Guard.RECENTS) {
+			this.recents = false
+			this.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+		}
 		this.startActivity(LockActivity.intent(this, target))
+	}
+
+	private fun findRecentsLabels(): Set<String> {
+		val home = this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+		val system = Configuration(this.resources.configuration).apply { this.setLocales(Resources.getSystem().configuration.locales) }
+		return listOfNotNull(home, "com.android.systemui").flatMapTo(HashSet()) { packageName ->
+			try {
+				val context = this.createPackageContext(packageName, 0)
+				listOf(context.resources, context.createConfigurationContext(system).resources).flatMap { resources ->
+					listOf("accessibility_recent_apps", "accessibility_recent").mapNotNull { name ->
+						val id = resources.getIdentifier(name, "string", packageName)
+						if (id == 0) null else resources.getString(id)
+					}
+				}
+			} catch (_: PackageManager.NameNotFoundException) {
+				emptyList()
+			}
+		}
 	}
 
 	private fun onClockChanged() {

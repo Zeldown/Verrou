@@ -176,6 +176,7 @@ public class MainActivity : FragmentActivity() {
 		var first by remember { mutableStateOf<CharArray?>(null) }
 		var error by remember { mutableStateOf<String?>(null) }
 		val mismatch = stringResource(R.string.code_mismatch)
+		val steps = if (this.biometrics.isAvailable()) 3 else 2
 		when (step) {
 			Step.WELCOME -> WelcomeScreen(onStart = { step = Step.CODE }, onLimits = { step = Step.LIMITS })
 			Step.LIMITS -> {
@@ -184,7 +185,7 @@ public class MainActivity : FragmentActivity() {
 			}
 			Step.CODE -> {
 				BackHandler { step = Step.WELCOME }
-				CodeScreen(stringResource(R.string.onboarding_step, 1, 3), stringResource(R.string.code_title), stringResource(R.string.code_subtitle), { step = Step.WELCOME }, null, error) { pin ->
+				CodeScreen(stringResource(R.string.onboarding_step, 1, steps), stringResource(R.string.code_title), stringResource(R.string.code_subtitle), { step = Step.WELCOME }, null, error) { pin ->
 					first = pin
 					error = null
 					step = Step.CONFIRM
@@ -192,7 +193,7 @@ public class MainActivity : FragmentActivity() {
 			}
 			Step.CONFIRM -> {
 				BackHandler { step = Step.CODE }
-				CodeScreen(stringResource(R.string.onboarding_step, 1, 3), stringResource(R.string.code_confirm_title), stringResource(R.string.code_confirm_subtitle), { step = Step.CODE }, first?.size, null) { pin ->
+				CodeScreen(stringResource(R.string.onboarding_step, 1, steps), stringResource(R.string.code_confirm_title), stringResource(R.string.code_confirm_subtitle), { step = Step.CODE }, first?.size, null) { pin ->
 					val expected = first
 					if (expected != null && expected.contentEquals(pin)) {
 						expected.fill(' ')
@@ -216,6 +217,7 @@ public class MainActivity : FragmentActivity() {
 				BackHandler { }
 				PermissionsScreen(
 					state = this.permissions,
+					steps = steps,
 					onBack = { step = if (this.biometrics.isAvailable()) Step.BIOMETRIC else Step.CODE },
 					onAccessibility = { this.openExternal(this.verrou.permissions.accessibilityIntent()) },
 					onOverlay = { this.openExternal(this.verrou.permissions.overlayIntent()) },
