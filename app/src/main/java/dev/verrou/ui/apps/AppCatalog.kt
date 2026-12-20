@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
 import android.telecom.TelecomManager
+import android.view.inputmethod.InputMethodManager
 import androidx.core.graphics.drawable.toBitmap
 import java.text.Collator
 import java.util.concurrent.ConcurrentHashMap
@@ -39,7 +40,8 @@ public class AppCatalog(private val context: Context) {
 		val manager = this.context.packageManager
 		val home = manager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 		val dialer = this.context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
-		return setOfNotNull(this.context.packageName, home, dialer)
+		val keyboards = this.context.getSystemService(InputMethodManager::class.java)?.inputMethodList?.map { it.packageName }.orEmpty()
+		return setOfNotNull(this.context.packageName, home, dialer) + keyboards
 	}
 
 	public fun label(packageName: String): String {

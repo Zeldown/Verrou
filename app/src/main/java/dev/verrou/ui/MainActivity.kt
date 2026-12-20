@@ -157,6 +157,14 @@ public class MainActivity : FragmentActivity() {
 		else -> Health.ACTIVE
 	}
 
+	private fun openLink(uri: Uri) {
+		try {
+			this.startActivity(Intent(Intent.ACTION_VIEW, uri))
+		} catch (_: ActivityNotFoundException) {
+			return
+		}
+	}
+
 	private fun openExternal(intent: Intent) {
 		this.external = true
 		try {
@@ -361,7 +369,7 @@ public class MainActivity : FragmentActivity() {
 				onRecovery = { stack += Route.Confirm(Route.Recovery) },
 				onFallback = { this.openExternal(this.verrou.permissions.usageAccessIntent()) },
 				onLimits = { stack += Route.Limits },
-				onSource = { this.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Zeldown/Verrou"))) },
+				onSource = { this.openLink(Uri.parse("https://github.com/Zeldown/Verrou")) },
 			)
 			Route.Journal -> JournalScreen(state.journal, this.verrou.catalog) { back() }
 			Route.Limits -> LimitsScreen(Build.VERSION.SDK_INT >= 35, onBack = { back() }, onPrivateSpace = { this.openExternal(Intent(Settings.ACTION_SECURITY_SETTINGS)) })

@@ -1,7 +1,9 @@
 package dev.verrou.ui.lock
 
 import android.graphics.Bitmap
+import android.os.Build
 import android.view.HapticFeedbackConstants
+import android.view.WindowManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -33,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -45,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import dev.verrou.R
 import dev.verrou.lock.Unlocker
 import dev.verrou.ui.Icons
+import java.util.function.Consumer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -64,8 +69,18 @@ internal fun UnlockScreen(
 	var error by remember { mutableStateOf(false) }
 	var busy by remember { mutableStateOf(false) }
 	var remaining by remember { mutableLongStateOf(0L) }
+	var recording by remember { mutableStateOf(false) }
 	val scope = rememberCoroutineScope()
 	val view = LocalView.current
+	val context = LocalContext.current
+	if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+		DisposableEffect(context) {
+			val manager = context.getSystemService(WindowManager::class.java)
+			val callback = Consumer<Int> { recording = it == WindowManager.SCREEN_RECORDING_STATE_VISIBLE }
+			recording = manager.addScreenRecordingCallback(context.mainExecutor, callback) == WindowManager.SCREEN_RECORDING_STATE_VISIBLE
+			this.onDispose { manager.removeScreenRecordingCallback(callback) }
+		}
+	}
 	LaunchedEffect(Unit) {
 		remaining = unlocker.remaining()
 	}
@@ -175,7 +190,7 @@ internal fun UnlockScreen(
 			},
 			enabled = !blocked && !busy,
 			biometricEnabled = !busy,
-			shuffle = shuffle,
+			shuffle = shuffle || recording,
 			onBiometric = onBiometric,
 		)
 		if (onForgot != null) {

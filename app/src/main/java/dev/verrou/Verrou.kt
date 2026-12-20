@@ -2,6 +2,7 @@ package dev.verrou
 
 import android.content.Context
 import android.graphics.Rect
+import android.os.SystemClock
 import dev.verrou.data.Journal
 import dev.verrou.data.StateStore
 import dev.verrou.lock.Guard
@@ -52,6 +53,12 @@ public class Verrou(context: Context) {
 	public val screenOff: MutableStateFlow<Long> = MutableStateFlow(0L)
 
 	public val elsewhere: MutableStateFlow<Long> = MutableStateFlow(0L)
+
+	public fun relockAll() {
+		this.screenOff.value = SystemClock.elapsedRealtime()
+		this.sessions.closeAll()
+		this.guard.reset()
+	}
 
 	public companion object {
 		public fun of(context: Context): Verrou = (context.applicationContext as VerrouApplication).verrou

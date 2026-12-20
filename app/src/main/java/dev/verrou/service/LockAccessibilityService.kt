@@ -16,6 +16,7 @@ import android.provider.Settings
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat
 import dev.verrou.Verrou
 import dev.verrou.data.JournalType
@@ -62,17 +63,19 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private var recentsOwners: Set<String> = emptySet()
 
+	private var keyboards: Set<String> = emptySet()
+
 	private var recentsLabels: Set<String> = emptySet()
 
 	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 		override fun onReceive(context: Context, intent: Intent) {
 			when (intent.action) {
-				Intent.ACTION_SCREEN_OFF -> {
-					this@LockAccessibilityService.verrou.screenOff.value = SystemClock.elapsedRealtime()
-					this@LockAccessibilityService.verrou.sessions.closeAll()
-					this@LockAccessibilityService.verrou.guard.reset()
+				Intent.ACTION_SCREEN_OFF, Intent.ACTION_DREAMING_STARTED -> this@LockAccessibilityService.verrou.relockAll()
+				Intent.ACTION_USER_PRESENT -> {
+					this@LockAccessibilityService.verrou.relockAll()
+					this@LockAccessibilityService.evaluate()
 				}
-				Intent.ACTION_USER_PRESENT, Intent.ACTION_SCREEN_ON -> this@LockAccessibilityService.evaluate()
+				Intent.ACTION_SCREEN_ON -> this@LockAccessibilityService.evaluate()
 				Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> this@LockAccessibilityService.onClockChanged()
 			}
 		}
@@ -96,10 +99,12 @@ public class LockAccessibilityService : AccessibilityService() {
 		FallbackService.stop(this)
 		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, "com.android.systemui")
 		this.recentsLabels = this.findRecentsLabels()
+		this.keyboards = this.getSystemService(InputMethodManager::class.java).inputMethodList.mapTo(HashSet()) { it.packageName }
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
 		this.verrou.store.now()
 		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter().apply {
 			this.addAction(Intent.ACTION_SCREEN_OFF)
+			this.addAction(Intent.ACTION_DREAMING_STARTED)
 			this.addAction(Intent.ACTION_SCREEN_ON)
 			this.addAction(Intent.ACTION_USER_PRESENT)
 			this.addAction(Intent.ACTION_TIME_CHANGED)
@@ -166,6 +171,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			return
 		}
 		this.verrou.accessibilityActive.value = false
+		this.verrou.sessions.closeAll()
 		this.verrou.sessions.removeOnAuthorize(this.reopenRecents)
 		this.cover.hide()
 		this.scope.cancel()
@@ -216,7 +222,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
 		this.verrou.lockWindow.value?.let { own += Guard.VisibleWindow(this.packageName, it, Int.MAX_VALUE, true) }
-		if (opening != null && opening != this.packageName && visible.none { it.packageName == opening }) {
+		if (opening != null && opening != this.packageName && opening !in this.keyboards && visible.none { it.packageName == opening }) {
 			visible += Guard.VisibleWindow(opening, screen, Int.MIN_VALUE, true)
 		}
 		if (this.recents) {
