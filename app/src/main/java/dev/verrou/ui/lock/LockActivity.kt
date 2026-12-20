@@ -19,8 +19,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dev.verrou.Verrou
-import dev.verrou.data.Recovery
 import dev.verrou.data.Palette
+import dev.verrou.data.Recovery
 import dev.verrou.data.ThemeMode
 import dev.verrou.lock.Guard
 import dev.verrou.lock.Unlocker

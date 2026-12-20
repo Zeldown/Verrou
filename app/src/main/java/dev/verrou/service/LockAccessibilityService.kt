@@ -27,8 +27,8 @@ import dev.verrou.lock.Guard
 import dev.verrou.ui.lock.LockActivity
 import dev.verrou.util.Notifications
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
