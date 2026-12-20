@@ -1,0 +1,87 @@
+<div align="center">
+
+<img src="docs/images/icon.png" width="96" alt="">
+
+# Verrou
+
+**Verrouille tes applis par un code ou ton empreinte. Rien d'autre.**
+Gratuit, open source, sans pub, sans traceur, sans accès à Internet.
+
+[Télécharger l'APK](https://github.com/Zeldown/Verrou/releases/latest) · [English](README.md)
+
+<img src="docs/images/screens.png" alt="Écran de verrouillage, réglages, journal et notifications masquées">
+
+</div>
+
+## Pourquoi Verrou
+
+Les verrous d'applis les plus installés affichent des pubs sur l'écran de verrouillage, revendent des données d'usage, et laissent quand même l'appli verrouillée s'afficher un instant avant le verrou. Verrou fait une seule chose, et il la fait bien.
+
+- **Gratuit pour de bon.** Aucune pub, aucun abonnement, aucune fonction payante. Verrou n'a pas la permission Internet : rien ne peut quitter ton téléphone.
+- **Le verrou arrive en premier.** Une appli protégée est couverte dès qu'elle s'ouvre : son contenu ne s'affiche jamais, même un instant. L'écran partagé, les fenêtres flottantes, l'image dans l'image et les bulles sont couverts aussi.
+- **Ton code est vraiment protégé.** Il est haché avec Argon2id et une clé rangée dans la puce de sécurité du téléphone. L'empreinte est liée à une clé cryptographique qu'Android invalide si une nouvelle empreinte est ajoutée.
+- **Pas de porte dérobée.** Des délais croissants après plusieurs codes faux, comme Android. Changer l'heure du téléphone ne les raccourcit pas. L'écran du code bloque les captures, l'enregistrement et les superpositions, et n'offre aucun lien, aucune pub, aucun raccourci pour sortir.
+- **Code oublié ?** Le code de ton téléphone te permet de revenir, sans compte ni question secrète.
+- **Honnête sur ses limites.** Verrou te dit ce qu'aucune appli sans root ne peut empêcher, le note dans son journal, et t'oriente vers l'Espace privé d'Android quand il te faut une isolation plus forte.
+
+## Fonctionnalités
+
+- Verrouiller n'importe quelle appli, avec une recherche rapide et les applis verrouillées en tête
+- Reverrouiller en quittant l'appli, à l'extinction de l'écran, ou après 1 ou 5 minutes
+- Masquer le contenu des notifications des applis verrouillées
+- Verrouiller une appli seulement sur des plages horaires, jour par jour
+- Proposer de verrouiller chaque nouvelle appli installée
+- Verrouiller l'écran des applis récentes
+- Tuile « Tout verrouiller » dans les réglages rapides
+- Journal des codes faux, des nouvelles applis et des coupures de la protection, avec alerte
+- Détection de secours qui prend le relais si l'accessibilité est coupée
+- Pavé mélangé en option, couleurs Material You, thèmes clair et sombre, français et anglais
+
+## Installer
+
+1. Télécharge `Verrou-x.y.z.apk` depuis la [dernière version](https://github.com/Zeldown/Verrou/releases/latest), ou ajoute ce dépôt à [Obtainium](https://github.com/ImranR98/Obtainium) pour recevoir les mises à jour automatiquement.
+2. Ouvre le fichier et autorise l'installation.
+3. Suis les trois étapes dans l'appli. Si Android grise le réglage d'accessibilité, Verrou te montre comment l'autoriser : ouvre les infos de Verrou, touche le menu en haut à droite, puis **Autoriser les paramètres restreints**.
+
+Verrou demande Android 11 ou plus récent.
+
+### Vérifier la signature
+
+Chaque version est signée avec la même clé. L'empreinte SHA-256 de son certificat est :
+
+```
+28:A3:12:10:14:0B:D2:D8:72:E0:B4:CA:A7:34:60:13:CA:B1:98:18:07:3C:E5:61:8D:6C:A2:12:96:04:D8:9C
+```
+
+Tu peux la comparer avec [AppVerifier](https://github.com/soupslurpr/AppVerifier) ou `apksigner verify --print-certs Verrou-x.y.z.apk`.
+
+## Autorisations
+
+| Autorisation | Pourquoi |
+|---|---|
+| Accessibilité | Savoir quelle appli est à l'écran, pour afficher le verrou avant elle. Verrou lit seulement le nom de l'appli, jamais ce qu'elle affiche ni ce que tu tapes. |
+| Affichage par-dessus | Couvrir l'appli pendant que le verrou s'ouvre. |
+| Batterie sans restriction | Empêcher le téléphone de couper Verrou. |
+| Accès à l'utilisation (facultatif) | Détection de secours quand l'accessibilité est coupée. |
+| Accès aux notifications (facultatif) | Masquer le contenu des notifications des applis verrouillées. |
+| Notifications | Alertes et propositions de verrouillage des nouvelles applis. |
+
+Pas d'Internet, pas de caméra, pas de localisation, pas de contacts.
+
+## Limites
+
+Aucune appli sans root ne peut empêcher quelqu'un qui connaît le code du téléphone de la couper dans les réglages, de démarrer le téléphone en mode sans échec ou de le brancher à un ordinateur en mode débogage. Verrou le note dans son journal et te prévient quand le débogage USB est activé. Pour une isolation plus forte, utilise l'Espace privé d'Android 15.
+
+## Compiler
+
+Prérequis : JDK 21 et le SDK Android (plateforme 37.1).
+
+```
+./gradlew assembleRelease
+```
+
+Tests unitaires : `./gradlew testDebugUnitTest`.
+
+## Licence
+
+[GPL-3.0](LICENSE). Toute copie redistribuée doit rester open source.
