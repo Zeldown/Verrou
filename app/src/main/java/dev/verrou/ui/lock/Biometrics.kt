@@ -8,7 +8,9 @@ import androidx.biometric.BiometricPrompt
 import androidx.fragment.app.FragmentActivity
 import dev.verrou.R
 import dev.verrou.Verrou
+import dev.verrou.data.JournalType
 import dev.verrou.ui.recovery.methods
+import dev.verrou.util.Notifications
 import java.security.GeneralSecurityException
 
 public class Biometrics(private val activity: FragmentActivity, private val verrou: Verrou) {
@@ -22,9 +24,13 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 	public fun authenticate(title: String, onSuccess: () -> Unit) {
 		val cipher = this.verrou.keys.biometricCipher()
 		if (cipher == null) {
+			if (this.verrou.store.now().let { it.biometric || it.recovery?.biometric == true }) {
+				Notifications(this.activity).alertFingerprint()
+			}
 			this.verrou.store.launchUpdate { state ->
 				val recovery = state.recovery?.copy(biometric = false)
-				state.copy(biometric = false, recovery = recovery?.takeIf { it.methods().isNotEmpty() })
+				val journal = if (state.biometric || state.recovery?.biometric == true) this.verrou.journal.append(state.journal, JournalType.FINGERPRINT_ADDED, null) else state.journal
+				state.copy(biometric = false, recovery = recovery?.takeIf { it.methods().isNotEmpty() }, journal = journal)
 			}
 			return
 		}

@@ -139,6 +139,7 @@
 	<string name="journal_footer">Le journal reste sur le téléphone et garde les 500 derniers événements.</string>
 	<string name="journal_alert_title">Accessibilité coupée à %1$s</string>
 	<string name="journal_alert_text">Si ce n\'était pas toi, change ton code.</string>
+	<string name="journal_fingerprint">Une empreinte a été ajoutée au téléphone : déverrouillage par empreinte désactivé</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -243,6 +244,8 @@
 	<string name="notification_protection_text">Prend le relais si l\'accessibilité est coupée.</string>
 	<string name="notification_off_title">Protection coupée</string>
 	<string name="notification_off_text">L\'accessibilité a été coupée. Touche pour vérifier.</string>
+	<string name="notification_fingerprint_title">Une empreinte a été ajoutée</string>
+	<string name="notification_fingerprint_text">Le déverrouillage par empreinte est coupé. Vérifie les empreintes du téléphone avant de le réactiver.</string>
 	<string name="notification_interrupted_title">Verrou a été arrêté</string>
 	<string name="notification_interrupted_text">Quelqu\'un a peut-être arrêté la protection. Touche pour vérifier.</string>
 	<string name="notification_new_app_title">%1$s installée</string>

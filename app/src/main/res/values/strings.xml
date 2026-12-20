@@ -140,6 +140,7 @@
 	<string name="journal_footer">The journal stays on the phone and keeps the last 500 events.</string>
 	<string name="journal_alert_title">Accessibility turned off at %1$s</string>
 	<string name="journal_alert_text">If it was not you, change your code.</string>
+	<string name="journal_fingerprint">A fingerprint was added to the phone: fingerprint unlock turned off</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -244,6 +245,8 @@
 	<string name="notification_protection_text">Takes over if accessibility is turned off.</string>
 	<string name="notification_off_title">Protection turned off</string>
 	<string name="notification_off_text">Accessibility was turned off. Tap to check.</string>
+	<string name="notification_fingerprint_title">A fingerprint was added</string>
+	<string name="notification_fingerprint_text">Fingerprint unlock is off. Check the fingerprints saved on the phone before turning it back on.</string>
 	<string name="notification_interrupted_title">Verrou was stopped</string>
 	<string name="notification_interrupted_text">Someone may have stopped the protection. Tap to check.</string>
 	<string name="notification_new_app_title">%1$s installed</string>

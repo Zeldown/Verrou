@@ -44,7 +44,7 @@ public class NotificationGuardService : NotificationListenerService() {
 		scope.launch { this@NotificationGuardService.verrou.store.current.filterNotNull().collect { this@NotificationGuardService.rescan() } }
 		scope.launch {
 			while (true) {
-				delay(30_000L)
+				delay(60_000L - System.currentTimeMillis() % 60_000L + 500L)
 				val state = this@NotificationGuardService.verrou.store.current.value ?: continue
 				this@NotificationGuardService.verrou.sessions.expire(state.relock)
 				if (state.schedules.isNotEmpty()) {

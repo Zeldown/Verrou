@@ -125,7 +125,8 @@ public class LockAccessibilityService : AccessibilityService() {
 		}, ContextCompat.RECEIVER_NOT_EXPORTED)
 		ContextCompat.registerReceiver(this, this.packageReceiver, IntentFilter(Intent.ACTION_PACKAGE_ADDED).apply { this.addDataScheme("package") }, ContextCompat.RECEIVER_NOT_EXPORTED)
 		val boot = Settings.Global.getInt(this.contentResolver, Settings.Global.BOOT_COUNT, 0)
-		val interrupted = this.verrou.store.now().guardBoot == boot
+		val update = this.packageManager.getPackageInfo(this.packageName, 0).lastUpdateTime
+		val interrupted = this.verrou.store.now().let { it.guardBoot == boot && it.guardUpdate == update }
 		if (interrupted) {
 			Notifications(this).alertInterrupted()
 		}
@@ -137,13 +138,13 @@ public class LockAccessibilityService : AccessibilityService() {
 			if (journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type != JournalType.ACCESSIBILITY_ON) {
 				journal = this.verrou.journal.append(journal, JournalType.ACCESSIBILITY_ON, null)
 			}
-			state.copy(guardBoot = boot, journal = journal)
+			state.copy(guardBoot = boot, guardUpdate = update, journal = journal)
 		}
 		this.scope.launch { this@LockAccessibilityService.verrou.store.current.filterNotNull().collect { this@LockAccessibilityService.evaluate() } }
 		this.scope.launch { this@LockAccessibilityService.verrou.lockWindow.collect { this@LockAccessibilityService.evaluate() } }
 		this.scope.launch {
 			while (true) {
-				delay(30_000L)
+				delay(60_000L - System.currentTimeMillis() % 60_000L + 500L)
 				if (this@LockAccessibilityService.verrou.store.current.value?.schedules?.isNotEmpty() == true) {
 					this@LockAccessibilityService.evaluate()
 				}
@@ -252,8 +253,10 @@ public class LockAccessibilityService : AccessibilityService() {
 			visible += Guard.VisibleWindow(Guard.SHORTCUTS, screen, Int.MIN_VALUE, true)
 		}
 		val strict = Settings.Secure.getString(this.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':').any { it.isNotBlank() && !it.startsWith(this.packageName + "/") }
-		val focused = (visible + own).firstOrNull { it.application && it.focused }?.packageName
-		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, focused == null || focused in Guard.SHEETS, strict)
+		val focusedWindow = windows.firstOrNull { it.isFocused }
+		val focused = focusedWindow?.let { it.root?.packageName?.toString() ?: this.owners[it.id] }
+		val hold = focusedWindow == null || focused in Guard.SHEETS || (focused == null && focusedWindow.type != AccessibilityWindowInfo.TYPE_APPLICATION)
+		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, hold, strict)
 		if (this.verrou.guard.hasPending() && this.recheck?.isActive != true) {
 			this.recheck = this.scope.launch {
 				delay(1_600L)
@@ -265,8 +268,8 @@ public class LockAccessibilityService : AccessibilityService() {
 			this.pendingUntil = 0L
 		}
 		val waiting = verdict.target == null && now < this.pendingUntil && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, this.verrou.guard.relock(it, state)) } == true
-		val covers = if (waiting) listOf(screen) else verdict.covers
-		this.cover.show(if (this.isPinned()) covers.flatMap { Guard.subtract(it, this.navigationBar(screen)) } else covers)
+		val covers = if (waiting) listOf(Guard.Cover(screen, true)) else verdict.covers
+		this.cover.show(if (this.isPinned()) covers.flatMap { cover -> Guard.subtract(cover.bounds, this.navigationBar(screen)).map { Guard.Cover(it, cover.touchable) } } else covers)
 		val target = verdict.target ?: return
 		if (verdict.shielded && target == this.lastTarget) {
 			return
@@ -289,7 +292,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
 		this.scope.launch {
 			delay(400L)
-			this@LockAccessibilityService.startActivity(LockActivity.intent(this@LockAccessibilityService, target))
+			this@LockAccessibilityService.startActivity(LockActivity.intent(this@LockAccessibilityService, target, verdict.split))
 		}
 	}
 

@@ -39,7 +39,9 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		val split = strict && exposed.any { it.application && !this.fills(it.bounds, screen) }
 		val shielded = own.isNotEmpty() && !split && exposed.none { this.fills(it.bounds, screen) || it.focused }
 		val covers = exposed.flatMap { window ->
-			own.filter { (it.layer > window.layer || it.focused) && it.layer != Int.MAX_VALUE }.fold(listOf(Rect(window.bounds))) { parts, hole -> parts.flatMap { Guard.subtract(it, hole.bounds) } }
+			val touchable = own.none { it.focused && it.layer < window.layer }
+			val holes = own.filter { it.layer != Int.MAX_VALUE && (it.layer > window.layer || (it.focused && !window.application && Build.VERSION.SDK_INT < Build.VERSION_CODES.S)) }
+			holes.fold(listOf(Rect(window.bounds))) { parts, hole -> parts.flatMap { Guard.subtract(it, hole.bounds) } }.map { Cover(it, touchable) }
 		}
 		return Verdict(covers, blocked.firstOrNull { it.application && (strict || this.fills(it.bounds, screen) || it.focused) }?.packageName, shielded, split)
 	}
@@ -79,7 +81,9 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 
 	public data class VisibleWindow(public val packageName: String, public val bounds: Rect, public val layer: Int, public val focused: Boolean, public val application: Boolean = true)
 
-	public data class Verdict(public val covers: List<Rect>, public val target: String?, public val shielded: Boolean, public val split: Boolean)
+	public data class Cover(public val bounds: Rect, public val touchable: Boolean)
+
+	public data class Verdict(public val covers: List<Cover>, public val target: String?, public val shielded: Boolean, public val split: Boolean)
 
 	public companion object {
 		public const val RECENTS: String = "dev.verrou.recents"

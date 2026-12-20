@@ -161,6 +161,10 @@ public class LockActivity : FragmentActivity() {
 	}
 
 	private fun unlocked() {
+		val target = this.target
+		if (target != null && this.intent.getBooleanExtra(LockActivity.EXTRA_REOPEN, false)) {
+			this.packageManager.getLaunchIntentForPackage(target)?.let { this.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+		}
 		this.finish()
 	}
 
@@ -172,8 +176,11 @@ public class LockActivity : FragmentActivity() {
 	public companion object {
 		private const val EXTRA_TARGET: String = "dev.verrou.extra.TARGET"
 
-		public fun intent(context: Context, target: String): Intent = Intent(context, LockActivity::class.java)
+		private const val EXTRA_REOPEN: String = "dev.verrou.extra.REOPEN"
+
+		public fun intent(context: Context, target: String, reopen: Boolean = false): Intent = Intent(context, LockActivity::class.java)
 			.putExtra(LockActivity.EXTRA_TARGET, target)
+			.putExtra(LockActivity.EXTRA_REOPEN, reopen)
 			.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
 	}
 }

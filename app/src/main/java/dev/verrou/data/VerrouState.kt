@@ -24,6 +24,7 @@ public data class VerrouState(
 	public val recoveryLockout: Lockout? = null,
 	public val clockTampered: Boolean = false,
 	public val guardBoot: Int? = null,
+	public val guardUpdate: Long? = null,
 	public val journal: List<JournalEntry> = emptyList(),
 )
 
@@ -85,6 +86,7 @@ public enum class JournalType {
 	RECOVERY_QUESTIONS,
 	RECOVERY_BIOMETRIC,
 	PROTECTION_INTERRUPTED,
+	FINGERPRINT_ADDED,
 }
 
 @Serializable

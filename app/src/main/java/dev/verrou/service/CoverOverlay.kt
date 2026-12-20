@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
-import android.graphics.Rect
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -13,6 +12,7 @@ import android.widget.ImageView
 import dev.verrou.R
 import dev.verrou.Verrou
 import dev.verrou.data.ThemeMode
+import dev.verrou.lock.Guard
 
 public class CoverOverlay(private val context: Context, private val type: Int) {
 
@@ -20,12 +20,12 @@ public class CoverOverlay(private val context: Context, private val type: Int) {
 
 	private val views: MutableList<View> = ArrayList()
 
-	public fun show(bounds: List<Rect>) {
-		while (this.views.size > bounds.size) {
+	public fun show(covers: List<Guard.Cover>) {
+		while (this.views.size > covers.size) {
 			this.windowManager.removeViewImmediate(this.views.removeAt(this.views.size - 1))
 		}
-		bounds.forEachIndexed { index, rect ->
-			val params = this.params(rect)
+		covers.forEachIndexed { index, cover ->
+			val params = this.params(cover)
 			if (index < this.views.size) {
 				this.windowManager.updateViewLayout(this.views[index], params)
 			} else {
@@ -58,12 +58,14 @@ public class CoverOverlay(private val context: Context, private val type: Int) {
 		return layout
 	}
 
-	private fun params(rect: Rect): WindowManager.LayoutParams {
+	private fun params(cover: Guard.Cover): WindowManager.LayoutParams {
+		val rect = cover.bounds
+		val touch = if (cover.touchable) 0 else WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
 		val params = WindowManager.LayoutParams(
 			rect.width(),
 			rect.height(),
 			this.type,
-			WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_SECURE,
+			WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_SECURE or touch,
 			PixelFormat.OPAQUE,
 		)
 		params.gravity = Gravity.TOP or Gravity.START

@@ -8,6 +8,7 @@ import dev.verrou.data.JournalType
 import dev.verrou.data.Lockout
 import dev.verrou.security.LockoutPolicy
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
@@ -88,20 +89,26 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		if (!charged) {
 			return@withLock Result.LockedOut(60_000L)
 		}
-		val valid = withContext(Dispatchers.Default) { check() }
-		if (valid) {
-			this.verrou.store.update { state ->
-				if (recovery != null) {
-					state.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, journal = this.verrou.journal.append(state.journal, recovery, null))
-				} else {
-					state.copy(failures = 0, lockout = null)
+		withContext(NonCancellable) {
+			val valid = withContext(Dispatchers.Default) { check() }
+			if (valid) {
+				this@Unlocker.verrou.store.update { state ->
+					if (recovery != null) {
+						state.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, journal = this@Unlocker.verrou.journal.append(state.journal, recovery, null))
+					} else {
+						state.copy(failures = 0, lockout = null)
+					}
 				}
+				return@withContext Result.Success
 			}
-			return@withLock Result.Success
+			this@Unlocker.verrou.store.update { it.copy(journal = this@Unlocker.verrou.journal.append(it.journal, JournalType.FAILED_ATTEMPTS, packageName)) }
+			val wait = when {
+				key -> 0L
+				recovery != null -> updated.recoveryLockout?.takeIf { this@Unlocker.verrou.lockout.recoveryCapped(updated.recoveryFailures) }?.duration ?: 0L
+				else -> updated.lockout?.duration ?: 0L
+			}
+			if (wait > 0L) Result.LockedOut(wait) else Result.Wrong
 		}
-		this.verrou.store.update { it.copy(journal = this.verrou.journal.append(it.journal, JournalType.FAILED_ATTEMPTS, packageName)) }
-		val wait = if (recovery != null) updated.recoveryLockout?.takeIf { this.verrou.lockout.recoveryCapped(updated.recoveryFailures) }?.duration ?: 0L else updated.lockout?.duration ?: 0L
-		if (wait > 0L) Result.LockedOut(wait) else Result.Wrong
 	}
 
 	private suspend fun recoveryRemaining(): Long {
