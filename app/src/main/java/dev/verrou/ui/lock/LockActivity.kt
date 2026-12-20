@@ -25,7 +25,9 @@ import dev.verrou.lock.Guard
 import dev.verrou.lock.Unlocker
 import dev.verrou.ui.recovery.RecoveryFlow
 import dev.verrou.ui.theme.VerrouTheme
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 public class LockActivity : FragmentActivity() {
 
@@ -82,8 +84,10 @@ public class LockActivity : FragmentActivity() {
 							onCancel = { this.recovering = false },
 						) { newPin, method ->
 							this.lifecycleScope.launch {
-								this@LockActivity.unlocker.replacePin(newPin)
-								this@LockActivity.unlocker.succeed(target, method)
+								withContext(NonCancellable) {
+									this@LockActivity.unlocker.replacePin(newPin)
+									this@LockActivity.unlocker.succeed(target, method)
+								}
 								this@LockActivity.recovering = false
 								this@LockActivity.unlocked()
 							}

@@ -1,6 +1,7 @@
 package dev.verrou.service
 
 import android.accessibilityservice.AccessibilityService
+import android.app.ActivityManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
@@ -14,6 +15,7 @@ import android.content.res.Resources
 import android.graphics.Rect
 import android.os.SystemClock
 import android.provider.Settings
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
@@ -104,7 +106,6 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.verrou = Verrou.of(this)
 		this.cover = CoverOverlay(this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
 		this.verrou.accessibilityActive.value = true
-		FallbackService.stop(this)
 		val recentsId = Resources.getSystem().getIdentifier("config_recentsComponentName", "string", "android")
 		val provider = if (recentsId == 0) null else ComponentName.unflattenFromString(Resources.getSystem().getString(recentsId))?.packageName
 		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, provider, "com.android.systemui")
@@ -226,10 +227,11 @@ public class LockAccessibilityService : AccessibilityService() {
 			}
 			val bounds = Rect()
 			window.getBoundsInScreen(bounds)
+			val present = application && !window.isInPictureInPictureMode
 			if (packageName == this.packageName) {
-				own += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused, application)
+				own += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused, present)
 			} else {
-				visible += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused, application)
+				visible += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused, present)
 			}
 		}
 		val trusted = this.verrou.system.packages + Guard.SHEETS
@@ -261,7 +263,8 @@ public class LockAccessibilityService : AccessibilityService() {
 			this.pendingUntil = 0L
 		}
 		val waiting = verdict.target == null && now < this.pendingUntil && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, this.verrou.guard.relock(it, state)) } == true
-		this.cover.show(if (waiting) listOf(screen) else verdict.covers)
+		val covers = if (waiting) listOf(screen) else verdict.covers
+		this.cover.show(if (this.isPinned()) covers.flatMap { Guard.subtract(it, this.navigationBar(screen)) } else covers)
 		val target = verdict.target ?: return
 		if (verdict.shielded && target == this.lastTarget) {
 			return
@@ -285,6 +288,17 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.scope.launch {
 			delay(400L)
 			this@LockAccessibilityService.startActivity(LockActivity.intent(this@LockAccessibilityService, target))
+		}
+	}
+
+	private fun isPinned(): Boolean = this.getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+
+	private fun navigationBar(screen: Rect): Rect {
+		val insets = this.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.navigationBars())
+		return when {
+			insets.bottom > 0 -> Rect(screen.left, screen.bottom - insets.bottom, screen.right, screen.bottom)
+			insets.left > 0 -> Rect(screen.left, screen.top, screen.left + insets.left, screen.bottom)
+			else -> Rect(screen.right - insets.right, screen.top, screen.right, screen.bottom)
 		}
 	}
 

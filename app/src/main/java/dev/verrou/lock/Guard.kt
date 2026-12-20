@@ -37,7 +37,10 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		}
 		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || (!window.application && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
 		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) || it.focused }
-		return Verdict(exposed.map { it.bounds }, blocked.firstOrNull { strict || this.fills(it.bounds, screen) || it.focused }?.packageName, shielded)
+		val covers = exposed.flatMap { window ->
+			own.filter { it.layer > window.layer && it.layer != Int.MAX_VALUE }.fold(listOf(Rect(window.bounds))) { parts, hole -> parts.flatMap { Guard.subtract(it, hole.bounds) } }
+		}
+		return Verdict(covers, blocked.firstOrNull { strict || this.fills(it.bounds, screen) || it.focused }?.packageName, shielded)
 	}
 
 	@Synchronized
@@ -81,6 +84,28 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		public const val RECENTS: String = "dev.verrou.recents"
 
 		public const val SHORTCUTS: String = "dev.verrou.shortcuts"
+
+		public fun subtract(area: Rect, hole: Rect): List<Rect> {
+			if (hole.left >= area.right || hole.right <= area.left || hole.top >= area.bottom || hole.bottom <= area.top) {
+				return listOf(area)
+			}
+			val parts = ArrayList<Rect>()
+			if (hole.top > area.top) {
+				parts += Rect(area.left, area.top, area.right, hole.top)
+			}
+			if (hole.bottom < area.bottom) {
+				parts += Rect(area.left, hole.bottom, area.right, area.bottom)
+			}
+			val top = maxOf(area.top, hole.top)
+			val bottom = minOf(area.bottom, hole.bottom)
+			if (hole.left > area.left) {
+				parts += Rect(area.left, top, hole.left, bottom)
+			}
+			if (hole.right < area.right) {
+				parts += Rect(hole.right, top, area.right, bottom)
+			}
+			return parts
+		}
 
 		public val PERMISSION_CONTROLLERS: Set<String> = setOf("com.android.permissioncontroller", "com.google.android.permissioncontroller")
 
