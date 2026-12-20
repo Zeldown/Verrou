@@ -14,7 +14,7 @@ public class GuardTest {
 
 	private val sessions: Sessions = Sessions { this.now }
 
-	private val guard: Guard = Guard("dev.verrou", LockRules(), this.sessions, { emptySet() }, { emptySet() })
+	private val guard: Guard = Guard("dev.verrou", LockRules(), this.sessions, { emptySet() }, { emptySet() }, { null })
 
 	private val screen: Rect = Rect()
 
@@ -44,6 +44,14 @@ public class GuardTest {
 		val verdict = this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false, false)
 		assertFalse(this.sessions.isOpen("a", state.relock))
 		assertEquals("a", verdict.target)
+	}
+
+	@Test
+	public fun lockedWebAppLocksItsBrowser() {
+		val guard = Guard("dev.verrou", LockRules(), this.sessions, { emptySet() }, { emptySet() }, { if (it == "web") "browser" else null })
+		val state = VerrouState(onboarded = true, locked = setOf("web"))
+		val verdict = guard.evaluate(state, listOf(Guard.VisibleWindow("browser", this.screen, 1, true)), emptyList(), this.screen, false, false)
+		assertEquals("browser", verdict.target)
 	}
 
 	@Test

@@ -1,11 +1,12 @@
 package dev.verrou.lock
 
 import android.graphics.Rect
+import android.os.Build
 import dev.verrou.data.RelockMode
 import dev.verrou.data.VerrouState
 import java.time.LocalDateTime
 
-public class Guard(private val ownPackage: String, private val rules: LockRules, private val sessions: Sessions, private val system: () -> Set<String>, private val excluded: () -> Set<String>) {
+public class Guard(private val ownPackage: String, private val rules: LockRules, private val sessions: Sessions, private val system: () -> Set<String>, private val excluded: () -> Set<String>, private val host: (String) -> String?) {
 
 	private var visible: Set<String> = emptySet()
 
@@ -34,7 +35,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 			val open = if (window.application) this.sessions.resume(window.packageName, relock) else this.sessions.isOpen(window.packageName, relock)
 			window.packageName != this.ownPackage && guarded && !open
 		}
-		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
+		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || (!window.application && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
 		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) }
 		return Verdict(exposed.map { it.bounds }, blocked.firstOrNull { strict || this.fills(it.bounds, screen) || it.focused }?.packageName, shielded)
 	}
@@ -66,7 +67,10 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		if (this.isReinforced(state) && packageName in this.system()) {
 			return true
 		}
-		return packageName !in this.excluded() && this.rules.isProtected(packageName, state, now)
+		if (packageName in this.excluded()) {
+			return false
+		}
+		return this.rules.isProtected(packageName, state, now) || state.locked.any { this.host(it) == packageName && this.rules.isProtected(it, state, now) }
 	}
 
 	public data class VisibleWindow(public val packageName: String, public val bounds: Rect, public val layer: Int, public val focused: Boolean, public val application: Boolean = true)

@@ -20,12 +20,12 @@ public class NotificationGuardService : NotificationListenerService() {
 
 	private lateinit var notifications: Notifications
 
-	private val counts: HashMap<String, Int> = HashMap()
+	private val keys: HashMap<String, MutableSet<String>> = HashMap()
 
 	private var scope: CoroutineScope? = null
 
 	private val listener: (String) -> Unit = { packageName ->
-		this.counts.remove(packageName)
+		this.keys.remove(packageName)
 		this.notifications.cancel(Notifications.HIDDEN_BASE + packageName.hashCode())
 	}
 
@@ -91,8 +91,9 @@ public class NotificationGuardService : NotificationListenerService() {
 		if (notification.isGroup && notification.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) {
 			return
 		}
-		val count = (this.counts[packageName] ?: 0) + 1
-		this.counts[packageName] = count
+		val hiddenKeys = this.keys.getOrPut(packageName) { HashSet() }
+		hiddenKeys += notification.key
+		val count = hiddenKeys.size
 		this.notifications.hidden(packageName, this.verrou.catalog.label(packageName), count)
 	}
 }

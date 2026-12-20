@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
 import android.telecom.TelecomManager
@@ -19,6 +20,8 @@ import kotlinx.coroutines.withContext
 public class AppCatalog(private val context: Context) {
 
 	private val icons: ConcurrentHashMap<String, Bitmap> = ConcurrentHashMap()
+
+	private val hosts: ConcurrentHashMap<String, String> = ConcurrentHashMap()
 
 	private var excluded: Set<String> = emptySet()
 
@@ -83,7 +86,25 @@ public class AppCatalog(private val context: Context) {
 		}
 	}
 
+	public fun host(packageName: String): String? = this.hosts.getOrPut(packageName) { this.findHost(packageName).orEmpty() }.ifEmpty { null }
+
 	public fun hasLauncher(packageName: String): Boolean = this.context.packageManager.getLaunchIntentForPackage(packageName) != null
+
+	private fun findHost(packageName: String): String? {
+		val manager = this.context.packageManager
+		return try {
+			val runtime = manager.getApplicationInfo(packageName, PackageManager.GET_META_DATA).metaData?.getString("org.chromium.webapk.shell_apk.runtimeHost")
+			val launch = manager.getLaunchIntentForPackage(packageName)?.component
+			val trusted = launch != null && manager.getActivityInfo(launch, PackageManager.GET_META_DATA).metaData?.containsKey("android.support.customtabs.trusted.DEFAULT_URL") == true
+			when {
+				runtime != null -> runtime
+				packageName.startsWith("org.chromium.webapk.") || trusted -> manager.resolveActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName?.takeIf { it != "android" } ?: "com.android.chrome"
+				else -> null
+			}
+		} catch (_: PackageManager.NameNotFoundException) {
+			null
+		}
+	}
 
 	public data class App(public val packageName: String, public val label: String)
 }

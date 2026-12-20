@@ -30,6 +30,10 @@
 			<action android:name="android.settings.SETTINGS" />
 		</intent>
 		<intent>
+			<action android:name="android.intent.action.VIEW" />
+			<data android:scheme="https" />
+		</intent>
+		<intent>
 			<action android:name="android.intent.action.UNINSTALL_PACKAGE" />
 			<data android:scheme="package" />
 		</intent>

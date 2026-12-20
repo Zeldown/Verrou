@@ -132,6 +132,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		}
 		if (packageName != null) {
 			this.verrou.sessions.authorize(packageName)
+			this.verrou.catalog.host(packageName)?.let { this.verrou.sessions.authorize(it) }
 		}
 	}
 

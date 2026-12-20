@@ -54,7 +54,8 @@ internal fun AppSheet(
 				}
 				Text(app.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
 			}
-			SwitchRow(stringResource(R.string.app_sheet_locked), locked, onToggle, stringResource(R.string.app_sheet_locked_text))
+			val host = remember(app.packageName) { catalog.host(app.packageName)?.let { catalog.label(it) } }
+			SwitchRow(stringResource(R.string.app_sheet_locked), locked, onToggle, if (host == null) stringResource(R.string.app_sheet_locked_text) else stringResource(R.string.app_sheet_locked_web, host))
 			HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp), color = MaterialTheme.colorScheme.outlineVariant)
 			SwitchRow(
 				stringResource(R.string.app_sheet_hide),
