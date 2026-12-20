@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -70,7 +71,10 @@ public class LockAccessibilityService : AccessibilityService() {
 	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 		override fun onReceive(context: Context, intent: Intent) {
 			when (intent.action) {
-				Intent.ACTION_SCREEN_OFF, Intent.ACTION_DREAMING_STARTED -> this@LockAccessibilityService.verrou.relockAll()
+				Intent.ACTION_SCREEN_OFF, Intent.ACTION_DREAMING_STARTED -> {
+					this@LockAccessibilityService.recents = false
+					this@LockAccessibilityService.verrou.relockAll()
+				}
 				Intent.ACTION_USER_PRESENT -> {
 					this@LockAccessibilityService.verrou.relockAll()
 					this@LockAccessibilityService.evaluate()
@@ -97,7 +101,9 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.cover = CoverOverlay(this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
 		this.verrou.accessibilityActive.value = true
 		FallbackService.stop(this)
-		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, "com.android.systemui")
+		val recentsId = Resources.getSystem().getIdentifier("config_recentsComponentName", "string", "android")
+		val provider = if (recentsId == 0) null else ComponentName.unflattenFromString(Resources.getSystem().getString(recentsId))?.packageName
+		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, provider, "com.android.systemui")
 		this.recentsLabels = this.findRecentsLabels()
 		this.keyboards = this.getSystemService(InputMethodManager::class.java).inputMethodList.mapTo(HashSet()) { it.packageName }
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
@@ -222,7 +228,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
 		this.verrou.lockWindow.value?.let { own += Guard.VisibleWindow(this.packageName, it, Int.MAX_VALUE, true) }
-		if (opening != null && opening != this.packageName && opening !in this.keyboards && visible.none { it.packageName == opening }) {
+		if (opening != null && opening != this.packageName && opening !in this.keyboards && opening !in Guard.PERMISSION_CONTROLLERS && visible.none { it.packageName == opening }) {
 			visible += Guard.VisibleWindow(opening, screen, Int.MIN_VALUE, true)
 		}
 		if (this.recents) {

@@ -40,7 +40,7 @@ public class Verrou(context: Context) {
 
 	public val system: SystemApps = SystemApps(context)
 
-	public val guard: Guard = Guard(context.packageName, this.rules, this.sessions) { this.system.packages }
+	public val guard: Guard = Guard(context.packageName, this.rules, this.sessions, { this.system.packages }, { this.catalog.excluded() })
 
 	public val permissions: Permissions = Permissions(context)
 

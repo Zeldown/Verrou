@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
+import android.os.SystemClock
 import android.telecom.TelecomManager
 import android.view.inputmethod.InputMethodManager
 import androidx.core.graphics.drawable.toBitmap
@@ -16,6 +17,10 @@ import kotlinx.coroutines.withContext
 public class AppCatalog(private val context: Context) {
 
 	private val icons: ConcurrentHashMap<String, Bitmap> = ConcurrentHashMap()
+
+	private var excluded: Set<String> = emptySet()
+
+	private var checkedAt: Long = -10_000L
 
 	public suspend fun load(): List<App> = withContext(Dispatchers.IO) {
 		val manager = this@AppCatalog.context.packageManager
@@ -36,12 +41,19 @@ public class AppCatalog(private val context: Context) {
 			.sortedWith { first, second -> collator.compare(first.label, second.label) }
 	}
 
+	@Synchronized
 	public fun excluded(): Set<String> {
+		val now = SystemClock.elapsedRealtime()
+		if (now - this.checkedAt < 10_000L) {
+			return this.excluded
+		}
 		val manager = this.context.packageManager
 		val home = manager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 		val dialer = this.context.getSystemService(TelecomManager::class.java)?.defaultDialerPackage
 		val keyboards = this.context.getSystemService(InputMethodManager::class.java)?.inputMethodList?.map { it.packageName }.orEmpty()
-		return setOfNotNull(this.context.packageName, home, dialer) + keyboards
+		this.excluded = setOfNotNull(this.context.packageName, home, dialer) + keyboards
+		this.checkedAt = now
+		return this.excluded
 	}
 
 	public fun label(packageName: String): String {
