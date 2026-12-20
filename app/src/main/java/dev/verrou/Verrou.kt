@@ -5,6 +5,7 @@ import android.graphics.Rect
 import android.os.SystemClock
 import android.provider.Settings
 import dev.verrou.data.Journal
+import dev.verrou.data.JournalType
 import dev.verrou.data.StateStore
 import dev.verrou.lock.Guard
 import dev.verrou.lock.LockRules
@@ -15,7 +16,9 @@ import dev.verrou.security.LockoutPolicy
 import dev.verrou.security.PinHasher
 import dev.verrou.security.RecoverySecrets
 import dev.verrou.ui.apps.AppCatalog
+import dev.verrou.util.Notifications
 import dev.verrou.util.Permissions
+import kotlin.math.abs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
@@ -55,6 +58,35 @@ public class Verrou(context: Context) {
 	public val screenOff: MutableStateFlow<Long> = MutableStateFlow(0L)
 
 	public val elsewhere: MutableStateFlow<Long> = MutableStateFlow(0L)
+
+	private var clockOffset: Long = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+
+	@Synchronized
+	public fun clockChanged(context: Context, zone: Boolean) {
+		val offset = System.currentTimeMillis() - SystemClock.elapsedRealtime()
+		val jump = abs(offset - this.clockOffset)
+		this.clockOffset = offset
+		val manual = Settings.Global.getInt(context.contentResolver, if (zone) Settings.Global.AUTO_TIME_ZONE else Settings.Global.AUTO_TIME, 1) == 0
+		if (!manual && (zone || jump < 120_000L)) {
+			return
+		}
+		this.store.launchUpdate { state ->
+			if (state.schedules.isEmpty()) state else state.copy(clockTampered = true, journal = this.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
+		}
+	}
+
+	public fun noteAccessibilityOff(context: Context) {
+		val state = this.store.now()
+		if (!state.onboarded || !this.guard.isActive(state) || this.permissions.hasAccessibility()) {
+			return
+		}
+		val last = state.journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type
+		if (last == JournalType.ACCESSIBILITY_OFF) {
+			return
+		}
+		Notifications(context).alertAccessibilityOff()
+		this.journal.record(JournalType.ACCESSIBILITY_OFF)
+	}
 
 	public fun freezeLockouts(context: Context) {
 		val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)

@@ -146,6 +146,7 @@ public class MainActivity : FragmentActivity() {
 		this.refresh()
 		val state = this.verrou.store.current.value ?: return
 		if (state.onboarded) {
+			this.verrou.noteAccessibilityOff(this)
 			FallbackService.start(this)
 			if (!this.unlocked && !this.prompted && state.biometric && this.biometrics.isAvailable()) {
 				this.prompted = true

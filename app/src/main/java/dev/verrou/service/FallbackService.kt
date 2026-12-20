@@ -14,7 +14,6 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import dev.verrou.Verrou
-import dev.verrou.data.JournalType
 import dev.verrou.lock.Guard
 import dev.verrou.ui.lock.LockActivity
 import dev.verrou.util.Notifications
@@ -41,9 +40,7 @@ public class FallbackService : LifecycleService() {
 				return
 			}
 			if (intent.action == Intent.ACTION_TIME_CHANGED || intent.action == Intent.ACTION_TIMEZONE_CHANGED) {
-				this@FallbackService.verrou.store.launchUpdate { state ->
-					if (state.schedules.isEmpty()) state else state.copy(clockTampered = true, journal = this@FallbackService.verrou.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
-				}
+				this@FallbackService.verrou.clockChanged(context, intent.action == Intent.ACTION_TIMEZONE_CHANGED)
 				return
 			}
 			this@FallbackService.verrou.relockAll()

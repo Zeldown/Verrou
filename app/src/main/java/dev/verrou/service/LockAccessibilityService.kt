@@ -87,7 +87,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				}
 				Intent.ACTION_SCREEN_ON -> this@LockAccessibilityService.evaluate()
 				Intent.ACTION_SHUTDOWN -> this@LockAccessibilityService.verrou.freezeLockouts(context)
-				Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> this@LockAccessibilityService.onClockChanged()
+				Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> this@LockAccessibilityService.verrou.clockChanged(context, intent.action == Intent.ACTION_TIMEZONE_CHANGED)
 			}
 		}
 	}
@@ -342,16 +342,6 @@ public class LockAccessibilityService : AccessibilityService() {
 				}
 			} catch (_: PackageManager.NameNotFoundException) {
 				emptyList()
-			}
-		}
-	}
-
-	private fun onClockChanged() {
-		this.verrou.store.launchUpdate { state ->
-			if (state.schedules.isEmpty()) {
-				state
-			} else {
-				state.copy(clockTampered = true, journal = this.verrou.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
 			}
 		}
 	}
