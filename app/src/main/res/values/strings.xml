@@ -82,7 +82,7 @@
 	<string name="app_scheduled">Scheduled · %1$s to %2$s</string>
 	<string name="app_sheet_locked">Locked</string>
 	<string name="app_sheet_locked_text">Code or fingerprint at every opening</string>
-	<string name="app_sheet_locked_web">This web app opens in %1$s: locking it also locks %1$s</string>
+	<string name="app_sheet_locked_web">This web app opens in a browser: locking it also locks %1$s</string>
 	<string name="app_sheet_hide">Hide notifications</string>
 	<string name="app_sheet_hide_text">Shows “New notification” without the content</string>
 	<string name="app_sheet_hide_access">Needs notification access</string>

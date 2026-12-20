@@ -95,6 +95,9 @@ public class FallbackService : LifecycleService() {
 		}
 		this.since = now - 1L
 		val current = this.foreground ?: return
+		if (current != this.packageName && current !in this.verrou.system.packages && current !in Guard.SHEETS) {
+			this.verrou.elsewhere.value = SystemClock.elapsedRealtime()
+		}
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
 		val visible = if (current == this.packageName) emptyList() else listOf(Guard.VisibleWindow(current, screen, 0, true))
 		val own = if (current == this.packageName) listOf(Guard.VisibleWindow(current, Rect(screen), 1, true)) else emptyList()

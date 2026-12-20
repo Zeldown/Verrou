@@ -54,8 +54,8 @@ internal fun AppSheet(
 				}
 				Text(app.label, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
 			}
-			val host = remember(app.packageName) { catalog.host(app.packageName)?.let { catalog.label(it) } }
-			SwitchRow(stringResource(R.string.app_sheet_locked), locked, onToggle, if (host == null) stringResource(R.string.app_sheet_locked_text) else stringResource(R.string.app_sheet_locked_web, host))
+			val browsers = remember(app.packageName) { catalog.hosts(app.packageName).joinToString { catalog.label(it) } }
+			SwitchRow(stringResource(R.string.app_sheet_locked), locked, onToggle, if (browsers.isEmpty()) stringResource(R.string.app_sheet_locked_text) else stringResource(R.string.app_sheet_locked_web, browsers))
 			HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp), color = MaterialTheme.colorScheme.outlineVariant)
 			SwitchRow(
 				stringResource(R.string.app_sheet_hide),

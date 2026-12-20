@@ -81,7 +81,7 @@
 	<string name="app_scheduled">Planifié · %1$s à %2$s</string>
 	<string name="app_sheet_locked">Verrouillée</string>
 	<string name="app_sheet_locked_text">Code ou empreinte à chaque ouverture</string>
-	<string name="app_sheet_locked_web">Cette appli web s\'ouvre dans %1$s : la verrouiller verrouille aussi %1$s</string>
+	<string name="app_sheet_locked_web">Cette appli web s\'ouvre dans un navigateur : la verrouiller verrouille aussi %1$s</string>
 	<string name="app_sheet_hide">Masquer les notifications</string>
 	<string name="app_sheet_hide_text">Affiche « Nouvelle notification » sans le contenu</string>
 	<string name="app_sheet_hide_access">Demande l\'accès aux notifications</string>

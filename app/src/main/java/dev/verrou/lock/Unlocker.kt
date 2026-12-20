@@ -106,7 +106,13 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 
 	private suspend fun recoveryRemaining(): Long {
 		val state = this.verrou.store.now()
-		val lockout = state.recoveryLockout ?: return 0L
+		val lockout = state.recoveryLockout
+		if (lockout == null) {
+			if (this.verrou.lockout.recoveryCapped(state.recoveryFailures)) {
+				this.verrou.store.update { it.copy(recoveryFailures = 0) }
+			}
+			return 0L
+		}
 		val now = SystemClock.elapsedRealtime()
 		val boot = this.bootCount()
 		if (lockout.bootCount != boot) {
@@ -132,7 +138,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		}
 		if (packageName != null) {
 			this.verrou.sessions.authorize(packageName)
-			this.verrou.catalog.host(packageName)?.let { this.verrou.sessions.authorize(it) }
+			this.verrou.catalog.hosts(packageName).forEach { this.verrou.sessions.authorize(it) }
 		}
 	}
 
