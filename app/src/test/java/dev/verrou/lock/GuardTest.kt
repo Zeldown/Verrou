@@ -24,7 +24,7 @@ public class GuardTest {
 		val state = VerrouState(onboarded = true, locked = setOf("a"))
 		this.sessions.authorize("a")
 		this.now = 2_000L
-		this.guard.evaluate(state, emptyList(), emptyList(), this.screen, false, false)
+		this.guard.evaluate(state, emptyList(), emptyList(), this.screen, false)
 		assertFalse(this.sessions.isOpen("a", state.relock))
 	}
 
@@ -35,14 +35,14 @@ public class GuardTest {
 		val overlay = Guard.VisibleWindow("a", this.screen, 2, false, false)
 		this.sessions.authorize("a")
 		this.now = 2_000L
-		this.guard.evaluate(state, listOf(app), emptyList(), this.screen, false, false)
+		this.guard.evaluate(state, listOf(app), emptyList(), this.screen, false)
 		this.now = 5_000L
-		this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false, false)
+		this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false)
 		this.now = 30_000L
-		this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false, false)
+		this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false)
 		assertTrue(this.sessions.isOpen("a", state.relock))
 		this.now = 70_000L
-		val verdict = this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false, false)
+		val verdict = this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false)
 		assertFalse(this.sessions.isOpen("a", state.relock))
 		assertEquals(1, verdict.covers.size)
 	}
@@ -51,7 +51,7 @@ public class GuardTest {
 	public fun lockedWebAppLocksItsBrowser() {
 		val guard = Guard("dev.verrou", LockRules(), this.sessions, { emptySet() }, { emptySet() }, { if (it == "web") setOf("browser") else emptySet() })
 		val state = VerrouState(onboarded = true, locked = setOf("web"))
-		val verdict = guard.evaluate(state, listOf(Guard.VisibleWindow("browser", this.screen, 1, true)), emptyList(), this.screen, false, false)
+		val verdict = guard.evaluate(state, listOf(Guard.VisibleWindow("browser", this.screen, 1, true)), emptyList(), this.screen, false)
 		assertEquals("browser", verdict.target)
 	}
 
@@ -59,7 +59,7 @@ public class GuardTest {
 	public fun overlayIsCoveredWithoutOpeningTheLockScreen() {
 		val state = VerrouState(onboarded = true, locked = setOf("a"))
 		val overlay = Guard.VisibleWindow("a", this.screen, 2, false, false)
-		val verdict = this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false, true)
+		val verdict = this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false)
 		assertNull(verdict.target)
 		assertEquals(1, verdict.covers.size)
 	}
@@ -69,9 +69,9 @@ public class GuardTest {
 		val state = VerrouState(onboarded = true, locked = setOf("a"))
 		this.sessions.authorize("a")
 		this.now = 2_000L
-		this.guard.evaluate(state, listOf(Guard.VisibleWindow("a", this.screen, 1, true)), emptyList(), this.screen, false, false)
+		this.guard.evaluate(state, listOf(Guard.VisibleWindow("a", this.screen, 1, true)), emptyList(), this.screen, false)
 		this.now = 5_000L
-		this.guard.evaluate(state, emptyList(), emptyList(), this.screen, true, false)
+		this.guard.evaluate(state, emptyList(), emptyList(), this.screen, true)
 		assertTrue(this.sessions.isOpen("a", state.relock))
 	}
 }

@@ -119,6 +119,7 @@ public class LockActivity : FragmentActivity() {
 	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
 		this.setIntent(intent)
+		this.setShowWhenLocked(this.getSystemService(PowerManager::class.java).isInteractive)
 		this.target = intent.getStringExtra(LockActivity.EXTRA_TARGET)
 	}
 

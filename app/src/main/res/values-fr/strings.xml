@@ -140,6 +140,7 @@
 	<string name="journal_alert_title">Accessibilité coupée à %1$s</string>
 	<string name="journal_alert_text">Si ce n\'était pas toi, change ton code.</string>
 	<string name="journal_fingerprint">Une empreinte a été ajoutée au téléphone : déverrouillage par empreinte désactivé</string>
+	<string name="journal_service">Un autre service d\'accessibilité a été activé</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -213,7 +214,7 @@
 	<string name="limits_elsewhere">Montrer les données d\'une appli verrouillée ailleurs : widgets de l\'écran d\'accueil, recherche du lanceur, sélecteur de photos, gestionnaire de fichiers</string>
 	<string name="limits_ongoing">Masquer les notifications permanentes : musique, appels, navigation</string>
 	<string name="limits_hidden">Détecter les applis qui se cachent de l\'accessibilité, comme certaines applis bancaires, sans l\'accès à l\'utilisation</string>
-	<string name="limits_readers">Empêcher un lecteur d\'écran que tu as activé toi-même de lire les fenêtres flottantes, l\'image dans l\'image et les bulles que Verrou couvre</string>
+	<string name="limits_readers">Empêcher un lecteur d\'écran ou l\'assistant de lire l\'image dans l\'image et les bulles que Verrou couvre · un nouveau lecteur d\'écran est noté dans le journal</string>
 	<string name="limits_boot">Ouvrir une appli dans les premières secondes après le démarrage du téléphone, avant que Verrou soit prêt</string>
 	<string name="limits_more_title">Besoin de plus ?</string>
 	<string name="limits_more_text">L\'Espace privé d\'Android 15 cache et chiffre des applis au niveau du système. Il est bien plus solide, mais les applis y sont réinstallées sans leurs données.</string>
@@ -247,6 +248,8 @@
 	<string name="notification_off_text">L\'accessibilité a été coupée. Touche pour vérifier.</string>
 	<string name="notification_fingerprint_title">Une empreinte a été ajoutée</string>
 	<string name="notification_fingerprint_text">Le déverrouillage par empreinte est coupé. Vérifie les empreintes du téléphone avant de le réactiver.</string>
+	<string name="notification_service_title">Un service d\'accessibilité a été activé</string>
+	<string name="notification_service_text">Un lecteur d\'écran ou un autre outil peut maintenant lire l\'écran. Touche pour vérifier.</string>
 	<string name="notification_interrupted_title">Verrou a été arrêté</string>
 	<string name="notification_interrupted_text">Quelqu\'un a peut-être arrêté la protection. Touche pour vérifier.</string>
 	<string name="notification_new_app_title">%1$s installée</string>

@@ -13,7 +13,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 	private val pending: MutableSet<String> = HashSet()
 
 	@Synchronized
-	public fun evaluate(state: VerrouState, windows: List<VisibleWindow>, own: List<VisibleWindow>, screen: Rect, hold: Boolean, strict: Boolean): Verdict {
+	public fun evaluate(state: VerrouState, windows: List<VisibleWindow>, own: List<VisibleWindow>, screen: Rect, hold: Boolean): Verdict {
 		val packages = windows.filter { it.application }.mapTo(HashSet()) { it.packageName }
 		this.pending.removeAll(packages)
 		if (hold) {
@@ -36,14 +36,14 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 			window.packageName != this.ownPackage && guarded && !open
 		}
 		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || (!window.application && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
-		val split = strict && exposed.any { it.application && !this.fills(it.bounds, screen) }
+		val split = exposed.any { it.application && !this.fills(it.bounds, screen) }
 		val shielded = own.isNotEmpty() && !split && exposed.none { this.fills(it.bounds, screen) || it.focused }
 		val covers = exposed.flatMap { window ->
 			val touchable = own.none { it.focused && it.layer < window.layer }
 			val holes = own.filter { it.layer != Int.MAX_VALUE && (it.layer > window.layer || (it.focused && !window.application && Build.VERSION.SDK_INT < Build.VERSION_CODES.S)) }
 			holes.fold(listOf(Rect(window.bounds))) { parts, hole -> parts.flatMap { Guard.subtract(it, hole.bounds) } }.map { Cover(it, touchable) }
 		}
-		return Verdict(covers, blocked.firstOrNull { it.application && (strict || this.fills(it.bounds, screen) || it.focused) }?.packageName, shielded, split)
+		return Verdict(covers, blocked.firstOrNull { it.application }?.packageName, shielded, split)
 	}
 
 	@Synchronized

@@ -141,6 +141,7 @@
 	<string name="journal_alert_title">Accessibility turned off at %1$s</string>
 	<string name="journal_alert_text">If it was not you, change your code.</string>
 	<string name="journal_fingerprint">A fingerprint was added to the phone: fingerprint unlock turned off</string>
+	<string name="journal_service">Another accessibility service was turned on</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -214,7 +215,7 @@
 	<string name="limits_elsewhere">Showing a locked app\'s data elsewhere: home screen widgets, launcher search, photo picker, file manager</string>
 	<string name="limits_ongoing">Hiding ongoing notifications: music, calls, navigation</string>
 	<string name="limits_hidden">Detecting apps that hide from accessibility, like some banking apps, without usage access</string>
-	<string name="limits_readers">Stopping a screen reader you turned on yourself from reading floating windows, picture-in-picture and bubbles that Verrou covers</string>
+	<string name="limits_readers">Stopping a screen reader or the assistant from reading picture-in-picture windows and bubbles that Verrou covers · a new screen reader is noted in the journal</string>
 	<string name="limits_boot">Opening an app in the first seconds after the phone starts, before Verrou is ready</string>
 	<string name="limits_more_title">Need more?</string>
 	<string name="limits_more_text">Android 15 Private Space hides and encrypts apps at system level. It is much stronger, but apps are reinstalled there without their data.</string>
@@ -248,6 +249,8 @@
 	<string name="notification_off_text">Accessibility was turned off. Tap to check.</string>
 	<string name="notification_fingerprint_title">A fingerprint was added</string>
 	<string name="notification_fingerprint_text">Fingerprint unlock is off. Check the fingerprints saved on the phone before turning it back on.</string>
+	<string name="notification_service_title">An accessibility service was turned on</string>
+	<string name="notification_service_text">A screen reader or another tool can now read the screen. Tap to check.</string>
 	<string name="notification_interrupted_title">Verrou was stopped</string>
 	<string name="notification_interrupted_text">Someone may have stopped the protection. Tap to check.</string>
 	<string name="notification_new_app_title">%1$s installed</string>

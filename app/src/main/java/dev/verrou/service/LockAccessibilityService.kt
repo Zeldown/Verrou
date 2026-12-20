@@ -12,7 +12,10 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.database.ContentObserver
 import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowInsets
@@ -56,6 +59,14 @@ public class LockAccessibilityService : AccessibilityService() {
 	private var opened: String? = null
 
 	private var recheck: Job? = null
+
+	private var services: Set<String> = emptySet()
+
+	private val servicesObserver: ContentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+		override fun onChange(selfChange: Boolean) {
+			this@LockAccessibilityService.onServicesChanged()
+		}
+	}
 
 	private val reopenRecents: (String) -> Unit = { packageName ->
 		if (packageName == Guard.RECENTS) {
@@ -113,6 +124,8 @@ public class LockAccessibilityService : AccessibilityService() {
 		val provider = if (recentsId == 0) null else ComponentName.unflattenFromString(Resources.getSystem().getString(recentsId))?.packageName
 		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, provider, "com.android.systemui")
 		this.recentsLabels = this.findRecentsLabels()
+		this.services = this.otherServices()
+		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, this.servicesObserver)
 		this.keyboards = this.getSystemService(InputMethodManager::class.java).enabledInputMethodList.mapTo(HashSet()) { it.packageName }
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
 		this.verrou.store.now()
@@ -200,6 +213,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.verrou.sessions.removeOnAuthorize(this.reopenRecents)
 		this.cover.hide()
 		this.scope.cancel()
+		this.contentResolver.unregisterContentObserver(this.servicesObserver)
 		this.unregisterReceiver(this.screenReceiver)
 		this.unregisterReceiver(this.packageReceiver)
 		this.verrou.store.launchUpdate { state -> state.copy(guardBoot = null, journal = this.verrou.journal.append(state.journal, JournalType.ACCESSIBILITY_OFF, null)) }
@@ -258,11 +272,10 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (this.shortcuts) {
 			visible += Guard.VisibleWindow(Guard.SHORTCUTS, screen, Int.MIN_VALUE, true)
 		}
-		val strict = Settings.Secure.getString(this.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':').any { it.isNotBlank() && !it.startsWith(this.packageName + "/") }
 		val focusedWindow = windows.firstOrNull { it.isFocused }
 		val focused = focusedWindow?.let { it.root?.packageName?.toString() ?: this.owners[it.id] }
 		val hold = focusedWindow == null || focused in Guard.SHEETS || (focused == null && focusedWindow.type != AccessibilityWindowInfo.TYPE_APPLICATION)
-		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, hold, strict)
+		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, hold)
 		if (this.verrou.guard.hasPending() && this.recheck?.isActive != true) {
 			this.recheck = this.scope.launch {
 				delay(1_600L)
@@ -311,6 +324,20 @@ public class LockAccessibilityService : AccessibilityService() {
 			insets.left > 0 -> Rect(screen.left, screen.top, screen.left + insets.left, screen.bottom)
 			else -> Rect(screen.right - insets.right, screen.top, screen.right, screen.bottom)
 		}
+	}
+
+	private fun otherServices(): Set<String> = Settings.Secure.getString(this.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':').filterTo(HashSet()) { it.isNotBlank() && !it.startsWith(this.packageName + "/") }
+
+	private fun onServicesChanged() {
+		val current = this.otherServices()
+		val added = current - this.services
+		this.services = current
+		val state = this.verrou.store.current.value ?: return
+		if (added.isEmpty() || !this.verrou.guard.isActive(state)) {
+			return
+		}
+		Notifications(this).alertService()
+		this.verrou.journal.record(JournalType.SERVICE_ADDED)
 	}
 
 	private fun resumed(): List<String> {

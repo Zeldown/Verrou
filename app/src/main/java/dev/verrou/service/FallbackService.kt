@@ -98,7 +98,7 @@ public class FallbackService : LifecycleService() {
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
 		val visible = if (current == this.packageName) emptyList() else listOf(Guard.VisibleWindow(current, screen, 0, true))
 		val own = if (current == this.packageName) listOf(Guard.VisibleWindow(current, Rect(screen), 1, true)) else emptyList()
-		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, current in Guard.SHEETS, false)
+		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, current in Guard.SHEETS)
 		if (this.verrou.permissions.hasOverlay()) {
 			this.cover.show(verdict.covers)
 		}
