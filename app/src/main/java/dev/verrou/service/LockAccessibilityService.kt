@@ -53,6 +53,8 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private val owners: HashMap<Int, String> = HashMap()
 
+	private var opened: String? = null
+
 	private var recheck: Job? = null
 
 	private val reopenRecents: (String) -> Unit = { packageName ->
@@ -158,6 +160,10 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
 			val name = event.className?.toString().orEmpty()
+			val source = event.packageName?.toString()
+			if (source != null && source != this.packageName && source != "com.android.systemui" && !name.startsWith("android.widget")) {
+				this.opened = source
+			}
 			if (event.packageName?.toString() in this.recentsOwners && (name.contains("Recents") || name.contains("Overview") || event.text.any { it.toString() in this.recentsLabels })) {
 				this.recents = true
 			} else if (name.isNotEmpty() && !name.startsWith("android.widget") && !name.startsWith("android.app.Dialog")) {
@@ -223,7 +229,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				continue
 			}
 			val known = window.root?.packageName?.toString() ?: this.owners[window.id].takeIf { application }
-			val guessed = if (window.isFocused || window.isActive) resumed.firstOrNull() else resumed.getOrNull(1)
+			val guessed = if (window.isFocused || window.isActive) resumed.firstOrNull() ?: this.opened else resumed.getOrNull(1)
 			val packageName = known ?: guessed.takeIf { application } ?: continue
 			if (!application && packageName !in state.locked) {
 				continue
