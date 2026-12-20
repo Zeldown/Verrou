@@ -28,6 +28,8 @@ import androidx.lifecycle.lifecycleScope
 import dev.verrou.R
 import dev.verrou.Verrou
 import dev.verrou.data.JournalType
+import dev.verrou.data.Palette
+import dev.verrou.data.ThemeMode
 import dev.verrou.data.VerrouState
 import dev.verrou.lock.Unlocker
 import dev.verrou.service.FallbackService
@@ -92,9 +94,9 @@ public class MainActivity : FragmentActivity() {
 		this.unlocker = Unlocker(this, this.verrou)
 		this.biometrics = Biometrics(this, this.verrou)
 		this.setContent {
-			VerrouTheme {
+			val state by this.verrou.store.current.collectAsStateWithLifecycle()
+			VerrouTheme(state?.themeMode ?: ThemeMode.SYSTEM, state?.palette ?: Palette.DYNAMIC) {
 				Surface(color = MaterialTheme.colorScheme.surface) {
-					val state by this.verrou.store.current.collectAsStateWithLifecycle()
 					val current = state ?: return@Surface
 					when {
 						!current.onboarded -> this.Onboarding()

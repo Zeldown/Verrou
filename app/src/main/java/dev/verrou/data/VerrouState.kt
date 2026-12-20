@@ -14,6 +14,8 @@ public data class VerrouState(
 	public val shuffle: Boolean = false,
 	public val proposeNewApps: Boolean = true,
 	public val lockRecents: Boolean = false,
+	public val themeMode: ThemeMode = ThemeMode.SYSTEM,
+	public val palette: Palette = Palette.DYNAMIC,
 	public val failures: Int = 0,
 	public val lockout: Lockout? = null,
 	public val clockTampered: Boolean = false,
@@ -68,4 +70,20 @@ public enum class RelockMode(public val delay: Long?) {
 	SCREEN_OFF(null),
 	ONE_MINUTE(60_000L),
 	FIVE_MINUTES(300_000L),
+}
+
+@Serializable
+public enum class ThemeMode {
+	SYSTEM,
+	LIGHT,
+	DARK,
+}
+
+@Serializable
+public enum class Palette {
+	DYNAMIC,
+	BLUE,
+	GREEN,
+	TERRACOTTA,
+	GRAPHITE,
 }

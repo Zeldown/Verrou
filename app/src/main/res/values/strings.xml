@@ -109,6 +109,16 @@
 	<string name="settings_fallback_text">Takes over if accessibility is turned off</string>
 	<string name="settings_fallback_ready">Ready</string>
 	<string name="settings_fallback_off">Off</string>
+	<string name="settings_appearance">Appearance</string>
+	<string name="settings_palette">Color</string>
+	<string name="theme_system">System</string>
+	<string name="theme_light">Light</string>
+	<string name="theme_dark">Dark</string>
+	<string name="palette_dynamic">Wallpaper</string>
+	<string name="palette_blue">Blue</string>
+	<string name="palette_green">Green</string>
+	<string name="palette_terracotta">Terracotta</string>
+	<string name="palette_graphite">Graphite</string>
 	<string name="settings_about">About</string>
 	<string name="settings_source">Source code</string>
 	<string name="settings_version">Version %1$s · GPL-3.0</string>

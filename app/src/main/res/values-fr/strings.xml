@@ -108,6 +108,16 @@
 	<string name="settings_fallback_text">Prend le relais si l\'accessibilité est coupée</string>
 	<string name="settings_fallback_ready">Prête</string>
 	<string name="settings_fallback_off">Inactive</string>
+	<string name="settings_appearance">Apparence</string>
+	<string name="settings_palette">Couleur</string>
+	<string name="theme_system">Système</string>
+	<string name="theme_light">Clair</string>
+	<string name="theme_dark">Sombre</string>
+	<string name="palette_dynamic">Fond d\'écran</string>
+	<string name="palette_blue">Bleu</string>
+	<string name="palette_green">Vert</string>
+	<string name="palette_terracotta">Terracotta</string>
+	<string name="palette_graphite">Graphite</string>
 	<string name="settings_about">À propos</string>
 	<string name="settings_source">Code source</string>
 	<string name="settings_version">Version %1$s · GPL-3.0</string>

@@ -19,6 +19,7 @@ Verrou couvre une appli protégée dès qu'elle s'ouvre : son contenu ne s'affic
 * Verrouiller une appli seulement sur des plages horaires.
 * Tuile « Tout verrouiller » dans les réglages rapides.
 * Journal : codes faux, protection coupée, nouvelles applis.
+* Thème système, clair ou sombre, aux couleurs du fond d'écran ou d'une des quatre palettes.
 
 <b>Honnête sur ses limites</b>
 Aucune appli sans root ne peut empêcher quelqu'un qui connaît le code du téléphone de la couper. Verrou le dit, le note dans son journal, et t'oriente vers l'Espace privé d'Android quand il te faut une isolation plus forte.

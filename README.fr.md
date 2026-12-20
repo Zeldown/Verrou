@@ -35,7 +35,8 @@ Les verrous d'applis les plus installés affichent des pubs sur l'écran de verr
 - Tuile « Tout verrouiller » dans les réglages rapides
 - Journal des codes faux, des nouvelles applis et des coupures de la protection, avec alerte
 - Détection de secours qui prend le relais si l'accessibilité est coupée
-- Pavé mélangé en option, couleurs Material You, thèmes clair et sombre, français et anglais
+- Pavé mélangé en option, français et anglais
+- Thème système, clair ou sombre, aux couleurs du fond d'écran ou d'une des quatre palettes
 
 ## Installer
 

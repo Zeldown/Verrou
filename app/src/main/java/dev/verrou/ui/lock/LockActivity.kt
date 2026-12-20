@@ -8,15 +8,19 @@ import android.view.WindowManager
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
-import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import dev.verrou.R
 import dev.verrou.Verrou
+import dev.verrou.data.Palette
+import dev.verrou.data.ThemeMode
 import dev.verrou.lock.Guard
 import dev.verrou.lock.Unlocker
 import dev.verrou.ui.theme.VerrouTheme
@@ -55,25 +59,27 @@ public class LockActivity : FragmentActivity() {
 			}
 		})
 		this.setContent {
-			VerrouTheme {
-				val state by this.verrou.store.current.collectAsStateWithLifecycle()
+			val state by this.verrou.store.current.collectAsStateWithLifecycle()
+			VerrouTheme(state?.themeMode ?: ThemeMode.SYSTEM, state?.palette ?: Palette.DYNAMIC) {
 				val current = state ?: return@VerrouTheme
 				val target = this.target ?: return@VerrouTheme
 				val pin = current.pin ?: return@VerrouTheme
 				val biometric = current.biometric && this.biometrics.isAvailable()
-				key(target) {
-					UnlockScreen(
-						title = this.title(target),
-						icon = if (target == Guard.RECENTS) null else this.verrou.catalog.icon(target),
-						pinLength = pin.length,
-						shuffle = current.shuffle,
-						failures = current.failures,
-						unlocker = this.unlocker,
-						packageName = target,
-						onBiometric = if (biometric) ({ this.promptBiometric(target) }) else null,
-						onDeviceCredential = { this.promptDeviceCredential(target) },
-						onUnlocked = { this.unlocked(target) },
-					)
+				Surface(color = MaterialTheme.colorScheme.surface) {
+					key(target) {
+						UnlockScreen(
+							title = this.title(target),
+							icon = if (target == Guard.RECENTS) null else this.verrou.catalog.icon(target),
+							pinLength = pin.length,
+							shuffle = current.shuffle,
+							failures = current.failures,
+							unlocker = this.unlocker,
+							packageName = target,
+							onBiometric = if (biometric) ({ this.promptBiometric(target) }) else null,
+							onDeviceCredential = { this.promptDeviceCredential(target) },
+							onUnlocked = { this.unlocked(target) },
+						)
+					}
 				}
 			}
 		}

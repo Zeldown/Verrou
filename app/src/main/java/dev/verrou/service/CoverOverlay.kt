@@ -11,6 +11,8 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import dev.verrou.R
+import dev.verrou.Verrou
+import dev.verrou.data.ThemeMode
 
 public class CoverOverlay(private val context: Context, private val type: Int) {
 
@@ -39,7 +41,11 @@ public class CoverOverlay(private val context: Context, private val type: Int) {
 	}
 
 	private fun create(): View {
-		val night = this.context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+		val night = when (Verrou.of(this.context).store.current.value?.themeMode) {
+			ThemeMode.LIGHT -> false
+			ThemeMode.DARK -> true
+			else -> this.context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+		}
 		val layout = FrameLayout(this.context)
 		layout.setBackgroundColor(if (night) Color.rgb(17, 20, 24) else Color.rgb(248, 249, 252))
 		layout.isClickable = true

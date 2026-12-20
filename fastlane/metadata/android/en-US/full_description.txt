@@ -19,6 +19,7 @@ Verrou covers a protected app the moment it opens, so its content never flashes 
 * Lock an app only during time ranges.
 * "Lock all" quick settings tile.
 * Journal: wrong codes, protection turned off, new apps.
+* System, light or dark theme, with your wallpaper colors or one of four palettes.
 
 <b>Honest about its limits</b>
 No app without root can stop someone who knows your phone code from turning it off. Verrou says so, records it in its journal, and points you to Android's Private Space when you need stronger isolation.

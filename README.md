@@ -35,7 +35,8 @@ Popular app lockers show ads on the lock screen, sell usage data, and still let 
 - "Lock all" quick settings tile
 - Journal of wrong codes, new apps and protection being turned off, with an alert
 - Backup detection that takes over if accessibility is turned off
-- Shuffled keypad option, Material You colors, light and dark themes, English and French
+- Shuffled keypad option, English and French
+- System, light or dark theme, with your wallpaper colors or one of four palettes
 
 ## Install
 
