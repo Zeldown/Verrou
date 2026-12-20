@@ -216,7 +216,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				visible += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused, application)
 			}
 		}
-		val trusted = this.verrou.system.packages + Guard.PERMISSION_CONTROLLERS
+		val trusted = this.verrou.system.packages + Guard.SHEETS
 		if (visible.any { it.application && it.focused && it.packageName !in trusted }) {
 			this.verrou.elsewhere.value = SystemClock.elapsedRealtime()
 		}
@@ -228,7 +228,8 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (this.recents) {
 			visible += Guard.VisibleWindow(Guard.RECENTS, screen, Int.MIN_VALUE, true)
 		}
-		val verdict = this.verrou.guard.evaluate(state, visible, own, screen)
+		val focused = (visible + own).firstOrNull { it.application && it.focused }?.packageName
+		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, focused == null || focused in Guard.SHEETS)
 		if (this.verrou.guard.hasPending() && this.recheck?.isActive != true) {
 			this.recheck = this.scope.launch {
 				delay(1_600L)
@@ -239,7 +240,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (own.isNotEmpty()) {
 			this.pendingUntil = 0L
 		}
-		val waiting = verdict.target == null && now < this.pendingUntil && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, state.relock) } == true
+		val waiting = verdict.target == null && now < this.pendingUntil && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, this.verrou.guard.relock(it, state)) } == true
 		this.cover.show(if (waiting) listOf(screen) else verdict.covers)
 		val target = verdict.target ?: return
 		if (verdict.shielded && target == this.lastTarget) {

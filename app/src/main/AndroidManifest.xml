@@ -91,6 +91,7 @@
 
 		<activity
 			android:name=".ui.MainActivity"
+			android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|fontWeightAdjustment|locale|layoutDirection"
 			android:exported="true"
 			android:launchMode="singleTask"
 			android:windowSoftInputMode="adjustResize">
@@ -102,6 +103,7 @@
 
 		<activity
 			android:name=".ui.lock.LockActivity"
+			android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|fontWeightAdjustment|locale|layoutDirection"
 			android:exported="false"
 			android:excludeFromRecents="true"
 			android:launchMode="singleInstance"
