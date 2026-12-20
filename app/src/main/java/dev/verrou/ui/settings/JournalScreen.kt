@@ -46,6 +46,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 	val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
 	val groups = journal.asReversed().groupBy { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
 	val alert = journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON }?.takeIf { it.type == JournalType.ACCESSIBILITY_OFF && System.currentTimeMillis() - it.time < 7L * 86_400_000L }
+		?: journal.lastOrNull { it.type == JournalType.PROTECTION_INTERRUPTED }?.takeIf { System.currentTimeMillis() - it.time < 7L * 86_400_000L }
 	Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
 		TopBar(stringResource(R.string.journal_title), onBack)
 		LazyColumn(modifier = Modifier.fillMaxSize()) {
@@ -63,7 +64,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 						Icon(Icons.ShieldOff, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
 						Column {
 							val moment = Instant.ofEpochMilli(alert.time).atZone(zone)
-							Text(stringResource(R.string.journal_alert_title, moment.format(time)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+							Text(stringResource(if (alert.type == JournalType.PROTECTION_INTERRUPTED) R.string.journal_interrupted_alert else R.string.journal_alert_title, moment.format(time)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
 							Text(stringResource(R.string.journal_alert_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(top = 4.dp))
 						}
 					}
@@ -101,7 +102,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 @Composable
 private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 	val label = entry.packageName?.let { catalog.label(it) }.orEmpty()
-	val bad = entry.type == JournalType.ACCESSIBILITY_OFF || entry.type == JournalType.FAILED_ATTEMPTS || entry.type == JournalType.CLOCK_CHANGED
+	val bad = entry.type == JournalType.ACCESSIBILITY_OFF || entry.type == JournalType.FAILED_ATTEMPTS || entry.type == JournalType.CLOCK_CHANGED || entry.type == JournalType.PROTECTION_INTERRUPTED
 	val good = entry.type == JournalType.ACCESSIBILITY_ON || entry.type == JournalType.APP_LOCKED || entry.type == JournalType.PIN_CHANGED
 	val (container, content) = when {
 		bad -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
@@ -109,7 +110,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
 	}
 	val icon: ImageVector = when (entry.type) {
-		JournalType.ACCESSIBILITY_OFF, JournalType.FAILED_ATTEMPTS -> Icons.Close
+		JournalType.ACCESSIBILITY_OFF, JournalType.FAILED_ATTEMPTS, JournalType.PROTECTION_INTERRUPTED -> Icons.Close
 		JournalType.ACCESSIBILITY_ON -> Icons.Shield
 		JournalType.APP_LOCKED, JournalType.PIN_CHANGED -> Icons.Lock
 		JournalType.NEW_APP -> Icons.Plus
@@ -118,6 +119,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 	}
 	val title = when (entry.type) {
 		JournalType.ACCESSIBILITY_OFF -> stringResource(R.string.journal_off)
+		JournalType.PROTECTION_INTERRUPTED -> stringResource(R.string.journal_interrupted)
 		JournalType.ACCESSIBILITY_ON -> stringResource(R.string.journal_on)
 		JournalType.FAILED_ATTEMPTS -> if (label.isEmpty()) pluralStringResource(R.plurals.journal_failed_app, entry.count, entry.count) else pluralStringResource(R.plurals.journal_failed, entry.count, entry.count, label)
 		JournalType.APP_LOCKED -> stringResource(R.string.journal_locked, label)

@@ -72,7 +72,7 @@ public class LockActivity : FragmentActivity() {
 				Surface(color = MaterialTheme.colorScheme.surface) {
 					if (this.recovering) {
 						RecoveryFlow(
-							recovery = current.recovery ?: Recovery(deviceCredential = true),
+							recovery = current.recovery ?: Recovery(),
 							unlocker = this.unlocker,
 							biometricReady = this.biometrics.isAvailable(),
 							deviceSecure = this.biometrics.isDeviceSecure(),
@@ -84,7 +84,7 @@ public class LockActivity : FragmentActivity() {
 								this@LockActivity.unlocker.replacePin(newPin)
 								this@LockActivity.unlocker.succeed(target, method)
 								this@LockActivity.recovering = false
-								this@LockActivity.unlocked(target)
+								this@LockActivity.unlocked()
 							}
 						}
 						return@Surface
@@ -100,7 +100,7 @@ public class LockActivity : FragmentActivity() {
 							packageName = target,
 							onBiometric = if (biometric) ({ this.promptBiometric(target) }) else null,
 							onForgot = { this.recovering = true },
-							onUnlocked = { this.unlocked(target) },
+							onUnlocked = { this.unlocked() },
 						)
 					}
 				}
@@ -119,7 +119,7 @@ public class LockActivity : FragmentActivity() {
 		this.verrou.lockWindow.value = this.windowManager.currentWindowMetrics.bounds
 		val target = this.target ?: return
 		val state = this.verrou.store.current.value ?: return
-		if (!this.recovering && state.biometric && this.prompted != target && this.biometrics.isAvailable() && state.failures < 20) {
+		if (!this.recovering && state.biometric && this.prompted != target && this.biometrics.isAvailable()) {
 			this.prompted = target
 			this.promptBiometric(target)
 		}
@@ -141,13 +141,12 @@ public class LockActivity : FragmentActivity() {
 		this.biometrics.authenticate(this.title(target)) {
 			this.lifecycleScope.launch {
 				this@LockActivity.unlocker.succeed(target)
-				this@LockActivity.unlocked(target)
+				this@LockActivity.unlocked()
 			}
 		}
 	}
 
-	private fun unlocked(target: String) {
-		this.verrou.sessions.authorize(target)
+	private fun unlocked() {
 		this.finish()
 	}
 

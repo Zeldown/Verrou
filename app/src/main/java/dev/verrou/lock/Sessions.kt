@@ -10,6 +10,8 @@ public class Sessions(private val clock: () -> Long = SystemClock::elapsedRealti
 
 	private val listeners: CopyOnWriteArrayList<(String) -> Unit> = CopyOnWriteArrayList()
 
+	private val closers: CopyOnWriteArrayList<(String) -> Unit> = CopyOnWriteArrayList()
+
 	@Synchronized
 	public fun authorize(packageName: String) {
 		this.open[packageName] = Session(this.clock(), null)
@@ -30,20 +32,22 @@ public class Sessions(private val clock: () -> Long = SystemClock::elapsedRealti
 	}
 
 	@Synchronized
-	public fun left(packageName: String, relock: RelockMode) {
-		val session = this.open[packageName] ?: return
+	public fun left(packageName: String, relock: RelockMode): Boolean {
+		val session = this.open[packageName] ?: return true
 		if (session.left != null || relock.delay == null) {
-			return
+			return true
 		}
 		val now = this.clock()
 		if (now - session.authorized < 1_500L) {
-			return
+			return false
 		}
 		if (relock.delay == 0L) {
 			this.open.remove(packageName)
-			return
+			this.closers.forEach { it(packageName) }
+			return true
 		}
 		this.open[packageName] = session.copy(left = now)
+		return true
 	}
 
 	@Synchronized
@@ -53,7 +57,9 @@ public class Sessions(private val clock: () -> Long = SystemClock::elapsedRealti
 
 	@Synchronized
 	public fun closeAll() {
+		val closed = this.open.keys.toList()
 		this.open.clear()
+		closed.forEach { packageName -> this.closers.forEach { it(packageName) } }
 	}
 
 	public fun onAuthorize(listener: (String) -> Unit) {
@@ -62,6 +68,14 @@ public class Sessions(private val clock: () -> Long = SystemClock::elapsedRealti
 
 	public fun removeOnAuthorize(listener: (String) -> Unit) {
 		this.listeners -= listener
+	}
+
+	public fun onClose(listener: (String) -> Unit) {
+		this.closers += listener
+	}
+
+	public fun removeOnClose(listener: (String) -> Unit) {
+		this.closers -= listener
 	}
 
 	private data class Session(val authorized: Long, val left: Long?)

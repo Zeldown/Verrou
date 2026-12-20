@@ -1,6 +1,7 @@
 package dev.verrou.lock
 
 import dev.verrou.data.RelockMode
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,11 +21,23 @@ public class SessionsTest {
 	}
 
 	@Test
-	public fun leavingRightAfterUnlockIsIgnored() {
+	public fun leavingRightAfterUnlockIsDeferred() {
 		this.sessions.authorize("a")
 		this.now = 500L
-		this.sessions.left("a", RelockMode.LEAVE)
+		assertFalse(this.sessions.left("a", RelockMode.LEAVE))
 		assertTrue(this.sessions.isOpen("a", RelockMode.LEAVE))
+		this.now = 2_000L
+		assertTrue(this.sessions.left("a", RelockMode.LEAVE))
+		assertFalse(this.sessions.isOpen("a", RelockMode.LEAVE))
+	}
+
+	@Test
+	public fun relockingNotifiesListeners() {
+		val closed = ArrayList<String>()
+		this.sessions.onClose { closed += it }
+		this.sessions.authorize("a")
+		this.sessions.closeAll()
+		assertEquals(listOf("a"), closed)
 	}
 
 	@Test

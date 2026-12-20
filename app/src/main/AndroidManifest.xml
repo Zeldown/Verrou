@@ -21,7 +21,18 @@
 			<action android:name="android.intent.action.MAIN" />
 			<category android:name="android.intent.category.HOME" />
 		</intent>
+		<intent>
+			<action android:name="android.intent.action.DELETE" />
+			<data android:scheme="package" />
+		</intent>
+		<intent>
+			<action android:name="android.settings.SETTINGS" />
+		</intent>
 		<package android:name="com.android.systemui" />
+		<package android:name="com.android.settings" />
+		<package android:name="com.android.vending" />
+		<package android:name="com.google.android.packageinstaller" />
+		<package android:name="com.android.packageinstaller" />
 	</queries>
 
 	<application

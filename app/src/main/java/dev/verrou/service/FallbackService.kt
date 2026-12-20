@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import dev.verrou.Verrou
+import dev.verrou.data.JournalType
 import dev.verrou.lock.Guard
 import dev.verrou.ui.lock.LockActivity
 import dev.verrou.util.Notifications
@@ -35,6 +36,13 @@ public class FallbackService : LifecycleService() {
 
 	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 		override fun onReceive(context: Context, intent: Intent) {
+			if (intent.action != Intent.ACTION_SCREEN_OFF) {
+				this@FallbackService.verrou.store.launchUpdate { state ->
+					if (state.schedules.isEmpty()) state else state.copy(clockTampered = true, journal = this@FallbackService.verrou.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
+				}
+				return
+			}
+			this@FallbackService.verrou.screenOff.value = SystemClock.elapsedRealtime()
 			this@FallbackService.verrou.sessions.closeAll()
 			this@FallbackService.verrou.guard.reset()
 		}
@@ -45,18 +53,20 @@ public class FallbackService : LifecycleService() {
 		this.verrou = Verrou.of(this)
 		this.cover = CoverOverlay(this, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
 		this.startForeground(1, Notifications(this).protection(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF), ContextCompat.RECEIVER_NOT_EXPORTED)
+		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter().apply {
+			this.addAction(Intent.ACTION_SCREEN_OFF)
+			this.addAction(Intent.ACTION_TIME_CHANGED)
+			this.addAction(Intent.ACTION_TIMEZONE_CHANGED)
+		}, ContextCompat.RECEIVER_NOT_EXPORTED)
 		this.since = System.currentTimeMillis() - 10_000L
 		this.lifecycleScope.launch {
 			while (this.isActive) {
 				if (this@FallbackService.verrou.accessibilityActive.value || !this@FallbackService.verrou.permissions.hasUsageAccess()) {
-					this@FallbackService.cover.hide()
-					this@FallbackService.since = System.currentTimeMillis()
-					delay(1_000L)
-				} else {
-					this@FallbackService.poll()
-					delay(200L)
+					this@FallbackService.stopSelf()
+					return@launch
 				}
+				this@FallbackService.poll()
+				delay(200L)
 			}
 		}
 	}
@@ -83,7 +93,7 @@ public class FallbackService : LifecycleService() {
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
 		val visible = if (current == this.packageName) emptyList() else listOf(Guard.VisibleWindow(current, screen))
 		val own = if (current == this.packageName) listOf(Rect(screen)) else emptyList()
-		val verdict = this.verrou.guard.evaluate(state, visible, own)
+		val verdict = this.verrou.guard.evaluate(state, visible, own, screen)
 		if (this.verrou.permissions.hasOverlay()) {
 			this.cover.show(verdict.covers)
 		}
@@ -98,7 +108,8 @@ public class FallbackService : LifecycleService() {
 
 	public companion object {
 		public fun start(context: Context) {
-			if (!Verrou.of(context).permissions.hasUsageAccess()) {
+			val verrou = Verrou.of(context)
+			if (verrou.accessibilityActive.value || !verrou.permissions.hasUsageAccess()) {
 				return
 			}
 			try {

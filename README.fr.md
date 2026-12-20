@@ -21,17 +21,19 @@ Les verrous d'applis les plus installés affichent des pubs sur l'écran de verr
 - **Le verrou arrive en premier.** Une appli protégée est couverte dès qu'elle s'ouvre : son contenu ne s'affiche jamais, même un instant. L'écran partagé, les fenêtres flottantes, l'image dans l'image et les bulles sont couverts aussi.
 - **Ton code est vraiment protégé.** Il est haché avec Argon2id et une clé rangée dans la puce de sécurité du téléphone. L'empreinte est liée à une clé cryptographique qu'Android invalide si une nouvelle empreinte est ajoutée.
 - **Pas de porte dérobée.** Des délais croissants après plusieurs codes faux, comme Android. Changer l'heure du téléphone ne les raccourcit pas. L'écran du code bloque les captures, l'enregistrement et les superpositions, et n'offre aucun lien, aucune pub, aucun raccourci pour sortir.
-- **Code oublié ? Tu choisis comment revenir.** Une clé de secours à noter sur papier, deux questions de sécurité que tu écris toi-même, ton empreinte ou le code du téléphone : tu en choisis au moins un à l'installation. Pas de compte, rien en ligne.
+- **Impossible à couper en douce.** La protection renforcée, activée par défaut, demande ton code pour ouvrir les Paramètres, le désinstalleur et le Play Store : personne ne peut arrêter, effacer ou désinstaller Verrou sans lui. Si Verrou est quand même stoppé, il te prévient dès qu'il revient.
+- **Code oublié ? Tu choisis comment revenir.** Une clé de secours à noter sur papier, deux questions de sécurité que tu écris toi-même, ton empreinte ou le code du téléphone : tu en choisis au moins un à l'installation. Les essais de récupération sont limités, et ton propre code ne remet pas leur compteur à zéro. Pas de compte, rien en ligne.
 - **Honnête sur ses limites.** Verrou te dit ce qu'aucune appli sans root ne peut empêcher, le note dans son journal, et t'oriente vers l'Espace privé d'Android quand il te faut une isolation plus forte.
 
 ## Fonctionnalités
 
 - Verrouiller n'importe quelle appli, avec une recherche rapide et les applis verrouillées en tête
 - Reverrouiller en quittant l'appli, à l'extinction de l'écran, ou après 1 ou 5 minutes
-- Masquer le contenu des notifications des applis verrouillées
+- Masquer le contenu des notifications des applis verrouillées, activé dès qu'une appli est verrouillée
 - Verrouiller une appli seulement sur des plages horaires, jour par jour
 - Proposer de verrouiller chaque nouvelle appli installée
-- Verrouiller l'écran des applis récentes
+- Verrouiller l'écran des applis récentes, activé par défaut
+- Protection renforcée : Paramètres, désinstalleur et Play Store demandent le code
 - Tuile « Tout verrouiller » dans les réglages rapides
 - Journal des codes faux, des nouvelles applis et des coupures de la protection, avec alerte
 - Détection de secours qui prend le relais si l'accessibilité est coupée
@@ -73,9 +75,9 @@ Pas d'Internet, pas de caméra, pas de localisation, pas de contacts.
 
 ## Limites
 
-Aucune appli sans root ne peut empêcher quelqu'un qui connaît le code du téléphone de la couper dans les réglages, de démarrer le téléphone en mode sans échec ou de le brancher à un ordinateur en mode débogage. Verrou le note dans son journal et te prévient quand le débogage USB est activé. Pour une isolation plus forte, utilise l'Espace privé d'Android 15.
+Aucune appli sans root ne peut empêcher quelqu'un qui connaît le code du téléphone de démarrer le téléphone en mode sans échec, où aucune appli tierce ne tourne, ou de le brancher à un ordinateur en mode débogage. Verrou te prévient quand le débogage USB est activé, et te signale au retour s'il a été stoppé. Ce que Verrou ne couvre pas non plus : les widgets posés sur l'écran d'accueil, les écrans externes, et le son d'une appli qui joue déjà. Pour une isolation plus forte, utilise l'Espace privé d'Android 15.
 
-Si tu oublies ton code sans avoir configuré de moyen de récupération, le seul retour possible est d'effacer les données de Verrou (Paramètres, Applis, Verrou, Stockage, Effacer les données) : tout est remis à zéro. N'importe qui peut le faire depuis les paramètres du téléphone : verrouille l'appli Paramètres dans Verrou pour l'en empêcher.
+Si tu désactives la protection renforcée, n'importe qui peut effacer les données de Verrou depuis les paramètres du téléphone (Paramètres, Applis, Verrou, Stockage, Effacer les données) : tout est remis à zéro.
 
 ## Compiler
 

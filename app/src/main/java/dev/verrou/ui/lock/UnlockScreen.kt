@@ -58,7 +58,7 @@ internal fun UnlockScreen(
 	unlocker: Unlocker,
 	packageName: String?,
 	onBiometric: (() -> Unit)?,
-	onForgot: () -> Unit,
+	onForgot: (() -> Unit)?,
 	onUnlocked: () -> Unit,
 ) {
 	val entered = remember { mutableStateListOf<Char>() }
@@ -181,15 +181,18 @@ internal fun UnlockScreen(
 				}
 			},
 			enabled = !blocked && !busy,
+			biometricEnabled = !busy,
 			shuffle = shuffle,
 			onBiometric = onBiometric,
 		)
-		TextButton(onClick = onForgot, modifier = Modifier.padding(top = 12.dp).height(48.dp)) {
-			Text(
-				if (blocked) stringResource(R.string.lock_recover) else stringResource(R.string.lock_forgot),
-				fontSize = 15.sp,
-				fontWeight = if (blocked) FontWeight.SemiBold else FontWeight.Medium,
-			)
+		if (onForgot != null) {
+			TextButton(onClick = onForgot, modifier = Modifier.padding(top = 12.dp).height(48.dp)) {
+				Text(
+					if (blocked) stringResource(R.string.lock_recover) else stringResource(R.string.lock_forgot),
+					fontSize = 15.sp,
+					fontWeight = if (blocked) FontWeight.SemiBold else FontWeight.Medium,
+				)
+			}
 		}
 	}
 }

@@ -34,6 +34,13 @@ public class LockoutPolicyTest {
 	}
 
 	@Test
+	public fun recoveryIsCappedAfterTenAttempts() {
+		assertFalse(this.policy.recoveryCapped(9))
+		assertTrue(this.policy.recoveryCapped(10))
+		assertEquals(86_400_000L, LockoutPolicy.RECOVERY_DELAY)
+	}
+
+	@Test
 	public fun remainingCountsDownOnSameBoot() {
 		val lockout = Lockout(10_000L, 3, 60_000L)
 		assertEquals(4_000L, this.policy.remaining(lockout, 6_000L, 3))

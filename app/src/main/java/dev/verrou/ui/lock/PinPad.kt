@@ -67,6 +67,7 @@ internal fun PinPad(
 	onDelete: () -> Unit,
 	modifier: Modifier = Modifier,
 	enabled: Boolean = true,
+	biometricEnabled: Boolean = enabled,
 	shuffle: Boolean = false,
 	onBiometric: (() -> Unit)? = null,
 	onConfirm: (() -> Unit)? = null,
@@ -82,7 +83,7 @@ internal fun PinPad(
 		}
 		Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
 			if (onBiometric != null) {
-				IconKey(Icons.Fingerprint, stringResource(R.string.pin_biometric), enabled, MaterialTheme.colorScheme.primary, Color.Transparent, onBiometric, Modifier.weight(1F))
+				IconKey(Icons.Fingerprint, stringResource(R.string.pin_biometric), biometricEnabled, MaterialTheme.colorScheme.primary, Color.Transparent, onBiometric, Modifier.weight(1F))
 			} else {
 				IconKey(Icons.Backspace, stringResource(R.string.pin_delete), true, MaterialTheme.colorScheme.onSurface, Color.Transparent, onDelete, Modifier.weight(1F))
 			}

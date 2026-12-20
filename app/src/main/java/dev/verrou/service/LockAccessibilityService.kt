@@ -10,6 +10,7 @@ import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Rect
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
@@ -60,6 +61,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		override fun onReceive(context: Context, intent: Intent) {
 			when (intent.action) {
 				Intent.ACTION_SCREEN_OFF -> {
+					this@LockAccessibilityService.verrou.screenOff.value = SystemClock.elapsedRealtime()
 					this@LockAccessibilityService.verrou.sessions.closeAll()
 					this@LockAccessibilityService.verrou.guard.reset()
 				}
@@ -84,6 +86,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.verrou = Verrou.of(this)
 		this.cover = CoverOverlay(this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
 		this.verrou.accessibilityActive.value = true
+		FallbackService.stop(this)
 		this.recentsLabels = this.findRecentsLabels()
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
 		this.verrou.store.now()
@@ -95,15 +98,31 @@ public class LockAccessibilityService : AccessibilityService() {
 			this.addAction(Intent.ACTION_TIMEZONE_CHANGED)
 		}, ContextCompat.RECEIVER_NOT_EXPORTED)
 		ContextCompat.registerReceiver(this, this.packageReceiver, IntentFilter(Intent.ACTION_PACKAGE_ADDED).apply { this.addDataScheme("package") }, ContextCompat.RECEIVER_NOT_EXPORTED)
+		val boot = Settings.Global.getInt(this.contentResolver, Settings.Global.BOOT_COUNT, 0)
+		val interrupted = this.verrou.store.now().guardBoot == boot
+		if (interrupted) {
+			Notifications(this).alertInterrupted()
+		}
 		this.verrou.store.launchUpdate { state ->
-			if (state.journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON }?.type == JournalType.ACCESSIBILITY_OFF) {
-				state.copy(journal = this.verrou.journal.append(state.journal, JournalType.ACCESSIBILITY_ON, null))
-			} else {
-				state
+			var journal = state.journal
+			if (interrupted) {
+				journal = this.verrou.journal.append(journal, JournalType.PROTECTION_INTERRUPTED, null)
 			}
+			if (journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type != JournalType.ACCESSIBILITY_ON) {
+				journal = this.verrou.journal.append(journal, JournalType.ACCESSIBILITY_ON, null)
+			}
+			state.copy(guardBoot = boot, journal = journal)
 		}
 		this.scope.launch { this@LockAccessibilityService.verrou.store.current.filterNotNull().collect { this@LockAccessibilityService.evaluate() } }
 		this.scope.launch { this@LockAccessibilityService.verrou.lockWindow.collect { this@LockAccessibilityService.evaluate() } }
+		this.scope.launch {
+			while (true) {
+				delay(30_000L)
+				if (this@LockAccessibilityService.verrou.store.current.value?.schedules?.isNotEmpty() == true) {
+					this@LockAccessibilityService.evaluate()
+				}
+			}
+		}
 	}
 
 	override fun onAccessibilityEvent(event: AccessibilityEvent) {
@@ -144,7 +163,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.scope.cancel()
 		this.unregisterReceiver(this.screenReceiver)
 		this.unregisterReceiver(this.packageReceiver)
-		this.verrou.journal.record(JournalType.ACCESSIBILITY_OFF)
+		this.verrou.store.launchUpdate { state -> state.copy(guardBoot = null, journal = this.verrou.journal.append(state.journal, JournalType.ACCESSIBILITY_OFF, null)) }
 		Notifications(this).alertAccessibilityOff()
 		FallbackService.start(this)
 	}
@@ -154,7 +173,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			return
 		}
 		val state = this.verrou.store.current.value ?: return
-		if (state.locked.isEmpty()) {
+		if (!this.verrou.guard.isActive(state)) {
 			this.cover.hide()
 			return
 		}
@@ -185,7 +204,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (this.recents) {
 			visible += Guard.VisibleWindow(Guard.RECENTS, screen)
 		}
-		val verdict = this.verrou.guard.evaluate(state, visible, own)
+		val verdict = this.verrou.guard.evaluate(state, visible, own, screen)
 		val now = SystemClock.elapsedRealtime()
 		if (own.isNotEmpty()) {
 			this.pendingUntil = 0L
@@ -202,11 +221,20 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.lastTarget = target
 		this.lastLaunch = now
 		this.pendingUntil = now + 2_000L
-		if (target == Guard.RECENTS) {
-			this.recents = false
-			this.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+		this.scope.launch {
+			delay(2_100L)
+			this@LockAccessibilityService.evaluate()
 		}
-		this.startActivity(LockActivity.intent(this, target))
+		if (target != Guard.RECENTS) {
+			this.startActivity(LockActivity.intent(this, target))
+			return
+		}
+		this.recents = false
+		this.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+		this.scope.launch {
+			delay(400L)
+			this@LockAccessibilityService.startActivity(LockActivity.intent(this@LockAccessibilityService, target))
+		}
 	}
 
 	private fun findRecentsLabels(): Set<String> {

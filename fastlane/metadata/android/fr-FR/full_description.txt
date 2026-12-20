@@ -11,6 +11,7 @@ Verrou couvre une appli protégée dès qu'elle s'ouvre : son contenu ne s'affic
 * Des délais croissants après plusieurs codes faux, comme Android. Changer l'heure du téléphone n'y change rien.
 * L'empreinte est liée à une clé cryptographique, invalidée si une nouvelle empreinte est ajoutée.
 * L'écran du code bloque les captures, l'enregistrement et les superpositions.
+* Protection renforcée : Paramètres, désinstalleur et Play Store demandent ton code, personne ne coupe Verrou sans lui.
 * Code oublié ? Tu choisis comment revenir : clé de secours, questions de sécurité, empreinte ou code du téléphone.
 
 <b>Options utiles</b>
@@ -22,4 +23,4 @@ Verrou couvre une appli protégée dès qu'elle s'ouvre : son contenu ne s'affic
 * Thème système, clair ou sombre, aux couleurs du fond d'écran ou d'une des quatre palettes.
 
 <b>Honnête sur ses limites</b>
-Aucune appli sans root ne peut empêcher quelqu'un qui connaît le code du téléphone de la couper. Verrou le dit, le note dans son journal, et t'oriente vers l'Espace privé d'Android quand il te faut une isolation plus forte.
+Aucune appli sans root ne peut empêcher quelqu'un qui connaît le code du téléphone de démarrer en mode sans échec. Verrou le dit, le note dans son journal, et t'oriente vers l'Espace privé d'Android quand il te faut une isolation plus forte.

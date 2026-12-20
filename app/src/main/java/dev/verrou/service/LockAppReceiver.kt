@@ -12,7 +12,7 @@ public class LockAppReceiver : BroadcastReceiver() {
 	override fun onReceive(context: Context, intent: Intent) {
 		val packageName = intent.getStringExtra(LockAppReceiver.EXTRA_PACKAGE) ?: return
 		val verrou = Verrou.of(context)
-		verrou.store.launchUpdate { state -> state.copy(locked = state.locked + packageName, journal = verrou.journal.append(state.journal, JournalType.APP_LOCKED, packageName)) }
+		verrou.store.launchUpdate { state -> state.copy(locked = state.locked + packageName, hiddenNotifications = state.hiddenNotifications + packageName, journal = verrou.journal.append(state.journal, JournalType.APP_LOCKED, packageName)) }
 		Notifications(context).cancel(packageName.hashCode())
 	}
 

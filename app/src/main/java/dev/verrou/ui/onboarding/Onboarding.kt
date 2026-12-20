@@ -105,6 +105,8 @@ private fun Promise(icon: ImageVector, title: String, text: String) {
 @Composable
 internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: (() -> Unit)?, expected: Int?, error: String?, onDone: (CharArray) -> Unit) {
 	val entered = remember { mutableStateListOf<Char>() }
+	var trivial by remember { mutableStateOf(false) }
+	val shown = if (trivial) stringResource(R.string.code_trivial) else error
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
@@ -123,7 +125,7 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 			}
 		}
 		Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 24.dp).semantics { this.heading() })
-		Text(error ?: subtitle, style = MaterialTheme.typography.bodyLarge, color = if (error != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+		Text(shown ?: subtitle, style = MaterialTheme.typography.bodyLarge, color = if (shown != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
 		PinDots(entered.size, expected, false, Modifier.padding(top = 56.dp).align(Alignment.CenterHorizontally))
 		val hint = when {
 			expected != null -> ""
@@ -136,12 +138,19 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 		val finish = {
 			val pin = entered.toCharArray()
 			entered.clear()
-			onDone(pin)
+			if (expected == null && isTrivial(pin)) {
+				pin.fill(' ')
+				trivial = true
+			} else {
+				trivial = false
+				onDone(pin)
+			}
 		}
 		PinPad(
 			onDigit = { digit ->
 				if (entered.size < (expected ?: 8)) {
 					entered += digit
+					trivial = false
 					if (expected != null && entered.size == expected) {
 						finish()
 					}
@@ -155,6 +164,12 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 			onConfirm = if (expected == null) ({ if (entered.size >= 4) finish() }) else null,
 		)
 	}
+}
+
+private fun isTrivial(pin: CharArray): Boolean {
+	val digits = pin.map { it - '0' }
+	val steps = digits.zipWithNext { a, b -> b - a }.toSet()
+	return digits.toSet().size == 1 || steps == setOf(1) || steps == setOf(-1) || String(pin) in setOf("1212", "1122", "2580", "0852", "6969", "1004", "2000", "1010", "4321", "123123", "112233")
 }
 
 @Composable
@@ -241,6 +256,18 @@ internal fun PermissionsScreen(
 			) {
 				Text(stringResource(R.string.accessibility_disclosure_title), style = MaterialTheme.typography.titleSmall)
 				Text(stringResource(R.string.accessibility_disclosure_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+			}
+			Column(
+				modifier = Modifier
+					.padding(top = 12.dp)
+					.fillMaxWidth()
+					.clip(RoundedCornerShape(16.dp))
+					.background(MaterialTheme.colorScheme.surfaceContainer)
+					.padding(16.dp),
+				verticalArrangement = Arrangement.spacedBy(6.dp),
+			) {
+				Text(stringResource(R.string.reinforced_onboarding_title), style = MaterialTheme.typography.titleSmall)
+				Text(stringResource(R.string.reinforced_onboarding_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 			}
 			if (!state.accessibility) {
 				TextButton(onClick = { restricted = true }, modifier = Modifier.padding(top = 8.dp)) {

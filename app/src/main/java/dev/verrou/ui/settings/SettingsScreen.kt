@@ -86,7 +86,7 @@ internal fun SettingsScreen(
 			SectionHeader(stringResource(R.string.settings_recovery))
 			val recovery = state.recovery
 			val names = buildList {
-				if (recovery == null || recovery.deviceCredential) this.add(stringResource(R.string.recovery_device))
+				if (recovery?.deviceCredential == true) this.add(stringResource(R.string.recovery_device))
 				if (recovery?.key != null) this.add(stringResource(R.string.recovery_key))
 				if (!recovery?.questions.isNullOrEmpty()) this.add(stringResource(R.string.recovery_questions))
 				if (recovery?.biometric == true) this.add(stringResource(R.string.recovery_biometric))
@@ -97,6 +97,7 @@ internal fun SettingsScreen(
 				if (names.isEmpty()) stringResource(R.string.settings_recovery_none) else names.joinToString(", "),
 			)
 			SectionHeader(stringResource(R.string.settings_protection))
+			SwitchRow(stringResource(R.string.settings_reinforced), state.reinforced, { value -> onUpdate { it.copy(reinforced = value) } }, stringResource(R.string.settings_reinforced_text))
 			SwitchRow(stringResource(R.string.settings_new_apps), state.proposeNewApps, { value -> onUpdate { it.copy(proposeNewApps = value) } }, stringResource(R.string.settings_new_apps_text))
 			SwitchRow(stringResource(R.string.settings_recents), state.lockRecents, { value -> onUpdate { it.copy(lockRecents = value) } }, stringResource(R.string.settings_recents_text))
 			NavRow(stringResource(R.string.settings_fallback), onFallback, stringResource(R.string.settings_fallback_text)) {

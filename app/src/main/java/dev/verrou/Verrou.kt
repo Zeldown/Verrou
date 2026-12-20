@@ -7,6 +7,7 @@ import dev.verrou.data.StateStore
 import dev.verrou.lock.Guard
 import dev.verrou.lock.LockRules
 import dev.verrou.lock.Sessions
+import dev.verrou.lock.SystemApps
 import dev.verrou.security.KeystoreKeys
 import dev.verrou.security.LockoutPolicy
 import dev.verrou.security.PinHasher
@@ -33,7 +34,9 @@ public class Verrou(context: Context) {
 
 	public val sessions: Sessions = Sessions()
 
-	public val guard: Guard = Guard(context.packageName, this.rules, this.sessions)
+	public val system: SystemApps = SystemApps(context)
+
+	public val guard: Guard = Guard(context.packageName, this.rules, this.sessions) { this.system.packages }
 
 	public val permissions: Permissions = Permissions(context)
 
@@ -42,6 +45,8 @@ public class Verrou(context: Context) {
 	public val accessibilityActive: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
 	public val lockWindow: MutableStateFlow<Rect?> = MutableStateFlow(null)
+
+	public val screenOff: MutableStateFlow<Long> = MutableStateFlow(0L)
 
 	public companion object {
 		public fun of(context: Context): Verrou = (context.applicationContext as VerrouApplication).verrou

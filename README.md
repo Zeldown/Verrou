@@ -21,17 +21,19 @@ Popular app lockers show ads on the lock screen, sell usage data, and still let 
 - **The lock comes first.** A protected app is covered the moment it opens, so its content never shows, even for an instant. Split screen, floating windows, picture-in-picture and bubbles are covered too.
 - **Your code is really protected.** It is hashed with Argon2id and a key kept in your phone's security chip. Fingerprint unlocking is bound to a cryptographic key that Android invalidates if a new fingerprint is added.
 - **No way around the lock.** Growing delays after wrong codes, like Android itself. Changing the phone time does not shorten them. The lock screen blocks screenshots, screen recording and overlays, and offers no link, ad or shortcut out.
-- **Forgot your code? You choose how to get back in.** A recovery key to write on paper, two security questions you write yourself, your fingerprint or your phone code: pick at least one when you set Verrou up. No account, nothing online.
+- **Can't be turned off behind your back.** Reinforced protection, on by default, asks for your code to open Settings, the uninstaller and the Play Store, so nobody can stop, wipe or uninstall Verrou without it. If Verrou is stopped anyway, it warns you as soon as it is back.
+- **Forgot your code? You choose how to get back in.** A recovery key to write on paper, two security questions you write yourself, your fingerprint or your phone code: pick at least one when you set Verrou up. Recovery attempts are limited, and your own code does not reset their counter. No account, nothing online.
 - **Honest about its limits.** Verrou tells you what no app without root can prevent, records it in its journal, and points you to Android's Private Space when you need stronger isolation.
 
 ## Features
 
 - Lock any app, with a quick search and locked apps listed first
 - Relock when leaving the app, when the screen turns off, or after 1 or 5 minutes
-- Hide the content of notifications from locked apps
+- Hide the content of notifications from locked apps, on as soon as an app is locked
 - Lock an app only during time ranges, per day of the week
 - Suggest locking every newly installed app
-- Lock the recent apps screen
+- Lock the recent apps screen, on by default
+- Reinforced protection: Settings, the uninstaller and the Play Store ask for the code
 - "Lock all" quick settings tile
 - Journal of wrong codes, new apps and protection being turned off, with an alert
 - Backup detection that takes over if accessibility is turned off
@@ -73,9 +75,9 @@ No Internet, no camera, no location, no contacts.
 
 ## Limits
 
-No app without root can stop someone who knows your phone code from turning it off in the settings, starting the phone in safe mode, or plugging it into a computer in debugging mode. Verrou records it in its journal and warns you when USB debugging is on. For stronger isolation, use Android 15's Private Space.
+No app without root can stop someone who knows your phone code from starting the phone in safe mode, where no third-party app runs, or plugging it into a computer in debugging mode. Verrou warns you when USB debugging is on, and tells you when it comes back if it was stopped. Verrou does not cover home screen widgets, external displays, or the sound of an app that is already playing either. For stronger isolation, use Android 15's Private Space.
 
-If you forget your code and set up no recovery method, the only way back is to erase Verrou's data (Settings, Apps, Verrou, Storage, Clear data): everything is reset. Anyone can do that from the phone's settings, so lock the Settings app in Verrou if you want to prevent it.
+If you turn reinforced protection off, anyone can erase Verrou's data from the phone's settings (Settings, Apps, Verrou, Storage, Clear data): everything is reset.
 
 ## Build
 

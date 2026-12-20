@@ -1,0 +1,1 @@
+Audit de sécurité : protection renforcée activée par défaut (Paramètres, désinstalleur et Play Store demandent le code), applis récentes verrouillées par défaut, notifications masquées dès qu'une appli est verrouillée, essais de récupération limités, alerte quand Verrou a été stoppé, code confirmé avant de le changer, codes trop simples refusés.

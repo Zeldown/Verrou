@@ -1,0 +1,1 @@
+Security audit: reinforced protection on by default (Settings, uninstaller and Play Store ask for the code), recent apps locked by default, notifications hidden when an app is locked, recovery attempts limited, alert when Verrou was stopped, code confirmed before changing it, too simple codes refused.

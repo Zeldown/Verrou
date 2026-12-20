@@ -54,6 +54,7 @@ internal enum class Health {
 	ACTIVE,
 	FALLBACK,
 	OFF,
+	INTERRUPTED,
 	DEBUGGING,
 }
 
@@ -67,7 +68,6 @@ internal fun HomeScreen(
 	onFix: () -> Unit,
 	onJournal: () -> Unit,
 	onSettings: () -> Unit,
-	onRecovery: () -> Unit,
 ) {
 	val apps by produceState<List<AppCatalog.App>?>(null) { this.value = catalog.load() }
 	val search = rememberTextFieldState()
@@ -84,29 +84,6 @@ internal fun HomeScreen(
 		LazyColumn(modifier = Modifier.fillMaxSize()) {
 			item {
 				StatusCard(state, health, onFix)
-			}
-			if (state.recovery == null) {
-				item {
-					Row(
-						modifier = Modifier
-							.padding(start = 16.dp, end = 16.dp, top = 12.dp)
-							.fillMaxWidth()
-							.clip(RoundedCornerShape(20.dp))
-							.background(MaterialTheme.colorScheme.surfaceContainerHigh)
-							.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp),
-						horizontalArrangement = Arrangement.spacedBy(14.dp),
-						verticalAlignment = Alignment.CenterVertically,
-					) {
-						Icon(Icons.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-						Column(modifier = Modifier.weight(1F)) {
-							Text(stringResource(R.string.recovery_banner_title), style = MaterialTheme.typography.titleSmall)
-							Text(stringResource(R.string.recovery_banner_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-						}
-						TextButton(onClick = onRecovery) {
-							Text(stringResource(R.string.recovery_banner_action))
-						}
-					}
-				}
 			}
 			item {
 				SearchField(search)
@@ -178,6 +155,7 @@ private fun StatusCard(state: VerrouState, health: Health, onFix: () -> Unit) {
 		Health.ACTIVE -> stringResource(R.string.status_active)
 		Health.FALLBACK -> stringResource(R.string.status_fallback)
 		Health.OFF -> stringResource(R.string.status_off)
+		Health.INTERRUPTED -> stringResource(R.string.status_interrupted)
 		Health.DEBUGGING -> stringResource(R.string.status_debugging)
 	}
 	val relock = when (state.relock) {
@@ -190,6 +168,7 @@ private fun StatusCard(state: VerrouState, health: Health, onFix: () -> Unit) {
 		Health.ACTIVE -> pluralStringResource(R.plurals.status_apps, state.locked.size, state.locked.size, relock)
 		Health.FALLBACK -> stringResource(R.string.status_fallback_text)
 		Health.OFF -> stringResource(R.string.status_off_text)
+		Health.INTERRUPTED -> stringResource(R.string.status_interrupted_text)
 		Health.DEBUGGING -> stringResource(R.string.status_debugging_text)
 	}
 	Row(
@@ -207,7 +186,7 @@ private fun StatusCard(state: VerrouState, health: Health, onFix: () -> Unit) {
 			Text(title, style = MaterialTheme.typography.titleMedium, color = content)
 			Text(text, style = MaterialTheme.typography.bodyMedium, color = content)
 		}
-		if (health == Health.OFF || health == Health.FALLBACK) {
+		if (health == Health.OFF || health == Health.FALLBACK || health == Health.INTERRUPTED) {
 			TextButton(onClick = onFix) {
 				Text(stringResource(R.string.status_fix), color = content)
 			}

@@ -20,16 +20,22 @@ public class NotificationGuardService : NotificationListenerService() {
 		this.notifications.cancel(Notifications.HIDDEN_BASE + packageName.hashCode())
 	}
 
+	private val closer: (String) -> Unit = { packageName ->
+		this.activeNotifications.filter { it.packageName == packageName }.forEach { this.guard(it) }
+	}
+
 	override fun onListenerConnected() {
 		super.onListenerConnected()
 		this.verrou = Verrou.of(this)
 		this.notifications = Notifications(this)
 		this.verrou.sessions.onAuthorize(this.listener)
+		this.verrou.sessions.onClose(this.closer)
 		this.activeNotifications.forEach { this.guard(it) }
 	}
 
 	override fun onListenerDisconnected() {
 		this.verrou.sessions.removeOnAuthorize(this.listener)
+		this.verrou.sessions.removeOnClose(this.closer)
 		super.onListenerDisconnected()
 	}
 

@@ -14,6 +14,8 @@ public class LockoutPolicy {
 
 	public fun requiresRecovery(failures: Int): Boolean = failures >= 20
 
+	public fun recoveryCapped(failures: Int): Boolean = failures >= 10
+
 	public fun remaining(lockout: Lockout?, now: Long, bootCount: Int): Long {
 		if (lockout == null) {
 			return 0L
@@ -25,4 +27,8 @@ public class LockoutPolicy {
 	}
 
 	public fun restart(lockout: Lockout, now: Long, bootCount: Int): Lockout = Lockout(now + lockout.duration, bootCount, lockout.duration)
+
+	public companion object {
+		public const val RECOVERY_DELAY: Long = 86_400_000L
+	}
 }

@@ -6,10 +6,15 @@ import android.provider.Settings
 import dev.verrou.Verrou
 import dev.verrou.data.JournalType
 import dev.verrou.data.Lockout
+import dev.verrou.security.LockoutPolicy
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 public class Unlocker(private val context: Context, private val verrou: Verrou) {
+
+	private val mutex: Mutex = Mutex()
 
 	public suspend fun remaining(): Long {
 		val state = this.verrou.store.now()
@@ -59,27 +64,59 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		}
 	}
 
-	private suspend fun attempt(packageName: String?, recovery: JournalType?, check: () -> Boolean): Result {
+	private suspend fun attempt(packageName: String?, recovery: JournalType?, check: () -> Boolean): Result = this.mutex.withLock {
 		val remaining = this.remaining()
 		if (remaining > 0L) {
-			return Result.LockedOut(remaining)
+			return@withLock Result.LockedOut(remaining)
+		}
+		if (recovery != null) {
+			val capped = this.recoveryRemaining()
+			if (capped > 0L) {
+				return@withLock Result.LockedOut(capped)
+			}
 		}
 		val valid = withContext(Dispatchers.Default) { check() }
 		if (valid) {
 			if (recovery != null) {
-				this.verrou.store.update { it.copy(failures = 0, lockout = null, journal = this.verrou.journal.append(it.journal, recovery, null)) }
+				this.verrou.store.update { it.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, journal = this.verrou.journal.append(it.journal, recovery, null)) }
 			}
-			return Result.Success
+			return@withLock Result.Success
 		}
+		val boot = this.bootCount()
+		val now = SystemClock.elapsedRealtime()
+		val updated = this.verrou.store.update { state ->
+			val failures = state.failures + 1
+			val delay = this.verrou.lockout.delayAfter(failures)
+			val recoveryFailures = if (recovery != null) state.recoveryFailures + 1 else state.recoveryFailures
+			val recoveryLockout = if (recovery != null && this.verrou.lockout.recoveryCapped(recoveryFailures)) Lockout(now + LockoutPolicy.RECOVERY_DELAY, boot, LockoutPolicy.RECOVERY_DELAY) else state.recoveryLockout
+			state.copy(
+				failures = failures,
+				lockout = if (delay > 0L) Lockout(now + delay, boot, delay) else null,
+				recoveryFailures = recoveryFailures,
+				recoveryLockout = recoveryLockout,
+				journal = this.verrou.journal.append(state.journal, JournalType.FAILED_ATTEMPTS, packageName),
+			)
+		}
+		if (recovery == null && this.verrou.lockout.requiresRecovery(updated.failures)) {
+			return@withLock Result.RecoveryRequired
+		}
+		val wait = maxOf(updated.lockout?.duration ?: 0L, if (recovery != null) updated.recoveryLockout?.takeIf { this.verrou.lockout.recoveryCapped(updated.recoveryFailures) }?.duration ?: 0L else 0L)
+		if (wait > 0L) Result.LockedOut(wait) else Result.Wrong
+	}
+
+	private suspend fun recoveryRemaining(): Long {
 		val state = this.verrou.store.now()
-		val failures = state.failures + 1
-		val delay = this.verrou.lockout.delayAfter(failures)
-		val lockout = if (delay > 0L) Lockout(SystemClock.elapsedRealtime() + delay, this.bootCount(), delay) else null
-		this.verrou.store.update { it.copy(failures = failures, lockout = lockout, journal = this.verrou.journal.append(it.journal, JournalType.FAILED_ATTEMPTS, packageName)) }
-		if (recovery == null && this.verrou.lockout.requiresRecovery(failures)) {
-			return Result.RecoveryRequired
+		val lockout = state.recoveryLockout ?: return 0L
+		val now = SystemClock.elapsedRealtime()
+		val boot = this.bootCount()
+		if (lockout.bootCount != boot) {
+			this.verrou.store.update { it.copy(recoveryLockout = this.verrou.lockout.restart(lockout, now, boot)) }
 		}
-		return if (delay > 0L) Result.LockedOut(delay) else Result.Wrong
+		val remaining = this.verrou.lockout.remaining(lockout, now, boot)
+		if (remaining == 0L && this.verrou.lockout.recoveryCapped(state.recoveryFailures)) {
+			this.verrou.store.update { it.copy(recoveryFailures = 0, recoveryLockout = null) }
+		}
+		return remaining
 	}
 
 	public suspend fun replacePin(pin: CharArray) {

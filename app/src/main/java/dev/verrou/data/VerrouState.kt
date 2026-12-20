@@ -14,12 +14,16 @@ public data class VerrouState(
 	public val relock: RelockMode = RelockMode.LEAVE,
 	public val shuffle: Boolean = false,
 	public val proposeNewApps: Boolean = true,
-	public val lockRecents: Boolean = false,
+	public val lockRecents: Boolean = true,
+	public val reinforced: Boolean = true,
 	public val themeMode: ThemeMode = ThemeMode.SYSTEM,
 	public val palette: Palette = Palette.DYNAMIC,
 	public val failures: Int = 0,
 	public val lockout: Lockout? = null,
+	public val recoveryFailures: Int = 0,
+	public val recoveryLockout: Lockout? = null,
 	public val clockTampered: Boolean = false,
+	public val guardBoot: Int? = null,
 	public val journal: List<JournalEntry> = emptyList(),
 )
 
@@ -80,6 +84,7 @@ public enum class JournalType {
 	RECOVERY_KEY,
 	RECOVERY_QUESTIONS,
 	RECOVERY_BIOMETRIC,
+	PROTECTION_INTERRUPTED,
 }
 
 @Serializable

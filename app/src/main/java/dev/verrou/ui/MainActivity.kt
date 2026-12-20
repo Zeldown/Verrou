@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
@@ -65,11 +66,13 @@ public class MainActivity : FragmentActivity() {
 
 	private var external: Boolean = false
 
+	private var unlockedAt: Long = 0L
+
 	private var prompted: Boolean = false
 
 	private var permissions: PermissionState by mutableStateOf(PermissionState(false, false, false))
 
-	private var health: Health by mutableStateOf(Health.ACTIVE)
+	private var debugging: Boolean by mutableStateOf(false)
 
 	private var notificationAccess: Boolean by mutableStateOf(false)
 
@@ -110,11 +113,17 @@ public class MainActivity : FragmentActivity() {
 
 	override fun onResume() {
 		super.onResume()
+		this.external = false
+		val now = SystemClock.elapsedRealtime()
+		if (this.unlocked && (this.verrou.screenOff.value > this.unlockedAt || now - this.unlockedAt > 180_000L)) {
+			this.unlocked = false
+			this.prompted = false
+		}
 		this.refresh()
 		val state = this.verrou.store.current.value ?: return
 		if (state.onboarded) {
 			FallbackService.start(this)
-			if (!this.unlocked && !this.prompted && state.biometric && state.failures < 20 && this.biometrics.isAvailable()) {
+			if (!this.unlocked && !this.prompted && state.biometric && this.biometrics.isAvailable()) {
 				this.prompted = true
 				this.biometrics.authenticate(this.getString(R.string.app_name)) { this.unlockGate() }
 			}
@@ -127,6 +136,7 @@ public class MainActivity : FragmentActivity() {
 			this.unlocked = false
 			this.prompted = false
 		}
+		this.recovering = false
 		this.external = false
 	}
 
@@ -135,12 +145,15 @@ public class MainActivity : FragmentActivity() {
 		this.permissions = PermissionState(permissions.hasAccessibility(), permissions.hasOverlay(), permissions.hasBattery())
 		this.notificationAccess = permissions.hasNotificationAccess()
 		this.fallbackReady = permissions.hasUsageAccess()
-		this.health = when {
-			!this.permissions.accessibility && !this.fallbackReady -> Health.OFF
-			!this.permissions.accessibility -> Health.FALLBACK
-			permissions.isDebuggingEnabled() -> Health.DEBUGGING
-			else -> Health.ACTIVE
-		}
+		this.debugging = permissions.isDebuggingEnabled()
+	}
+
+	private fun health(active: Boolean): Health = when {
+		this.permissions.accessibility && !active -> Health.INTERRUPTED
+		!this.permissions.accessibility && (!this.fallbackReady || !this.permissions.overlay) -> Health.OFF
+		!this.permissions.accessibility -> Health.FALLBACK
+		this.debugging -> Health.DEBUGGING
+		else -> Health.ACTIVE
 	}
 
 	private fun openExternal(intent: Intent) {
@@ -152,10 +165,15 @@ public class MainActivity : FragmentActivity() {
 		}
 	}
 
+	private fun markUnlocked() {
+		this.unlockedAt = SystemClock.elapsedRealtime()
+		this.unlocked = true
+	}
+
 	private fun unlockGate() {
 		this.lifecycleScope.launch {
 			this@MainActivity.unlocker.succeed(null)
-			this@MainActivity.unlocked = true
+			this@MainActivity.markUnlocked()
 		}
 	}
 
@@ -243,7 +261,7 @@ public class MainActivity : FragmentActivity() {
 						if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 							this.notificationRequest.launch(Manifest.permission.POST_NOTIFICATIONS)
 						}
-						this.unlocked = true
+						this.markUnlocked()
 						this.update { it.copy(onboarded = true) }
 					},
 				)
@@ -256,7 +274,7 @@ public class MainActivity : FragmentActivity() {
 		val pin = state.pin ?: return
 		if (this.recovering) {
 			RecoveryFlow(
-				recovery = state.recovery ?: Recovery(deviceCredential = true),
+				recovery = state.recovery ?: Recovery(),
 				unlocker = this.unlocker,
 				biometricReady = this.biometrics.isAvailable(),
 				deviceSecure = this.biometrics.isDeviceSecure(),
@@ -268,7 +286,7 @@ public class MainActivity : FragmentActivity() {
 					this@MainActivity.unlocker.replacePin(newPin)
 					this@MainActivity.unlocker.succeed(null, method)
 					this@MainActivity.recovering = false
-					this@MainActivity.unlocked = true
+					this@MainActivity.markUnlocked()
 				}
 			}
 			return
@@ -283,12 +301,13 @@ public class MainActivity : FragmentActivity() {
 			packageName = null,
 			onBiometric = if (state.biometric && this.biometrics.isAvailable()) ({ this.biometrics.authenticate(this.getString(R.string.app_name)) { this.unlockGate() } }) else null,
 			onForgot = { this.recovering = true },
-			onUnlocked = { this.unlocked = true },
+			onUnlocked = { this.markUnlocked() },
 		)
 	}
 
 	@Composable
 	private fun App(state: VerrouState) {
+		val active by this.verrou.accessibilityActive.collectAsStateWithLifecycle()
 		val stack = remember { mutableStateListOf<Route>(Route.Home) }
 		var sheet by remember { mutableStateOf<AppCatalog.App?>(null) }
 		val route = stack.last()
@@ -296,17 +315,30 @@ public class MainActivity : FragmentActivity() {
 			BackHandler { stack.removeAt(stack.size - 1) }
 		}
 		val back = { if (stack.size > 1) stack.removeAt(stack.size - 1) }
+		if (state.recovery == null) {
+			RecoverySetupFlow(
+				verrou = this.verrou,
+				current = null,
+				step = null,
+				biometricAvailable = this.biometrics.isAvailable(),
+				deviceSecure = this.biometrics.isDeviceSecure(),
+				onBack = { },
+				onEnrollBiometric = { next -> this.biometrics.enroll(this.getString(R.string.app_name)) { next() } },
+			) { recovery ->
+				this.update { it.copy(recovery = recovery) }
+			}
+			return
+		}
 		when (route) {
 			Route.Home -> HomeScreen(
 				state = state,
 				catalog = this.verrou.catalog,
-				health = this.health,
+				health = this.health(active),
 				onToggle = { packageName, locked -> this.setLocked(packageName, locked) },
 				onOpenApp = { sheet = it },
 				onFix = { this.openExternal(this.verrou.permissions.accessibilityIntent()) },
 				onJournal = { stack += Route.Journal },
 				onSettings = { stack += Route.Settings },
-				onRecovery = { stack += Route.Recovery },
 			)
 			Route.Settings -> SettingsScreen(
 				state = state,
@@ -325,8 +357,8 @@ public class MainActivity : FragmentActivity() {
 						this.update { it.copy(biometric = false) }
 					}
 				},
-				onChangeCode = { stack += Route.ChangeCode },
-				onRecovery = { stack += Route.Recovery },
+				onChangeCode = { stack += Route.Confirm(Route.ChangeCode) },
+				onRecovery = { stack += Route.Confirm(Route.Recovery) },
 				onFallback = { this.openExternal(this.verrou.permissions.usageAccessIntent()) },
 				onLimits = { stack += Route.Limits },
 				onSource = { this.openExternal(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Zeldown/Verrou"))) },
@@ -334,6 +366,21 @@ public class MainActivity : FragmentActivity() {
 			Route.Journal -> JournalScreen(state.journal, this.verrou.catalog) { back() }
 			Route.Limits -> LimitsScreen(Build.VERSION.SDK_INT >= 35, onBack = { back() }, onPrivateSpace = { this.openExternal(Intent(Settings.ACTION_SECURITY_SETTINGS)) })
 			Route.ChangeCode -> this.ChangeCode { back() }
+			is Route.Confirm -> {
+				val pin = state.pin ?: return
+				UnlockScreen(
+					title = stringResource(R.string.confirm_code_title),
+					icon = null,
+					pinLength = pin.length,
+					shuffle = state.shuffle,
+					failures = state.failures,
+					unlocker = this.unlocker,
+					packageName = null,
+					onBiometric = if (state.biometric && this.biometrics.isAvailable()) ({ this.biometrics.authenticate(this.getString(R.string.app_name)) { stack[stack.size - 1] = route.next } }) else null,
+					onForgot = null,
+					onUnlocked = { stack[stack.size - 1] = route.next },
+				)
+			}
 			Route.Recovery -> RecoverySetupFlow(
 				verrou = this.verrou,
 				current = state.recovery,
@@ -405,6 +452,7 @@ public class MainActivity : FragmentActivity() {
 		this.update { state ->
 			state.copy(
 				locked = if (locked) state.locked + packageName else state.locked - packageName,
+				hiddenNotifications = if (locked) state.hiddenNotifications + packageName else state.hiddenNotifications,
 				journal = this.verrou.journal.append(state.journal, if (locked) JournalType.APP_LOCKED else JournalType.APP_UNLOCKED, packageName),
 			)
 		}
@@ -427,6 +475,7 @@ public class MainActivity : FragmentActivity() {
 		data object Limits : Route
 		data object ChangeCode : Route
 		data object Recovery : Route
+		data class Confirm(val next: Route) : Route
 		data class Schedule(val packageName: String) : Route
 	}
 }
