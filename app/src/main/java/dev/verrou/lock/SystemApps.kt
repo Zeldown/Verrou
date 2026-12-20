@@ -51,6 +51,9 @@ public class SystemApps(private val context: Context) {
 			"com.iqoo.secure",
 			"com.oneplus.security",
 			"com.transsion.phonemaster",
+			"com.google.android.apps.wellbeing",
+			"com.samsung.android.forest",
+			"com.samsung.accessibility",
 		).filter { this.installed(it) }
 		val home = manager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 		val excluded = setOfNotNull(this.context.packageName, home, "android", "com.android.systemui")

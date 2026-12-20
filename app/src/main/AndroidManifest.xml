@@ -71,6 +71,9 @@
 		<package android:name="com.iqoo.secure" />
 		<package android:name="com.oneplus.security" />
 		<package android:name="com.transsion.phonemaster" />
+		<package android:name="com.google.android.apps.wellbeing" />
+		<package android:name="com.samsung.android.forest" />
+		<package android:name="com.samsung.accessibility" />
 	</queries>
 
 	<application

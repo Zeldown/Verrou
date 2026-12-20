@@ -8,6 +8,7 @@ import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import dev.verrou.security.KeystoreKeys
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import javax.crypto.AEADBadTagException
@@ -40,10 +41,14 @@ public class StateStore(context: Context, keys: KeystoreKeys) {
 
 	public fun now(): VerrouState = this.current.value ?: runBlocking { this@StateStore.store.data.first() }
 
-	public suspend fun update(transform: (VerrouState) -> VerrouState): VerrouState = this.store.updateData { transform(it) }
+	public suspend fun update(transform: (VerrouState) -> VerrouState): VerrouState = try {
+		this.store.updateData { transform(it) }
+	} catch (_: IOException) {
+		this.now()
+	}
 
 	public fun launchUpdate(transform: (VerrouState) -> VerrouState) {
-		this.scope.launch { this@StateStore.store.updateData { transform(it) } }
+		this.scope.launch { this@StateStore.update(transform) }
 	}
 
 	private class EncryptedSerializer(private val keys: KeystoreKeys) : Serializer<VerrouState> {

@@ -30,7 +30,7 @@ public class NotificationGuardService : NotificationListenerService() {
 	}
 
 	private val closer: (String) -> Unit = { packageName ->
-		this.activeNotifications.filter { it.packageName == packageName }.forEach { this.guard(it) }
+		this.rescan(packageName)
 	}
 
 	override fun onListenerConnected() {
@@ -66,8 +66,12 @@ public class NotificationGuardService : NotificationListenerService() {
 		this.guard(notification)
 	}
 
-	private fun rescan() {
-		this.activeNotifications?.forEach { this.guard(it) }
+	private fun rescan(packageName: String? = null) {
+		try {
+			this.activeNotifications?.filter { packageName == null || it.packageName == packageName }?.forEach { this.guard(it) }
+		} catch (_: SecurityException) {
+			return
+		}
 	}
 
 	private fun guard(notification: StatusBarNotification) {
@@ -79,7 +83,11 @@ public class NotificationGuardService : NotificationListenerService() {
 		if (packageName !in state.hiddenNotifications || !this.verrou.rules.isProtected(packageName, state, LocalDateTime.now()) || this.verrou.sessions.isOpen(packageName, state.relock)) {
 			return
 		}
-		this.snoozeNotification(notification.key, 3_600_000L)
+		try {
+			this.snoozeNotification(notification.key, 3_600_000L)
+		} catch (_: SecurityException) {
+			return
+		}
 		if (notification.isGroup && notification.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) {
 			return
 		}

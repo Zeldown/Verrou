@@ -69,27 +69,36 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 				return@withLock Result.LockedOut(capped)
 			}
 		}
-		val valid = withContext(Dispatchers.Default) { check() }
-		if (valid) {
-			if (recovery != null) {
-				this.verrou.store.update { it.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, journal = this.verrou.journal.append(it.journal, recovery, null)) }
-			}
-			return@withLock Result.Success
-		}
 		val boot = this.bootCount()
 		val now = SystemClock.elapsedRealtime()
+		val before = this.verrou.store.now()
 		val updated = this.verrou.store.update { state ->
-			val journal = this.verrou.journal.append(state.journal, JournalType.FAILED_ATTEMPTS, packageName)
 			if (recovery != null) {
 				val recoveryFailures = state.recoveryFailures + 1
 				val capped = this.verrou.lockout.recoveryCapped(recoveryFailures)
-				state.copy(recoveryFailures = recoveryFailures, recoveryLockout = if (capped) Lockout(now + LockoutPolicy.RECOVERY_DELAY, boot, LockoutPolicy.RECOVERY_DELAY) else state.recoveryLockout, journal = journal)
+				state.copy(recoveryFailures = recoveryFailures, recoveryLockout = if (capped) Lockout(now + LockoutPolicy.RECOVERY_DELAY, boot, LockoutPolicy.RECOVERY_DELAY) else state.recoveryLockout)
 			} else {
 				val failures = state.failures + 1
 				val delay = this.verrou.lockout.delayAfter(failures)
-				state.copy(failures = failures, lockout = if (delay > 0L) Lockout(now + delay, boot, delay) else null, journal = journal)
+				state.copy(failures = failures, lockout = if (delay > 0L) Lockout(now + delay, boot, delay) else null)
 			}
 		}
+		val charged = if (recovery != null) updated.recoveryFailures > before.recoveryFailures else updated.failures > before.failures
+		if (!charged) {
+			return@withLock Result.LockedOut(60_000L)
+		}
+		val valid = withContext(Dispatchers.Default) { check() }
+		if (valid) {
+			this.verrou.store.update { state ->
+				if (recovery != null) {
+					state.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, journal = this.verrou.journal.append(state.journal, recovery, null))
+				} else {
+					state.copy(failures = 0, lockout = null)
+				}
+			}
+			return@withLock Result.Success
+		}
+		this.verrou.store.update { it.copy(journal = this.verrou.journal.append(it.journal, JournalType.FAILED_ATTEMPTS, packageName)) }
 		val wait = if (recovery != null) updated.recoveryLockout?.takeIf { this.verrou.lockout.recoveryCapped(updated.recoveryFailures) }?.duration ?: 0L else updated.lockout?.duration ?: 0L
 		if (wait > 0L) Result.LockedOut(wait) else Result.Wrong
 	}

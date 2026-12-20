@@ -95,7 +95,11 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 						days.forEachIndexed { day, letter ->
 							val on = schedule.days and (1 shl day) != 0
 							Surface(
-								onClick = { onSave(schedules.mapIndexed { other, it -> if (other == index) it.copy(days = it.days xor (1 shl day)) else it }) },
+								onClick = {
+									if (schedule.days xor (1 shl day) != 0) {
+										onSave(schedules.mapIndexed { other, it -> if (other == index) it.copy(days = it.days xor (1 shl day)) else it })
+									}
+								},
 								shape = CircleShape,
 								color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
 								contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
