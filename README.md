@@ -7,7 +7,7 @@
 **Lock your apps with a code or your fingerprint. Nothing else.**
 Free, open source, no ads, no trackers, no Internet access.
 
-[Download the APK](https://github.com/Zeldown/Verrou/releases/latest) · [Français](README.fr.md)
+[Download the APK](https://github.com/Zeldown/Verrou/releases/latest) · [Illustrated install guide](https://zeldown.github.io/Verrou/install/) · [Français](README.fr.md)
 
 <img src="docs/images/screens.png" alt="Lock screen, settings, journal and hidden notifications">
 
@@ -39,6 +39,8 @@ Popular app lockers show ads on the lock screen, sell usage data, and still let 
 - System, light or dark theme, with your wallpaper colors or one of four palettes
 
 ## Install
+
+The [illustrated install guide](https://zeldown.github.io/Verrou/install/) walks through every step with real screenshots and a video, in English and French.
 
 1. Download `Verrou-x.y.z.apk` from the [latest release](https://github.com/Zeldown/Verrou/releases/latest), or add this repository to [Obtainium](https://github.com/ImranR98/Obtainium) to get updates automatically.
 2. Open the file and allow the installation.

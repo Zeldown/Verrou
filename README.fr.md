@@ -7,7 +7,7 @@
 **Verrouille tes applis par un code ou ton empreinte. Rien d'autre.**
 Gratuit, open source, sans pub, sans traceur, sans accès à Internet.
 
-[Télécharger l'APK](https://github.com/Zeldown/Verrou/releases/latest) · [English](README.md)
+[Télécharger l'APK](https://github.com/Zeldown/Verrou/releases/latest) · [Tuto d'installation illustré](https://zeldown.github.io/Verrou/install/) · [English](README.md)
 
 <img src="docs/images/screens.png" alt="Écran de verrouillage, réglages, journal et notifications masquées">
 
@@ -39,6 +39,8 @@ Les verrous d'applis les plus installés affichent des pubs sur l'écran de verr
 - Thème système, clair ou sombre, aux couleurs du fond d'écran ou d'une des quatre palettes
 
 ## Installer
+
+Le [tuto d'installation illustré](https://zeldown.github.io/Verrou/install/) montre chaque étape avec de vraies captures et une vidéo, en français et en anglais.
 
 1. Télécharge `Verrou-x.y.z.apk` depuis la [dernière version](https://github.com/Zeldown/Verrou/releases/latest), ou ajoute ce dépôt à [Obtainium](https://github.com/ImranR98/Obtainium) pour recevoir les mises à jour automatiquement.
 2. Ouvre le fichier et autorise l'installation.

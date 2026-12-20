@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr" data-l="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installer Verrou avec Obtainium</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1216);--soft:light-dark(#eef1f6,#1a1e24);--ink:light-dark(#14171b,#e6e8ed);--mute:light-dark(#4a5058,#b9bec7);--line:light-dark(#d7dbe2,#2c3139);--blue:light-dark(#2f628c,#9acbfa);--deep:#1d4566;--pale:light-dark(#cfe5ff,#173a57);--onpale:light-dark(#001d33,#cfe5ff);--warn:light-dark(#8a3a12,#ffb68f);--warnbg:light-dark(#fff1e8,#2b1a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Roboto Flex",system-ui,sans-serif;overflow-x:clip}
+html[data-l=fr] [lang=en],html[data-l=en] [lang=fr]{display:none}
+a{color:var(--blue)}
+code{font:600 .95em ui-monospace,Consolas,monospace;background:var(--soft);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,16px)}
+header.top{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;margin-right:auto;color:#fff;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.lang{display:flex;border:1px solid rgba(255,255,255,.5);border-radius:20px;overflow:hidden}
+.lang button{font:600 14px "Roboto Flex",system-ui,sans-serif;color:#fff;background:transparent;border:0;padding:0 16px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.lang button:focus-visible,.btn:focus-visible{outline:3px solid #9acbfa;outline-offset:2px}
+.hero{background:var(--deep);color:#fff;padding:clamp(28px,5vw,64px) 0 clamp(36px,5vw,72px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 16px;font-weight:700;letter-spacing:-.01em}
+.hero p.lead{font-size:19px;line-height:1.5;margin:0 0 24px;color:#d8e6f3;max-width:34em}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px;padding:0;list-style:none}
+.facts li{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 14px;font-size:15px;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:24px;background:#fff;color:var(--deep);font-weight:700;text-decoration:none}
+.hero .phone{justify-self:center;width:min(300px,78vw)}
+.phone{position:relative;border-radius:30px;padding:8px;background:#101317;border:1px solid #2a2f37}
+.phone img,.phone video{display:block;width:100%;height:auto;border-radius:22px;background:#fff;aspect-ratio:480/1067}
+.cap{font-size:13.5px;color:#cfe0ef;text-align:center;margin-top:10px}
+nav.toc{border-bottom:1px solid var(--line);background:var(--bg)}
+nav.toc .wrap{display:flex;gap:8px;overflow-x:auto;padding-block:12px}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 14px;border-radius:18px;background:var(--soft)}
+section.part{padding-block:clamp(36px,5vw,64px);border-bottom:1px solid var(--line)}
+section.part:nth-of-type(even){background:var(--soft)}
+section.part:nth-of-type(even) .step{background:var(--bg)}
+.part h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 8px}
+.part .intro{color:var(--mute);margin:0 0 28px;max-width:46em}
+.steps{display:grid;gap:20px}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 28px;align-items:center;background:var(--soft);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.step .n{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:17px;background:var(--blue);color:light-dark(#fff,#003352);font-weight:700;font-size:16px;margin-bottom:10px}
+.step h3{font-size:21px;line-height:1.25;margin:0 0 8px}
+.step p{margin:0 0 8px;max-width:38em}
+.step p:last-child{margin-bottom:0}
+.shots{display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap}
+.shots .phone{width:200px;padding:6px;border-radius:24px}
+.shots .phone img{border-radius:18px}
+.tip{display:flex;gap:12px;background:var(--pale);color:var(--onpale);border-radius:14px;padding:14px 16px;margin-top:10px;font-size:15.5px}
+.tip.warn{background:var(--warnbg);color:var(--warn)}
+.tip svg{flex:none;width:22px;height:22px;margin-top:2px}
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.faq div{background:var(--soft);border-radius:18px;padding:22px}
+.faq h3{margin:0 0 8px;font-size:19px;line-height:1.3}
+.faq p{margin:0 0 8px;color:var(--mute)}
+footer{padding:32px 0 48px;color:var(--mute);font-size:15px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:minmax(0,1fr)}.shots{justify-content:center}}
+@media(max-width:480px){.shots .phone{width:calc(50% - 7px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="wrap">
+<a class="brand" href="https://github.com/Zeldown/Verrou"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#2f628c" stroke="none"></rect><path d="M8.5 11.5h7a1.5 1.5 0 0 1 1.5 1.5v3.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 16.5V13a1.5 1.5 0 0 1 1.5-1.5zM9.5 11.5V9a2.5 2.5 0 0 1 5 0v2.5"></path></svg>Verrou</a>
+<div class="lang" role="group" aria-label="Langue / Language">
+<button type="button" id="b-fr" data-set="fr" aria-pressed="true">Français</button>
+<button type="button" id="b-en" data-set="en" aria-pressed="false">English</button>
+</div>
+</div>
+</header>
+
+<div class="hero">
+<div class="wrap">
+<div>
+<h1><span lang="fr">Installe Verrou en cinq minutes, avec les mises à jour automatiques</span><span lang="en">Install Verrou in five minutes, with automatic updates</span></h1>
+<p class="lead"><span lang="fr">Obtainium est une appli gratuite qui installe les applis directement depuis GitHub et te prévient à chaque nouvelle version. On l'installe une fois, on y ajoute Verrou, et c'est fini.</span><span lang="en">Obtainium is a free app that installs apps straight from GitHub and tells you about every new version. Install it once, add Verrou, and you are done.</span></p>
+<ul class="facts">
+<li><span lang="fr">Android 11 ou plus</span><span lang="en">Android 11 or later</span></li>
+<li><span lang="fr">Aucun compte</span><span lang="en">No account</span></li>
+<li><span lang="fr">Gratuit, sans pub</span><span lang="en">Free, no ads</span></li>
+</ul>
+<a class="btn" href="#part-1"><span lang="fr">Commencer le tuto</span><span lang="en">Start the guide</span></a>
+</div>
+<div class="phone">
+<video data-v="obtainium" autoplay muted loop playsinline aria-label="Ajout de Verrou dans Obtainium / Adding Verrou in Obtainium"></video>
+<p class="cap"><span lang="fr">Ajouter Verrou dans Obtainium, en vrai</span><span lang="en">Adding Verrou in Obtainium, for real</span></p>
+</div>
+</div>
+</div>
+
+<nav class="toc" aria-label="Sommaire / Contents">
+<div class="wrap">
+<a href="#part-1"><span lang="fr">Installer Obtainium</span><span lang="en">Install Obtainium</span></a>
+<a href="#part-2"><span lang="fr">Ajouter Verrou</span><span lang="en">Add Verrou</span></a>
+<a href="#part-3"><span lang="fr">Configurer Verrou</span><span lang="en">Set up Verrou</span></a>
+<a href="#updates"><span lang="fr">Mises à jour</span><span lang="en">Updates</span></a>
+<a href="#faq"><span lang="fr">Questions</span><span lang="en">Questions</span></a>
+</div>
+</nav>
+
+<section class="part" id="part-1">
+<div class="wrap">
+<h2><span lang="fr">Installer Obtainium</span><span lang="en">Install Obtainium</span></h2>
+<p class="intro"><span lang="fr">À faire une seule fois. Tout se passe sur le téléphone, dans le navigateur.</span><span lang="en">You only do this once. Everything happens on the phone, in the browser.</span></p>
+<div class="steps" id="steps-1"></div>
+</div>
+</section>
+
+<section class="part" id="part-2">
+<div class="wrap">
+<h2><span lang="fr">Ajouter Verrou dans Obtainium</span><span lang="en">Add Verrou to Obtainium</span></h2>
+<p class="intro"><span lang="fr">Obtainium va chercher la dernière version de Verrou sur GitHub et l'installe.</span><span lang="en">Obtainium fetches the latest Verrou release from GitHub and installs it.</span></p>
+<div class="steps" id="steps-2"></div>
+</div>
+</section>
+
+<section class="part" id="part-3">
+<div class="wrap">
+<h2><span lang="fr">Configurer Verrou</span><span lang="en">Set up Verrou</span></h2>
+<p class="intro"><span lang="fr">Un code, puis trois autorisations. Chaque ligne se coche toute seule dans Verrou dès qu'elle est accordée.</span><span lang="en">A code, then three permissions. Each line ticks itself in Verrou as soon as it is granted.</span></p>
+<div class="steps" id="steps-3"></div>
+</div>
+</section>
+
+<section class="part" id="updates">
+<div class="wrap">
+<h2><span lang="fr">Les mises à jour arrivent toutes seules</span><span lang="en">Updates come by themselves</span></h2>
+<p class="intro"><span lang="fr">Obtainium vérifie régulièrement GitHub. Quand une nouvelle version de Verrou sort, tu reçois une notification : touche-la, puis Installer. Ton code et tes applis verrouillées sont conservés. Tu peux aussi vérifier à la main en tirant la liste d'Obtainium vers le bas.</span><span lang="en">Obtainium checks GitHub regularly. When a new Verrou version is out, you get a notification: tap it, then Install. Your code and locked apps are kept. You can also check by hand by pulling Obtainium's list down.</span></p>
+<div class="step">
+<div>
+<h3><span lang="fr">Verrou apparaît dans la liste d'Obtainium</span><span lang="en">Verrou shows up in Obtainium's list</span></h3>
+<p><span lang="fr">La version installée est affichée à droite. Une flèche de mise à jour apparaît quand une nouvelle version est disponible.</span><span lang="en">The installed version is shown on the right. An update arrow appears when a new version is available.</span></p>
+</div>
+<div class="shots"><div class="phone"><img data-k="list" alt=""></div></div>
+</div>
+</div>
+</section>
+
+<section class="part" id="faq">
+<div class="wrap">
+<h2><span lang="fr">Questions fréquentes</span><span lang="en">Common questions</span></h2>
+<p class="intro"><span lang="fr">Ce qui peut différer d'un téléphone à l'autre.</span><span lang="en">What can differ from one phone to another.</span></p>
+<div class="faq">
+<div><h3><span lang="fr">Quel fichier télécharger ?</span><span lang="en">Which file should I download?</span></h3><p><span lang="fr">Presque tous les téléphones récents prennent <code>app-arm64-v8a-release.apk</code>. Seuls de très vieux modèles demandent <code>app-armeabi-v7a-release.apk</code> : si le premier refuse de s'installer, prends celui-là.</span><span lang="en">Almost every recent phone takes <code>app-arm64-v8a-release.apk</code>. Only very old models need <code>app-armeabi-v7a-release.apk</code>: if the first one refuses to install, take that one.</span></p></div>
+<div><h3><span lang="fr">Play Protect affiche un avertissement</span><span lang="en">Play Protect shows a warning</span></h3><p><span lang="fr">C'est normal pour une appli installée hors Play Store. Touche Plus de détails, puis Installer quand même. Verrou est open source : son code est lisible sur GitHub.</span><span lang="en">That is normal for an app installed outside the Play Store. Tap More details, then Install anyway. Verrou is open source: its code can be read on GitHub.</span></p></div>
+<div><h3><span lang="fr">Le réglage d'accessibilité est grisé</span><span lang="en">The accessibility setting is greyed out</span></h3><p><span lang="fr">Ça n'arrive pas avec Obtainium, mais ça peut arriver si tu installes l'APK à la main. Va dans Paramètres, Applis, Verrou, touche le menu en haut à droite, puis Autoriser les paramètres restreints, et réessaie.</span><span lang="en">This does not happen with Obtainium, but it can if you install the APK by hand. Go to Settings, Apps, Verrou, tap the menu at the top right, then Allow restricted settings, and try again.</span></p></div>
+<div><h3><span lang="fr">Pourquoi « contrôle total » ?</span><span lang="en">Why “full control”?</span></h3><p><span lang="fr">Android affiche ce message pour toute appli qui utilise l'accessibilité. Verrou s'en sert seulement pour savoir quelle appli est à l'écran ; il n'a pas accès à Internet, donc rien ne peut sortir du téléphone.</span><span lang="en">Android shows this message for every app that uses accessibility. Verrou only uses it to know which app is on screen; it has no Internet access, so nothing can leave your phone.</span></p></div>
+<div><h3><span lang="fr">Et la vérification de Google en 2026-2027 ?</span><span lang="en">What about Google's verification in 2026–2027?</span></h3><p><span lang="fr">Google prévoit de compliquer l'installation des applis de développeurs non vérifiés. Ce qui est déjà installé continue de marcher ; pour les mises à jour, il faudra peut-être activer une fois l'option avancée d'Android, et Obtainium pourrait ne plus fonctionner sur certains téléphones. L'APK reste téléchargeable sur GitHub.</span><span lang="en">Google plans to make apps from unverified developers harder to install. What is already installed keeps working; for updates you may have to turn on Android's advanced option once, and Obtainium might stop working on some phones. The APK stays downloadable on GitHub.</span></p></div>
+<div><h3><span lang="fr">Vérifier que c'est le vrai Verrou</span><span lang="en">Check it is the real Verrou</span></h3><p><span lang="fr">Chaque version est signée avec la même clé. Son empreinte SHA-256 commence par <code>28:A3:12:10</code> et finit par <code>96:04:D8:9C</code> ; l'appli AppVerifier la compare pour toi.</span><span lang="en">Every release is signed with the same key. Its SHA-256 fingerprint starts with <code>28:A3:12:10</code> and ends with <code>96:04:D8:9C</code>; the AppVerifier app compares it for you.</span></p></div>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+<p><span lang="fr">Verrou est gratuit et open source, sous licence GPL-3.0.</span><span lang="en">Verrou is free and open source, under the GPL-3.0 license.</span> <a href="https://github.com/Zeldown/Verrou">github.com/Zeldown/Verrou</a> · <a href="https://github.com/ImranR98/Obtainium">Obtainium</a></p>
+<p><span lang="fr">Captures réalisées sur un téléphone Android 17 de test.</span><span lang="en">Screenshots taken on an Android 17 test phone.</span></p>
+</div>
+</footer>
+
+<script>
+{
+const S = {
+	1: [
+		{k: ['page', 'asset'], fr: ['Ouvre la page des versions d\'Obtainium', 'Dans le navigateur du téléphone, ouvre <a href="https://github.com/ImranR98/Obtainium/releases/latest">github.com/ImranR98/Obtainium/releases/latest</a>. Descends jusqu\'à « Assets » et touche <code>app-arm64-v8a-release.apk</code>.'], en: ['Open Obtainium\'s releases page', 'In the phone\'s browser, open <a href="https://github.com/ImranR98/Obtainium/releases/latest">github.com/ImranR98/Obtainium/releases/latest</a>. Scroll down to “Assets” and tap <code>app-arm64-v8a-release.apk</code>.']},
+		{k: ['harmful'], fr: ['Confirme le téléchargement', 'Chrome prévient pour tout fichier APK. Touche <b>Télécharger quand même</b>. Sur ton téléphone, le nom du fichier sera celui que tu as choisi.'], en: ['Confirm the download', 'Chrome warns about every APK file. Tap <b>Download anyway</b>. On your phone, the file name will be the one you picked.']},
+		{k: ['permission', 'source'], fr: ['Autorise le navigateur à installer', 'Ouvre le fichier téléchargé. Android demande une autorisation : touche <b>Paramètres</b>, active <b>Autoriser depuis cette source</b>, puis reviens en arrière.'], en: ['Let the browser install apps', 'Open the downloaded file. Android asks for a permission: tap <b>Settings</b>, turn on <b>Allow from this source</b>, then go back.']},
+		{k: ['install', 'installed'], fr: ['Installe Obtainium', 'Touche <b>Installer</b>, puis <b>Ouvrir</b>.'], en: ['Install Obtainium', 'Tap <b>Install</b>, then <b>Open</b>.']}
+	],
+	2: [
+		{k: ['notif', 'note'], fr: ['Autorise les notifications', 'Touche <b>Autoriser</b> : c\'est ainsi qu\'Obtainium te prévient des mises à jour. Ferme ensuite les messages d\'accueil avec <b>OK</b>.'], en: ['Allow notifications', 'Tap <b>Allow</b>: this is how Obtainium tells you about updates. Then close the welcome messages with <b>Okay</b>.']},
+		{k: ['url'], fr: ['Colle l\'adresse de Verrou', 'Touche <b>Ajouter</b> en bas à droite, colle <code>https://github.com/Zeldown/Verrou</code> dans « URL de la source de l\'application », puis touche <b>+</b>. Ne change aucune option.'], en: ['Paste Verrou\'s address', 'Tap <b>Add</b> at the bottom right, paste <code>https://github.com/Zeldown/Verrou</code> into “App source URL”, then tap <b>+</b>. Do not change any option.'], copy: 'https://github.com/Zeldown/Verrou'},
+		{k: ['found'], fr: ['Obtainium trouve Verrou', 'La fiche affiche la dernière version. Touche <b>Installer</b> en bas à droite.'], en: ['Obtainium finds Verrou', 'The page shows the latest version. Tap <b>Install</b> at the bottom right.']},
+		{k: ['osource', 'osource-on'], fr: ['Autorise Obtainium à installer', 'La première fois, Android ouvre ce réglage : active <b>Autoriser depuis cette source</b>, puis reviens en arrière.'], en: ['Let Obtainium install apps', 'The first time, Android opens this setting: turn on <b>Allow from this source</b>, then go back.']},
+		{k: ['vinstall', 'list'], fr: ['Installe Verrou', 'Touche <b>Installer</b>. Verrou apparaît dans la liste d\'Obtainium, avec sa version.'], en: ['Install Verrou', 'Tap <b>Install</b>. Verrou appears in Obtainium\'s list, with its version.']}
+	],
+	3: [
+		{k: ['welcome', 'code'], fr: ['Ouvre Verrou et choisis ton code', 'Touche <b>Commencer</b>, puis tape un code de 4 à 8 chiffres, différent de celui du téléphone, et confirme-le.'], en: ['Open Verrou and choose your code', 'Tap <b>Get started</b>, then type a code of 4 to 8 digits, different from your phone code, and confirm it.']},
+		{k: ['perms', 'disclosure'], fr: ['Accessibilité : lis et accepte', 'Touche <b>Autoriser</b> sur la ligne Accessibilité. Verrou explique ce qu\'il lit ; touche <b>J\'accepte, ouvrir les réglages</b>.'], en: ['Accessibility: read and accept', 'Tap <b>Allow</b> on the Accessibility line. Verrou explains what it reads; tap <b>I agree, open settings</b>.']},
+		{k: ['a11y', 'a11y-verrou'], fr: ['Active Verrou dans l\'accessibilité', 'Touche <b>Verrou</b> sous « Applications téléchargées », puis active <b>Utiliser Verrou</b>.'], en: ['Turn Verrou on in accessibility', 'Tap <b>Verrou</b> under “Downloaded apps”, then turn on <b>Use Verrou</b>.']},
+		{k: ['a11y-dialog'], fr: ['Confirme', 'Android affiche son message habituel sur le « contrôle total ». Touche <b>Autoriser</b>, puis reviens dans Verrou.'], en: ['Confirm', 'Android shows its usual “full control” message. Tap <b>Allow</b>, then go back to Verrou.'], tip: {fr: 'Ce message s\'affiche pour toutes les applis d\'accessibilité. Verrou n\'a pas accès à Internet : rien ne peut sortir du téléphone.', en: 'This message shows for every accessibility app. Verrou has no Internet access: nothing can leave your phone.'}},
+		{k: ['overlay-list', 'overlay'], fr: ['Affichage par-dessus', 'Touche <b>Autoriser</b> sur la deuxième ligne. Dans la liste, touche <b>Verrou</b> et active l\'option, puis reviens.'], en: ['Display over apps', 'Tap <b>Allow</b> on the second line. In the list, tap <b>Verrou</b> and turn the option on, then go back.']},
+		{k: ['battery', 'granted'], fr: ['Batterie sans restriction', 'Touche <b>Autoriser</b> sur la troisième ligne, puis <b>Autoriser</b> dans la fenêtre. Les trois lignes sont cochées : touche <b>Terminer</b>.'], en: ['Unrestricted battery', 'Tap <b>Allow</b> on the third line, then <b>Allow</b> in the dialog. All three lines are ticked: tap <b>Finish</b>.']},
+		{k: ['home', 'lock'], fr: ['Verrouille tes applis', 'Active l\'interrupteur des applis à protéger. À leur prochaine ouverture, Verrou demande ton code.'], en: ['Lock your apps', 'Turn on the switch of the apps to protect. Next time they open, Verrou asks for your code.']}
+	]
+};
+const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>';
+let n = 0;
+for (const part of [1, 2, 3]) {
+	document.getElementById('steps-' + part).innerHTML = S[part].map(s => {
+		n++;
+		const text = ['fr', 'en'].map(l => `<div lang="${l}"><h3>${s[l][0]}</h3><p>${s[l][1]}</p>${s.tip ? `<div class="tip">${icon}<span>${s.tip[l]}</span></div>` : ''}</div>`).join('');
+		const copy = s.copy ? `<button type="button" class="btn copy" data-copy="${s.copy}" style="background:var(--blue);color:light-dark(#fff,#003352);margin-top:6px"><span lang="fr">Copier l'adresse</span><span lang="en">Copy the address</span></button>` : '';
+		return `<article class="step"><div><span class="n">${n}</span>${text}${copy}</div><div class="shots">${s.k.map(k => `<div class="phone"><img data-k="${k}" alt="" loading="lazy" width="480" height="1067"></div>`).join('')}</div></article>`;
+	}).join('');
+}
+const alts = {};
+for (const part of [1, 2, 3]) for (const s of S[part]) for (const k of s.k) alts[k] = s;
+const apply = l => {
+	document.documentElement.lang = l;
+	document.documentElement.dataset.l = l;
+	for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', String(b.dataset.set === l));
+	for (const img of document.querySelectorAll('img[data-k]')) {
+		img.src = `img/${l}-${img.dataset.k}.webp`;
+		const s = alts[img.dataset.k];
+		img.alt = s ? s[l][0] : (l === 'fr' ? 'Liste des applis dans Obtainium' : 'App list in Obtainium');
+	}
+	for (const v of document.querySelectorAll('video[data-v]')) {
+		const src = `video/${l}-${v.dataset.v}.mp4`;
+		if (!v.src.endsWith(src)) {
+			v.src = src;
+			v.play().catch(() => {});
+		}
+	}
+	document.title = l === 'fr' ? 'Installer Verrou avec Obtainium' : 'Install Verrou with Obtainium';
+	try { localStorage.setItem('verrou-tuto-lang', l); } catch (e) {}
+};
+let start = (navigator.language || 'fr').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+try { start = localStorage.getItem('verrou-tuto-lang') || start; } catch (e) {}
+apply(start);
+for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => apply(b.dataset.set));
+for (const b of document.querySelectorAll('.copy')) b.addEventListener('click', async () => {
+	try {
+		await navigator.clipboard.writeText(b.dataset.copy);
+		b.querySelector('[lang=fr]').textContent = 'Adresse copiée';
+		b.querySelector('[lang=en]').textContent = 'Address copied';
+	} catch (e) {}
+});
+}
+</script>
+</body>
+</html>
