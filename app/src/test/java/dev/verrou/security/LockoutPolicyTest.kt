@@ -3,6 +3,7 @@ package dev.verrou.security
 import dev.verrou.data.Lockout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -31,6 +32,14 @@ public class LockoutPolicyTest {
 	public fun delayStaysAtOneHourAfterManyFailures() {
 		assertEquals(3_600_000L, this.policy.delayAfter(20))
 		assertEquals(3_600_000L, this.policy.delayAfter(500))
+	}
+
+	@Test
+	public fun freezingKeepsOnlyTheTimeLeft() {
+		val lockout = Lockout(100_000L, 3, 60_000L)
+		assertEquals(Lockout(100_000L, 3, 30_000L), this.policy.freeze(lockout, 70_000L, 3))
+		assertNull(this.policy.freeze(lockout, 120_000L, 3))
+		assertEquals(lockout, this.policy.freeze(lockout, 70_000L, 4))
 	}
 
 	@Test

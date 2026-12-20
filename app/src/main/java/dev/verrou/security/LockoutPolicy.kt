@@ -26,6 +26,14 @@ public class LockoutPolicy {
 
 	public fun restart(lockout: Lockout, now: Long, bootCount: Int): Lockout = Lockout(now + lockout.duration, bootCount, lockout.duration)
 
+	public fun freeze(lockout: Lockout?, now: Long, bootCount: Int): Lockout? {
+		if (lockout == null || lockout.bootCount != bootCount) {
+			return lockout
+		}
+		val left = lockout.until - now
+		return if (left > 0L) Lockout(lockout.until, bootCount, left) else null
+	}
+
 	public companion object {
 		public const val RECOVERY_DELAY: Long = 86_400_000L
 	}

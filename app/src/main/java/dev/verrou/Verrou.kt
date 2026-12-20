@@ -3,6 +3,7 @@ package dev.verrou
 import android.content.Context
 import android.graphics.Rect
 import android.os.SystemClock
+import android.provider.Settings
 import dev.verrou.data.Journal
 import dev.verrou.data.StateStore
 import dev.verrou.lock.Guard
@@ -16,6 +17,7 @@ import dev.verrou.security.RecoverySecrets
 import dev.verrou.ui.apps.AppCatalog
 import dev.verrou.util.Permissions
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 
 public class Verrou(context: Context) {
@@ -53,6 +55,12 @@ public class Verrou(context: Context) {
 	public val screenOff: MutableStateFlow<Long> = MutableStateFlow(0L)
 
 	public val elsewhere: MutableStateFlow<Long> = MutableStateFlow(0L)
+
+	public fun freezeLockouts(context: Context) {
+		val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
+		val now = SystemClock.elapsedRealtime()
+		runBlocking { this@Verrou.store.update { it.copy(lockout = this@Verrou.lockout.freeze(it.lockout, now, boot), recoveryLockout = this@Verrou.lockout.freeze(it.recoveryLockout, now, boot)) } }
+	}
 
 	public fun relockAll() {
 		this.screenOff.value = SystemClock.elapsedRealtime()

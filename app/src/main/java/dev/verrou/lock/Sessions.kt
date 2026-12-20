@@ -65,6 +65,9 @@ public class Sessions(private val clock: () -> Long = SystemClock::elapsedRealti
 	}
 
 	@Synchronized
+	public fun present(): Set<String> = this.open.filterValues { it.left == null }.keys.toSet()
+
+	@Synchronized
 	public fun close(packageName: String) {
 		this.open.remove(packageName)
 	}

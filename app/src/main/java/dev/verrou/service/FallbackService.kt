@@ -36,6 +36,10 @@ public class FallbackService : LifecycleService() {
 
 	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
 		override fun onReceive(context: Context, intent: Intent) {
+			if (intent.action == Intent.ACTION_SHUTDOWN) {
+				this@FallbackService.verrou.freezeLockouts(context)
+				return
+			}
 			if (intent.action == Intent.ACTION_TIME_CHANGED || intent.action == Intent.ACTION_TIMEZONE_CHANGED) {
 				this@FallbackService.verrou.store.launchUpdate { state ->
 					if (state.schedules.isEmpty()) state else state.copy(clockTampered = true, journal = this@FallbackService.verrou.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
@@ -55,6 +59,7 @@ public class FallbackService : LifecycleService() {
 			this.addAction(Intent.ACTION_SCREEN_OFF)
 			this.addAction(Intent.ACTION_DREAMING_STARTED)
 			this.addAction(Intent.ACTION_USER_PRESENT)
+			this.addAction(Intent.ACTION_SHUTDOWN)
 			this.addAction(Intent.ACTION_TIME_CHANGED)
 			this.addAction(Intent.ACTION_TIMEZONE_CHANGED)
 		}, ContextCompat.RECEIVER_NOT_EXPORTED)

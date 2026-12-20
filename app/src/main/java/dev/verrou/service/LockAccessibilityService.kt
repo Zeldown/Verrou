@@ -83,6 +83,7 @@ public class LockAccessibilityService : AccessibilityService() {
 					this@LockAccessibilityService.evaluate()
 				}
 				Intent.ACTION_SCREEN_ON -> this@LockAccessibilityService.evaluate()
+				Intent.ACTION_SHUTDOWN -> this@LockAccessibilityService.verrou.freezeLockouts(context)
 				Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> this@LockAccessibilityService.onClockChanged()
 			}
 		}
@@ -115,6 +116,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			this.addAction(Intent.ACTION_SCREEN_OFF)
 			this.addAction(Intent.ACTION_DREAMING_STARTED)
 			this.addAction(Intent.ACTION_SCREEN_ON)
+			this.addAction(Intent.ACTION_SHUTDOWN)
 			this.addAction(Intent.ACTION_USER_PRESENT)
 			this.addAction(Intent.ACTION_TIME_CHANGED)
 			this.addAction(Intent.ACTION_TIMEZONE_CHANGED)

@@ -18,7 +18,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		if (hold) {
 			this.visible = this.visible + packages
 		} else {
-			for (gone in (this.visible - packages) + this.pending.toList()) {
+			for (gone in (this.visible - packages) + (this.sessions.present() - packages) + this.pending.toList()) {
 				if (this.sessions.left(gone, this.relock(gone, state))) {
 					this.pending.remove(gone)
 				} else {
@@ -30,7 +30,9 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		val now = LocalDateTime.now()
 		val blocked = windows.filter { window ->
 			val guarded = this.isProtected(window.packageName, state, now) || (this.isReinforced(state) && window.packageName in Guard.PERMISSION_CONTROLLERS && this.fills(window.bounds, screen))
-			window.packageName != this.ownPackage && guarded && !this.sessions.resume(window.packageName, this.relock(window.packageName, state))
+			val relock = this.relock(window.packageName, state)
+			val open = if (window.application) this.sessions.resume(window.packageName, relock) else this.sessions.isOpen(window.packageName, relock)
+			window.packageName != this.ownPackage && guarded && !open
 		}
 		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
 		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) }
