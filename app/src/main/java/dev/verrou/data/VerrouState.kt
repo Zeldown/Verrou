@@ -88,6 +88,8 @@ public enum class JournalType {
 	PROTECTION_INTERRUPTED,
 	FINGERPRINT_ADDED,
 	SERVICE_ADDED,
+	BIOMETRIC_ON,
+	REINFORCED_OFF,
 }
 
 @Serializable

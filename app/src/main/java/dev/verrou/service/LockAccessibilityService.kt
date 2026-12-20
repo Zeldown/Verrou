@@ -56,6 +56,8 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private val owners: HashMap<Int, String> = HashMap()
 
+	private val activities: HashMap<String, Boolean> = HashMap()
+
 	private var opened: String? = null
 
 	private var recheck: Job? = null
@@ -174,7 +176,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
 			val name = event.className?.toString().orEmpty()
 			val source = event.packageName?.toString()
-			if (source != null && source != this.packageName && source != "com.android.systemui" && !name.startsWith("android.widget")) {
+			if (source != null && source != this.packageName && this.isActivity(source, name)) {
 				this.opened = source
 			}
 			if (event.packageName?.toString() in this.recentsOwners && (name.contains("Recents") || name.contains("Overview") || event.text.any { it.toString() in this.recentsLabels })) {
@@ -188,7 +190,9 @@ public class LockAccessibilityService : AccessibilityService() {
 				this.shortcuts = false
 			}
 		}
-		this.evaluate(if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) event.packageName?.toString() else null)
+		val source = event.packageName?.toString()
+		val opening = if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && source != null && this.isActivity(source, event.className?.toString())) source else null
+		this.evaluate(opening)
 	}
 
 	override fun onInterrupt() {
@@ -288,7 +292,11 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		val waiting = verdict.target == null && now < this.pendingUntil && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, this.verrou.guard.relock(it, state)) } == true
 		val covers = if (waiting) listOf(Guard.Cover(screen, true)) else verdict.covers
-		this.cover.show(if (this.isPinned()) covers.flatMap { cover -> Guard.subtract(cover.bounds, this.navigationBar(screen)).map { Guard.Cover(it, cover.touchable) } } else covers)
+		if (this.isPinned()) {
+			this.cover.show(covers.flatMap { cover -> Guard.subtract(cover.bounds, this.navigationBar(screen)).map { Guard.Cover(it, cover.touchable) } })
+			return
+		}
+		this.cover.show(covers)
 		val target = verdict.target ?: return
 		if (verdict.shielded && target == this.lastTarget) {
 			return
@@ -312,6 +320,20 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.scope.launch {
 			delay(400L)
 			this@LockAccessibilityService.startActivity(LockActivity.intent(this@LockAccessibilityService, target, verdict.split))
+		}
+	}
+
+	private fun isActivity(packageName: String, className: String?): Boolean {
+		if (className == null) {
+			return false
+		}
+		return this.activities.getOrPut("$packageName/$className") {
+			try {
+				this.packageManager.getActivityInfo(ComponentName(packageName, className), 0)
+				true
+			} catch (_: PackageManager.NameNotFoundException) {
+				false
+			}
 		}
 	}
 

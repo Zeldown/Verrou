@@ -21,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -396,12 +397,19 @@ public class MainActivity : FragmentActivity() {
 				onUpdate = { this.update(it) },
 				onBiometric = { enabled ->
 					if (enabled) {
-						this.biometrics.enroll(this.getString(R.string.app_name)) { this.update { it.copy(biometric = true) } }
+						stack += Route.Confirm(Route.EnableBiometric)
 					} else {
 						if (state.recovery?.biometric != true) {
 							this.verrou.keys.deleteBiometricKey()
 						}
 						this.update { it.copy(biometric = false) }
+					}
+				},
+				onReinforced = { enabled ->
+					if (enabled) {
+						this.update { it.copy(reinforced = true) }
+					} else {
+						stack += Route.Confirm(Route.DisableReinforced)
 					}
 				},
 				onChangeCode = { stack += Route.Confirm(Route.ChangeCode) },
@@ -413,6 +421,16 @@ public class MainActivity : FragmentActivity() {
 			Route.Journal -> JournalScreen(state.journal, this.verrou.catalog) { back() }
 			Route.Limits -> LimitsScreen(Build.VERSION.SDK_INT >= 35, onBack = { back() }, onPrivateSpace = { this.openExternal(Intent(Settings.ACTION_SECURITY_SETTINGS)) })
 			Route.ChangeCode -> this.ChangeCode { back() }
+			Route.EnableBiometric -> LaunchedEffect(Unit) {
+				back()
+				this@MainActivity.biometrics.enroll(this@MainActivity.getString(R.string.app_name)) {
+					this@MainActivity.update { it.copy(biometric = true, journal = this@MainActivity.verrou.journal.append(it.journal, JournalType.BIOMETRIC_ON, null)) }
+				}
+			}
+			Route.DisableReinforced -> LaunchedEffect(Unit) {
+				back()
+				this@MainActivity.update { it.copy(reinforced = false, journal = this@MainActivity.verrou.journal.append(it.journal, JournalType.REINFORCED_OFF, null)) }
+			}
 			is Route.Confirm -> {
 				val pin = state.pin ?: return
 				UnlockScreen(
@@ -521,6 +539,8 @@ public class MainActivity : FragmentActivity() {
 		data object Limits : Route
 		data object ChangeCode : Route
 		data object Recovery : Route
+		data object EnableBiometric : Route
+		data object DisableReinforced : Route
 		data class Confirm(val next: Route) : Route
 		data class Schedule(val packageName: String) : Route
 	}

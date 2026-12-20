@@ -61,6 +61,7 @@ internal fun SettingsScreen(
 	onBack: () -> Unit,
 	onUpdate: ((VerrouState) -> VerrouState) -> Unit,
 	onBiometric: (Boolean) -> Unit,
+	onReinforced: (Boolean) -> Unit,
 	onChangeCode: () -> Unit,
 	onRecovery: () -> Unit,
 	onFallback: () -> Unit,
@@ -97,7 +98,7 @@ internal fun SettingsScreen(
 				if (names.isEmpty()) stringResource(R.string.settings_recovery_none) else names.joinToString(", "),
 			)
 			SectionHeader(stringResource(R.string.settings_protection))
-			SwitchRow(stringResource(R.string.settings_reinforced), state.reinforced, { value -> onUpdate { it.copy(reinforced = value) } }, stringResource(R.string.settings_reinforced_text))
+			SwitchRow(stringResource(R.string.settings_reinforced), state.reinforced, onReinforced, stringResource(R.string.settings_reinforced_text))
 			SwitchRow(stringResource(R.string.settings_new_apps), state.proposeNewApps, { value -> onUpdate { it.copy(proposeNewApps = value) } }, stringResource(R.string.settings_new_apps_text))
 			SwitchRow(stringResource(R.string.settings_recents), state.lockRecents, { value -> onUpdate { it.copy(lockRecents = value) } }, stringResource(R.string.settings_recents_text))
 			NavRow(stringResource(R.string.settings_fallback), onFallback, stringResource(R.string.settings_fallback_text)) {

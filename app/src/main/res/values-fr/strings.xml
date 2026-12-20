@@ -141,6 +141,8 @@
 	<string name="journal_alert_text">Si ce n\'était pas toi, change ton code.</string>
 	<string name="journal_fingerprint">Une empreinte a été ajoutée au téléphone : déverrouillage par empreinte désactivé</string>
 	<string name="journal_service">Un autre service d\'accessibilité a été activé</string>
+	<string name="journal_biometric_on">Déverrouillage par empreinte activé</string>
+	<string name="journal_reinforced_off">Protection renforcée désactivée</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>

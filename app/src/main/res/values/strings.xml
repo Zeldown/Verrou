@@ -142,6 +142,8 @@
 	<string name="journal_alert_text">If it was not you, change your code.</string>
 	<string name="journal_fingerprint">A fingerprint was added to the phone: fingerprint unlock turned off</string>
 	<string name="journal_service">Another accessibility service was turned on</string>
+	<string name="journal_biometric_on">Fingerprint unlock turned on</string>
+	<string name="journal_reinforced_off">Reinforced protection turned off</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
