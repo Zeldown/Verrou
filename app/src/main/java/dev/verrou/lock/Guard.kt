@@ -38,9 +38,9 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || (!window.application && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
 		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) || it.focused }
 		val covers = exposed.flatMap { window ->
-			own.filter { it.layer > window.layer && it.layer != Int.MAX_VALUE }.fold(listOf(Rect(window.bounds))) { parts, hole -> parts.flatMap { Guard.subtract(it, hole.bounds) } }
+			own.filter { (it.layer > window.layer || it.focused) && it.layer != Int.MAX_VALUE }.fold(listOf(Rect(window.bounds))) { parts, hole -> parts.flatMap { Guard.subtract(it, hole.bounds) } }
 		}
-		return Verdict(covers, blocked.firstOrNull { strict || this.fills(it.bounds, screen) || it.focused }?.packageName, shielded)
+		return Verdict(covers, blocked.firstOrNull { it.application && (strict || this.fills(it.bounds, screen) || it.focused) }?.packageName, shielded)
 	}
 
 	@Synchronized

@@ -5,6 +5,7 @@ import dev.verrou.data.RelockMode
 import dev.verrou.data.VerrouState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -43,7 +44,7 @@ public class GuardTest {
 		this.now = 70_000L
 		val verdict = this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false, false)
 		assertFalse(this.sessions.isOpen("a", state.relock))
-		assertEquals("a", verdict.target)
+		assertEquals(1, verdict.covers.size)
 	}
 
 	@Test
@@ -52,6 +53,15 @@ public class GuardTest {
 		val state = VerrouState(onboarded = true, locked = setOf("web"))
 		val verdict = guard.evaluate(state, listOf(Guard.VisibleWindow("browser", this.screen, 1, true)), emptyList(), this.screen, false, false)
 		assertEquals("browser", verdict.target)
+	}
+
+	@Test
+	public fun overlayIsCoveredWithoutOpeningTheLockScreen() {
+		val state = VerrouState(onboarded = true, locked = setOf("a"))
+		val overlay = Guard.VisibleWindow("a", this.screen, 2, false, false)
+		val verdict = this.guard.evaluate(state, listOf(overlay), emptyList(), this.screen, false, true)
+		assertNull(verdict.target)
+		assertEquals(1, verdict.covers.size)
 	}
 
 	@Test

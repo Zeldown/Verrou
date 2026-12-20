@@ -165,6 +165,7 @@
 	<string name="recovery_device_missing">Ce téléphone n\'a pas de verrouillage d\'écran.</string>
 	<string name="recovery_reset_note">Sans aucun de ces moyens, le seul retour possible est de désinstaller Verrou : tout est remis à zéro.</string>
 	<string name="recovery_biometric_only">Ajouter une empreinte au téléphone désactive ce moyen. Ajoutes-en un autre pour ne jamais rester bloqué.</string>
+	<string name="recovery_device_only">Retirer le verrouillage d\'écran du téléphone désactive ce moyen. Ajoutes-en un autre pour ne jamais rester bloqué.</string>
 	<string name="recovery_choose_none">Choisis au moins un moyen</string>
 	<string name="recovery_key_title">Note ta clé de secours</string>
 	<string name="recovery_key_subtitle">Écris-la sur papier et range-la en lieu sûr. Elle ne s\'affiche qu\'une fois.</string>

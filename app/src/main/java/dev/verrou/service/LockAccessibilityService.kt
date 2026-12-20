@@ -294,7 +294,7 @@ public class LockAccessibilityService : AccessibilityService() {
 	private fun isPinned(): Boolean = this.getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
 
 	private fun navigationBar(screen: Rect): Rect {
-		val insets = this.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.navigationBars())
+		val insets = this.getSystemService(WindowManager::class.java).currentWindowMetrics.windowInsets.getInsets(WindowInsets.Type.tappableElement())
 		return when {
 			insets.bottom > 0 -> Rect(screen.left, screen.bottom - insets.bottom, screen.right, screen.bottom)
 			insets.left > 0 -> Rect(screen.left, screen.top, screen.left + insets.left, screen.bottom)

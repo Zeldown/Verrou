@@ -166,6 +166,7 @@
 	<string name="recovery_device_missing">This phone has no screen lock.</string>
 	<string name="recovery_reset_note">Without any of these, the only way back is to uninstall Verrou: everything is reset.</string>
 	<string name="recovery_biometric_only">Adding a fingerprint to the phone turns this method off. Add another one so you never get stuck.</string>
+	<string name="recovery_device_only">Removing the phone\'s screen lock turns this method off. Add another one so you never get stuck.</string>
 	<string name="recovery_choose_none">Choose at least one method</string>
 	<string name="recovery_key_title">Write down your recovery key</string>
 	<string name="recovery_key_subtitle">Write it on paper and keep it somewhere safe. It is shown only once.</string>
