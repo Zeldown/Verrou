@@ -6,6 +6,13 @@ import android.service.notification.StatusBarNotification
 import dev.verrou.Verrou
 import dev.verrou.util.Notifications
 import java.time.LocalDateTime
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 
 public class NotificationGuardService : NotificationListenerService() {
 
@@ -14,6 +21,8 @@ public class NotificationGuardService : NotificationListenerService() {
 	private lateinit var notifications: Notifications
 
 	private val counts: HashMap<String, Int> = HashMap()
+
+	private var scope: CoroutineScope? = null
 
 	private val listener: (String) -> Unit = { packageName ->
 		this.counts.remove(packageName)
@@ -30,10 +39,24 @@ public class NotificationGuardService : NotificationListenerService() {
 		this.notifications = Notifications(this)
 		this.verrou.sessions.onAuthorize(this.listener)
 		this.verrou.sessions.onClose(this.closer)
-		this.activeNotifications.forEach { this.guard(it) }
+		val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
+		this.scope = scope
+		scope.launch { this@NotificationGuardService.verrou.store.current.filterNotNull().collect { this@NotificationGuardService.rescan() } }
+		scope.launch {
+			while (true) {
+				delay(30_000L)
+				val state = this@NotificationGuardService.verrou.store.current.value ?: continue
+				this@NotificationGuardService.verrou.sessions.expire(state.relock)
+				if (state.schedules.isNotEmpty()) {
+					this@NotificationGuardService.rescan()
+				}
+			}
+		}
 	}
 
 	override fun onListenerDisconnected() {
+		this.scope?.cancel()
+		this.scope = null
 		this.verrou.sessions.removeOnAuthorize(this.listener)
 		this.verrou.sessions.removeOnClose(this.closer)
 		super.onListenerDisconnected()
@@ -41,6 +64,10 @@ public class NotificationGuardService : NotificationListenerService() {
 
 	override fun onNotificationPosted(notification: StatusBarNotification) {
 		this.guard(notification)
+	}
+
+	private fun rescan() {
+		this.activeNotifications?.forEach { this.guard(it) }
 	}
 
 	private fun guard(notification: StatusBarNotification) {

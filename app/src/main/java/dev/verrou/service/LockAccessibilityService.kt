@@ -55,6 +55,8 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private var pendingUntil: Long = 0L
 
+	private var recentsOwners: Set<String> = emptySet()
+
 	private var recentsLabels: Set<String> = emptySet()
 
 	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
@@ -87,6 +89,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.cover = CoverOverlay(this, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY)
 		this.verrou.accessibilityActive.value = true
 		FallbackService.stop(this)
+		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, "com.android.systemui")
 		this.recentsLabels = this.findRecentsLabels()
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
 		this.verrou.store.now()
@@ -131,7 +134,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
 			val name = event.className?.toString().orEmpty()
-			if (event.packageName?.toString() != this.packageName && (name.contains("Recents") || name.contains("Overview") || event.text.any { it.toString() in this.recentsLabels })) {
+			if (event.packageName?.toString() in this.recentsOwners && (name.contains("Recents") || name.contains("Overview") || event.text.any { it.toString() in this.recentsLabels })) {
 				this.recents = true
 			} else if (name.isNotEmpty() && !name.startsWith("android.widget") && !name.startsWith("android.app.Dialog")) {
 				this.recents = false
@@ -195,18 +198,18 @@ public class LockAccessibilityService : AccessibilityService() {
 			val bounds = Rect()
 			window.getBoundsInScreen(bounds)
 			if (packageName == this.packageName) {
-				own += Guard.VisibleWindow(packageName, bounds, window.layer)
+				own += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused)
 			} else {
-				visible += Guard.VisibleWindow(packageName, bounds, window.layer)
+				visible += Guard.VisibleWindow(packageName, bounds, window.layer, window.isFocused)
 			}
 		}
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
-		this.verrou.lockWindow.value?.let { own += Guard.VisibleWindow(this.packageName, it, Int.MAX_VALUE) }
+		this.verrou.lockWindow.value?.let { own += Guard.VisibleWindow(this.packageName, it, Int.MAX_VALUE, true) }
 		if (opening != null && opening != this.packageName && visible.none { it.packageName == opening }) {
-			visible += Guard.VisibleWindow(opening, screen, Int.MIN_VALUE)
+			visible += Guard.VisibleWindow(opening, screen, Int.MIN_VALUE, true)
 		}
 		if (this.recents) {
-			visible += Guard.VisibleWindow(Guard.RECENTS, screen, Int.MIN_VALUE)
+			visible += Guard.VisibleWindow(Guard.RECENTS, screen, Int.MIN_VALUE, true)
 		}
 		val verdict = this.verrou.guard.evaluate(state, visible, own, screen)
 		val now = SystemClock.elapsedRealtime()
@@ -242,9 +245,8 @@ public class LockAccessibilityService : AccessibilityService() {
 	}
 
 	private fun findRecentsLabels(): Set<String> {
-		val home = this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 		val system = Configuration(this.resources.configuration).apply { this.setLocales(Resources.getSystem().configuration.locales) }
-		return listOfNotNull(home, "com.android.systemui").flatMapTo(HashSet()) { packageName ->
+		return this.recentsOwners.flatMapTo(HashSet()) { packageName ->
 			try {
 				val context = this.createPackageContext(packageName, 0)
 				listOf(context.resources, context.createConfigurationContext(system).resources).flatMap { resources ->

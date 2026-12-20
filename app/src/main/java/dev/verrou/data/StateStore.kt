@@ -10,7 +10,7 @@ import dev.verrou.security.KeystoreKeys
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
-import java.security.GeneralSecurityException
+import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.CoroutineScope
@@ -64,7 +64,7 @@ public class StateStore(context: Context, keys: KeystoreKeys) {
 				cipher.init(Cipher.DECRYPT_MODE, this.keys.stateKey(), GCMParameterSpec(128, bytes, 0, 12))
 				val plain = cipher.doFinal(bytes, 12, bytes.size - 12)
 				return this.json.decodeFromString(VerrouState.serializer(), plain.decodeToString())
-			} catch (exception: GeneralSecurityException) {
+			} catch (exception: AEADBadTagException) {
 				throw CorruptionException("Unreadable state", exception)
 			} catch (exception: SerializationException) {
 				throw CorruptionException("Unreadable state", exception)

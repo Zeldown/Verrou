@@ -53,6 +53,40 @@ public class SessionsTest {
 	}
 
 	@Test
+	public fun checkingDoesNotExtendTheDelay() {
+		this.sessions.authorize("a")
+		this.now = 5_000L
+		this.sessions.left("a", RelockMode.ONE_MINUTE)
+		this.now = 30_000L
+		assertTrue(this.sessions.isOpen("a", RelockMode.ONE_MINUTE))
+		this.now = 70_000L
+		assertFalse(this.sessions.isOpen("a", RelockMode.ONE_MINUTE))
+	}
+
+	@Test
+	public fun comingBackWithinTheDelayKeepsTheAppOpen() {
+		this.sessions.authorize("a")
+		this.now = 5_000L
+		this.sessions.left("a", RelockMode.ONE_MINUTE)
+		this.now = 30_000L
+		assertTrue(this.sessions.resume("a", RelockMode.ONE_MINUTE))
+		this.now = 500_000L
+		assertTrue(this.sessions.isOpen("a", RelockMode.ONE_MINUTE))
+	}
+
+	@Test
+	public fun expiringNotifiesListeners() {
+		val closed = ArrayList<String>()
+		this.sessions.onClose { closed += it }
+		this.sessions.authorize("a")
+		this.now = 5_000L
+		this.sessions.left("a", RelockMode.ONE_MINUTE)
+		this.now = 70_000L
+		this.sessions.expire(RelockMode.ONE_MINUTE)
+		assertEquals(listOf("a"), closed)
+	}
+
+	@Test
 	public fun screenOffModeIgnoresLeaving() {
 		this.sessions.authorize("a")
 		this.now = 900_000L

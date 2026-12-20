@@ -23,10 +23,10 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		}
 		this.visible = packages
 		val now = LocalDateTime.now()
-		val blocked = windows.filter { it.packageName != this.ownPackage && this.isProtected(it.packageName, state, now) && !this.sessions.isOpen(it.packageName, state.relock) }
+		val blocked = windows.filter { it.packageName != this.ownPackage && this.isProtected(it.packageName, state, now) && !this.sessions.resume(it.packageName, state.relock) }
 		val exposed = blocked.filter { window -> !this.fills(window.bounds, screen) || own.none { it.layer > window.layer && it.bounds.contains(window.bounds) } }
 		val shielded = own.isNotEmpty() && exposed.none { this.fills(it.bounds, screen) }
-		return Verdict(exposed.map { it.bounds }, blocked.firstOrNull { this.fills(it.bounds, screen) }?.packageName, shielded)
+		return Verdict(exposed.map { it.bounds }, blocked.firstOrNull { this.fills(it.bounds, screen) || it.focused }?.packageName, shielded)
 	}
 
 	@Synchronized
@@ -49,7 +49,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		return this.rules.isProtected(packageName, state, now)
 	}
 
-	public data class VisibleWindow(public val packageName: String, public val bounds: Rect, public val layer: Int)
+	public data class VisibleWindow(public val packageName: String, public val bounds: Rect, public val layer: Int, public val focused: Boolean)
 
 	public data class Verdict(public val covers: List<Rect>, public val target: String?, public val shielded: Boolean)
 

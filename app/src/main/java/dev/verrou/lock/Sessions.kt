@@ -24,11 +24,25 @@ public class Sessions(private val clock: () -> Long = SystemClock::elapsedRealti
 		val left = session.left ?: return true
 		val delay = relock.delay ?: return true
 		if (this.clock() - left < delay) {
-			this.open[packageName] = session.copy(left = null)
 			return true
 		}
 		this.open.remove(packageName)
+		this.closers.forEach { it(packageName) }
 		return false
+	}
+
+	@Synchronized
+	public fun resume(packageName: String, relock: RelockMode): Boolean {
+		if (!this.isOpen(packageName, relock)) {
+			return false
+		}
+		this.open[packageName]?.let { this.open[packageName] = it.copy(left = null) }
+		return true
+	}
+
+	@Synchronized
+	public fun expire(relock: RelockMode) {
+		this.open.keys.toList().forEach { this.isOpen(it, relock) }
 	}
 
 	@Synchronized
