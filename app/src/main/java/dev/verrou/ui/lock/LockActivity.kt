@@ -46,6 +46,7 @@ public class LockActivity : FragmentActivity() {
 		this.enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		this.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+		this.setShowWhenLocked(true)
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 			this.window.setHideOverlayWindows(true)
 		} else {

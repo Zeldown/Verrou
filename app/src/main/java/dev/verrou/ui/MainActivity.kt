@@ -23,8 +23,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dev.verrou.R
 import dev.verrou.Verrou
 import dev.verrou.data.JournalType
@@ -95,6 +97,16 @@ public class MainActivity : FragmentActivity() {
 			this.setRecentsScreenshotEnabled(false)
 		}
 		this.verrou = Verrou.of(this)
+		this.lifecycleScope.launch {
+			this@MainActivity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+				this@MainActivity.verrou.screenOff.collect { relocked ->
+					if (this@MainActivity.unlocked && relocked > this@MainActivity.unlockedAt) {
+						this@MainActivity.unlocked = false
+						this@MainActivity.prompted = false
+					}
+				}
+			}
+		}
 		this.unlocker = Unlocker(this, this.verrou)
 		this.biometrics = Biometrics(this, this.verrou)
 		this.setContent {

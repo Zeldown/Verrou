@@ -16,9 +16,7 @@ public class LockAllTileService : TileService() {
 
 	override fun onClick() {
 		super.onClick()
-		val verrou = Verrou.of(this)
-		verrou.sessions.closeAll()
-		verrou.guard.reset()
+		Verrou.of(this).relockAll()
 		this.qsTile?.let {
 			it.state = Tile.STATE_ACTIVE
 			it.updateTile()
