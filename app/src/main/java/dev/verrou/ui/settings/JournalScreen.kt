@@ -114,7 +114,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		JournalType.APP_LOCKED, JournalType.PIN_CHANGED -> Icons.Lock
 		JournalType.NEW_APP -> Icons.Plus
 		JournalType.CLOCK_CHANGED -> Icons.Timer
-		JournalType.APP_UNLOCKED, JournalType.DEVICE_CREDENTIAL -> Icons.Info
+		JournalType.APP_UNLOCKED, JournalType.DEVICE_CREDENTIAL, JournalType.RECOVERY_KEY, JournalType.RECOVERY_QUESTIONS, JournalType.RECOVERY_BIOMETRIC -> Icons.Info
 	}
 	val title = when (entry.type) {
 		JournalType.ACCESSIBILITY_OFF -> stringResource(R.string.journal_off)
@@ -126,6 +126,9 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		JournalType.CLOCK_CHANGED -> stringResource(R.string.journal_clock)
 		JournalType.PIN_CHANGED -> stringResource(R.string.journal_pin)
 		JournalType.DEVICE_CREDENTIAL -> if (label.isEmpty()) stringResource(R.string.journal_device_app) else stringResource(R.string.journal_device, label)
+		JournalType.RECOVERY_KEY -> stringResource(R.string.journal_recovery_key)
+		JournalType.RECOVERY_QUESTIONS -> stringResource(R.string.journal_recovery_questions)
+		JournalType.RECOVERY_BIOMETRIC -> stringResource(R.string.journal_recovery_biometric)
 	}
 	Row(
 		modifier = Modifier

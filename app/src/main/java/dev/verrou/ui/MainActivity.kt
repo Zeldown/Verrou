@@ -15,7 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +28,7 @@ import dev.verrou.R
 import dev.verrou.Verrou
 import dev.verrou.data.JournalType
 import dev.verrou.data.Palette
+import dev.verrou.data.Recovery
 import dev.verrou.data.ThemeMode
 import dev.verrou.data.VerrouState
 import dev.verrou.lock.Unlocker
@@ -44,14 +44,14 @@ import dev.verrou.ui.onboarding.CodeScreen
 import dev.verrou.ui.onboarding.PermissionState
 import dev.verrou.ui.onboarding.PermissionsScreen
 import dev.verrou.ui.onboarding.WelcomeScreen
+import dev.verrou.ui.recovery.RecoveryFlow
+import dev.verrou.ui.recovery.RecoverySetupFlow
 import dev.verrou.ui.settings.JournalScreen
 import dev.verrou.ui.settings.LimitsScreen
 import dev.verrou.ui.settings.ScheduleScreen
 import dev.verrou.ui.settings.SettingsScreen
 import dev.verrou.ui.theme.VerrouTheme
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 public class MainActivity : FragmentActivity() {
 
@@ -165,9 +165,7 @@ public class MainActivity : FragmentActivity() {
 
 	private fun savePin(pin: CharArray, onSaved: () -> Unit) {
 		this.lifecycleScope.launch {
-			val record = withContext(Dispatchers.Default) { this@MainActivity.verrou.hasher.create(pin) }
-			pin.fill(' ')
-			this@MainActivity.verrou.store.update { it.copy(pin = record, failures = 0, lockout = null, journal = this@MainActivity.verrou.journal.append(it.journal, JournalType.PIN_CHANGED, null)) }
+			this@MainActivity.unlocker.replacePin(pin)
 			onSaved()
 		}
 	}
@@ -178,7 +176,8 @@ public class MainActivity : FragmentActivity() {
 		var first by remember { mutableStateOf<CharArray?>(null) }
 		var error by remember { mutableStateOf<String?>(null) }
 		val mismatch = stringResource(R.string.code_mismatch)
-		val steps = if (this.biometrics.isAvailable()) 3 else 2
+		val biometric = this.biometrics.isAvailable()
+		val steps = if (biometric) 4 else 3
 		when (step) {
 			Step.WELCOME -> WelcomeScreen(onStart = { step = Step.CODE }, onLimits = { step = Step.LIMITS })
 			Step.LIMITS -> {
@@ -199,7 +198,7 @@ public class MainActivity : FragmentActivity() {
 					val expected = first
 					if (expected != null && expected.contentEquals(pin)) {
 						expected.fill(' ')
-						this.savePin(pin) { step = if (this.biometrics.isAvailable()) Step.BIOMETRIC else Step.PERMISSIONS }
+						this.savePin(pin) { step = if (biometric) Step.BIOMETRIC else Step.RECOVERY }
 					} else {
 						error = mismatch
 						step = Step.CODE
@@ -207,20 +206,35 @@ public class MainActivity : FragmentActivity() {
 				}
 			}
 			Step.BIOMETRIC -> BiometricScreen(
+				step = stringResource(R.string.onboarding_step, 2, steps),
 				onEnable = {
 					this.biometrics.enroll(this.getString(R.string.app_name)) {
 						this.update { it.copy(biometric = true) }
-						step = Step.PERMISSIONS
+						step = Step.RECOVERY
 					}
 				},
-				onSkip = { step = Step.PERMISSIONS },
+				onSkip = { step = Step.RECOVERY },
 			)
+			Step.RECOVERY -> {
+				RecoverySetupFlow(
+					verrou = this.verrou,
+					current = null,
+					step = stringResource(R.string.onboarding_step, steps - 1, steps),
+					biometricAvailable = biometric,
+					deviceSecure = this.biometrics.isDeviceSecure(),
+					onBack = { step = if (biometric) Step.BIOMETRIC else Step.CODE },
+					onEnrollBiometric = { next -> this.biometrics.enroll(this.getString(R.string.app_name)) { next() } },
+				) { recovery ->
+					this.update { it.copy(recovery = recovery) }
+					step = Step.PERMISSIONS
+				}
+			}
 			Step.PERMISSIONS -> {
 				BackHandler { }
 				PermissionsScreen(
 					state = this.permissions,
 					steps = steps,
-					onBack = { step = if (this.biometrics.isAvailable()) Step.BIOMETRIC else Step.CODE },
+					onBack = { step = Step.RECOVERY },
 					onAccessibility = { this.openExternal(this.verrou.permissions.accessibilityIntent()) },
 					onOverlay = { this.openExternal(this.verrou.permissions.overlayIntent()) },
 					onBattery = { this.openExternal(this.verrou.permissions.batteryIntent()) },
@@ -240,6 +254,25 @@ public class MainActivity : FragmentActivity() {
 	@Composable
 	private fun Gate(state: VerrouState) {
 		val pin = state.pin ?: return
+		if (this.recovering) {
+			RecoveryFlow(
+				recovery = state.recovery ?: Recovery(deviceCredential = true),
+				unlocker = this.unlocker,
+				biometricReady = this.biometrics.isAvailable(),
+				deviceSecure = this.biometrics.isDeviceSecure(),
+				onBiometric = { ok -> this.biometrics.authenticate(this.getString(R.string.app_name)) { ok() } },
+				onDeviceCredential = { ok -> this.biometrics.deviceCredential(this.getString(R.string.app_name)) { ok() } },
+				onCancel = { this.recovering = false },
+			) { newPin, method ->
+				this.lifecycleScope.launch {
+					this@MainActivity.unlocker.replacePin(newPin)
+					this@MainActivity.unlocker.succeed(null, method)
+					this@MainActivity.recovering = false
+					this@MainActivity.unlocked = true
+				}
+			}
+			return
+		}
 		UnlockScreen(
 			title = stringResource(R.string.app_name),
 			icon = null,
@@ -249,17 +282,7 @@ public class MainActivity : FragmentActivity() {
 			unlocker = this.unlocker,
 			packageName = null,
 			onBiometric = if (state.biometric && this.biometrics.isAvailable()) ({ this.biometrics.authenticate(this.getString(R.string.app_name)) { this.unlockGate() } }) else null,
-			onDeviceCredential = {
-				if (this.biometrics.isDeviceSecure()) {
-					this.biometrics.deviceCredential(this.getString(R.string.app_name)) {
-						this.lifecycleScope.launch {
-							this@MainActivity.unlocker.succeed(null, true)
-							this@MainActivity.recovering = true
-							this@MainActivity.unlocked = true
-						}
-					}
-				}
-			},
+			onForgot = { this.recovering = true },
 			onUnlocked = { this.unlocked = true },
 		)
 	}
@@ -268,12 +291,6 @@ public class MainActivity : FragmentActivity() {
 	private fun App(state: VerrouState) {
 		val stack = remember { mutableStateListOf<Route>(Route.Home) }
 		var sheet by remember { mutableStateOf<AppCatalog.App?>(null) }
-		LaunchedEffect(this.recovering) {
-			if (this@MainActivity.recovering) {
-				this@MainActivity.recovering = false
-				stack += Route.ChangeCode
-			}
-		}
 		val route = stack.last()
 		if (stack.size > 1) {
 			BackHandler { stack.removeAt(stack.size - 1) }
@@ -289,6 +306,7 @@ public class MainActivity : FragmentActivity() {
 				onFix = { this.openExternal(this.verrou.permissions.accessibilityIntent()) },
 				onJournal = { stack += Route.Journal },
 				onSettings = { stack += Route.Settings },
+				onRecovery = { stack += Route.Recovery },
 			)
 			Route.Settings -> SettingsScreen(
 				state = state,
@@ -301,11 +319,14 @@ public class MainActivity : FragmentActivity() {
 					if (enabled) {
 						this.biometrics.enroll(this.getString(R.string.app_name)) { this.update { it.copy(biometric = true) } }
 					} else {
-						this.verrou.keys.deleteBiometricKey()
+						if (state.recovery?.biometric != true) {
+							this.verrou.keys.deleteBiometricKey()
+						}
 						this.update { it.copy(biometric = false) }
 					}
 				},
 				onChangeCode = { stack += Route.ChangeCode },
+				onRecovery = { stack += Route.Recovery },
 				onFallback = { this.openExternal(this.verrou.permissions.usageAccessIntent()) },
 				onLimits = { stack += Route.Limits },
 				onSource = { this.openExternal(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/Zeldown/Verrou"))) },
@@ -313,6 +334,18 @@ public class MainActivity : FragmentActivity() {
 			Route.Journal -> JournalScreen(state.journal, this.verrou.catalog) { back() }
 			Route.Limits -> LimitsScreen(Build.VERSION.SDK_INT >= 35, onBack = { back() }, onPrivateSpace = { this.openExternal(Intent(Settings.ACTION_SECURITY_SETTINGS)) })
 			Route.ChangeCode -> this.ChangeCode { back() }
+			Route.Recovery -> RecoverySetupFlow(
+				verrou = this.verrou,
+				current = state.recovery,
+				step = null,
+				biometricAvailable = this.biometrics.isAvailable(),
+				deviceSecure = this.biometrics.isDeviceSecure(),
+				onBack = { back() },
+				onEnrollBiometric = { next -> this.biometrics.enroll(this.getString(R.string.app_name)) { next() } },
+			) { recovery ->
+				this.update { it.copy(recovery = recovery) }
+				back()
+			}
 			is Route.Schedule -> ScheduleScreen(this.verrou.catalog.label(route.packageName), state.schedules[route.packageName].orEmpty(), onBack = { back() }) { schedules ->
 				this.update { current ->
 					val all = if (schedules.isEmpty()) current.schedules - route.packageName else current.schedules + (route.packageName to schedules)
@@ -383,6 +416,7 @@ public class MainActivity : FragmentActivity() {
 		CODE,
 		CONFIRM,
 		BIOMETRIC,
+		RECOVERY,
 		PERMISSIONS,
 	}
 
@@ -392,6 +426,7 @@ public class MainActivity : FragmentActivity() {
 		data object Journal : Route
 		data object Limits : Route
 		data object ChangeCode : Route
+		data object Recovery : Route
 		data class Schedule(val packageName: String) : Route
 	}
 }

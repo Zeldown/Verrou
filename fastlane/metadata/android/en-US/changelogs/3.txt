@@ -1,0 +1,1 @@
+Code recovery: choose your methods (recovery key, security questions, fingerprint, phone code). The phone code is no longer used by default.

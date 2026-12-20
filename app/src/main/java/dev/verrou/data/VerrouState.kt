@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 public data class VerrouState(
 	public val pin: PinRecord? = null,
+	public val recovery: Recovery? = null,
 	public val biometric: Boolean = false,
 	public val onboarded: Boolean = false,
 	public val locked: Set<String> = emptySet(),
@@ -27,6 +28,20 @@ public data class PinRecord(
 	public val salt: String,
 	public val length: Int,
 	public val digest: String,
+)
+
+@Serializable
+public data class Recovery(
+	public val key: PinRecord? = null,
+	public val questions: List<SecurityQuestion> = emptyList(),
+	public val biometric: Boolean = false,
+	public val deviceCredential: Boolean = false,
+)
+
+@Serializable
+public data class SecurityQuestion(
+	public val question: String,
+	public val answer: PinRecord,
 )
 
 @Serializable
@@ -62,6 +77,9 @@ public enum class JournalType {
 	CLOCK_CHANGED,
 	PIN_CHANGED,
 	DEVICE_CREDENTIAL,
+	RECOVERY_KEY,
+	RECOVERY_QUESTIONS,
+	RECOVERY_BIOMETRIC,
 }
 
 @Serializable

@@ -19,10 +19,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import dev.verrou.R
 import dev.verrou.Verrou
+import dev.verrou.data.Recovery
 import dev.verrou.data.Palette
 import dev.verrou.data.ThemeMode
 import dev.verrou.lock.Guard
 import dev.verrou.lock.Unlocker
+import dev.verrou.ui.recovery.RecoveryFlow
 import dev.verrou.ui.theme.VerrouTheme
 import kotlinx.coroutines.launch
 
@@ -37,6 +39,8 @@ public class LockActivity : FragmentActivity() {
 	private var target: String? by mutableStateOf(null)
 
 	private var prompted: String? = null
+
+	private var recovering: Boolean by mutableStateOf(false)
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		this.enableEdgeToEdge()
@@ -66,6 +70,25 @@ public class LockActivity : FragmentActivity() {
 				val pin = current.pin ?: return@VerrouTheme
 				val biometric = current.biometric && this.biometrics.isAvailable()
 				Surface(color = MaterialTheme.colorScheme.surface) {
+					if (this.recovering) {
+						RecoveryFlow(
+							recovery = current.recovery ?: Recovery(deviceCredential = true),
+							unlocker = this.unlocker,
+							biometricReady = this.biometrics.isAvailable(),
+							deviceSecure = this.biometrics.isDeviceSecure(),
+							onBiometric = { ok -> this.biometrics.authenticate(this.title(target)) { ok() } },
+							onDeviceCredential = { ok -> this.biometrics.deviceCredential(this.title(target)) { ok() } },
+							onCancel = { this.recovering = false },
+						) { newPin, method ->
+							this.lifecycleScope.launch {
+								this@LockActivity.unlocker.replacePin(newPin)
+								this@LockActivity.unlocker.succeed(target, method)
+								this@LockActivity.recovering = false
+								this@LockActivity.unlocked(target)
+							}
+						}
+						return@Surface
+					}
 					key(target) {
 						UnlockScreen(
 							title = this.title(target),
@@ -76,7 +99,7 @@ public class LockActivity : FragmentActivity() {
 							unlocker = this.unlocker,
 							packageName = target,
 							onBiometric = if (biometric) ({ this.promptBiometric(target) }) else null,
-							onDeviceCredential = { this.promptDeviceCredential(target) },
+							onForgot = { this.recovering = true },
 							onUnlocked = { this.unlocked(target) },
 						)
 					}
@@ -96,7 +119,7 @@ public class LockActivity : FragmentActivity() {
 		this.verrou.lockWindow.value = this.windowManager.currentWindowMetrics.bounds
 		val target = this.target ?: return
 		val state = this.verrou.store.current.value ?: return
-		if (state.biometric && this.prompted != target && this.biometrics.isAvailable() && state.failures < 20) {
+		if (!this.recovering && state.biometric && this.prompted != target && this.biometrics.isAvailable() && state.failures < 20) {
 			this.prompted = target
 			this.promptBiometric(target)
 		}
@@ -107,6 +130,7 @@ public class LockActivity : FragmentActivity() {
 		this.verrou.lockWindow.value = null
 		if (!this.isChangingConfigurations) {
 			this.prompted = null
+			this.recovering = false
 			this.finish()
 		}
 	}
@@ -117,18 +141,6 @@ public class LockActivity : FragmentActivity() {
 		this.biometrics.authenticate(this.title(target)) {
 			this.lifecycleScope.launch {
 				this@LockActivity.unlocker.succeed(target)
-				this@LockActivity.unlocked(target)
-			}
-		}
-	}
-
-	private fun promptDeviceCredential(target: String) {
-		if (!this.biometrics.isDeviceSecure()) {
-			return
-		}
-		this.biometrics.deviceCredential(this.title(target)) {
-			this.lifecycleScope.launch {
-				this@LockActivity.unlocker.succeed(target, true)
 				this@LockActivity.unlocked(target)
 			}
 		}

@@ -21,7 +21,7 @@ Les verrous d'applis les plus installés affichent des pubs sur l'écran de verr
 - **Le verrou arrive en premier.** Une appli protégée est couverte dès qu'elle s'ouvre : son contenu ne s'affiche jamais, même un instant. L'écran partagé, les fenêtres flottantes, l'image dans l'image et les bulles sont couverts aussi.
 - **Ton code est vraiment protégé.** Il est haché avec Argon2id et une clé rangée dans la puce de sécurité du téléphone. L'empreinte est liée à une clé cryptographique qu'Android invalide si une nouvelle empreinte est ajoutée.
 - **Pas de porte dérobée.** Des délais croissants après plusieurs codes faux, comme Android. Changer l'heure du téléphone ne les raccourcit pas. L'écran du code bloque les captures, l'enregistrement et les superpositions, et n'offre aucun lien, aucune pub, aucun raccourci pour sortir.
-- **Code oublié ?** Le code de ton téléphone te permet de revenir, sans compte ni question secrète.
+- **Code oublié ? Tu choisis comment revenir.** Une clé de secours à noter sur papier, deux questions de sécurité que tu écris toi-même, ton empreinte ou le code du téléphone : tu en choisis au moins un à l'installation. Pas de compte, rien en ligne.
 - **Honnête sur ses limites.** Verrou te dit ce qu'aucune appli sans root ne peut empêcher, le note dans son journal, et t'oriente vers l'Espace privé d'Android quand il te faut une isolation plus forte.
 
 ## Fonctionnalités
@@ -74,6 +74,8 @@ Pas d'Internet, pas de caméra, pas de localisation, pas de contacts.
 ## Limites
 
 Aucune appli sans root ne peut empêcher quelqu'un qui connaît le code du téléphone de la couper dans les réglages, de démarrer le téléphone en mode sans échec ou de le brancher à un ordinateur en mode débogage. Verrou le note dans son journal et te prévient quand le débogage USB est activé. Pour une isolation plus forte, utilise l'Espace privé d'Android 15.
+
+Si tu oublies ton code sans avoir configuré de moyen de récupération, le seul retour possible est d'effacer les données de Verrou (Paramètres, Applis, Verrou, Stockage, Effacer les données) : tout est remis à zéro. N'importe qui peut le faire depuis les paramètres du téléphone : verrouille l'appli Paramètres dans Verrou pour l'en empêcher.
 
 ## Compiler
 

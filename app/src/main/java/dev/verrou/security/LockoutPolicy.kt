@@ -12,7 +12,7 @@ public class LockoutPolicy {
 		return minutes[minOf(failures - 5, minutes.size - 1)] * 60_000L
 	}
 
-	public fun requiresDeviceCredential(failures: Int): Boolean = failures >= 20
+	public fun requiresRecovery(failures: Int): Boolean = failures >= 20
 
 	public fun remaining(lockout: Lockout?, now: Long, bootCount: Int): Long {
 		if (lockout == null) {

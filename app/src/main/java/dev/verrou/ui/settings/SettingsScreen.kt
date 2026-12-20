@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.verrou.R
 import dev.verrou.data.Palette
@@ -61,6 +62,7 @@ internal fun SettingsScreen(
 	onUpdate: ((VerrouState) -> VerrouState) -> Unit,
 	onBiometric: (Boolean) -> Unit,
 	onChangeCode: () -> Unit,
+	onRecovery: () -> Unit,
 	onFallback: () -> Unit,
 	onLimits: () -> Unit,
 	onSource: () -> Unit,
@@ -81,6 +83,19 @@ internal fun SettingsScreen(
 			}
 			SwitchRow(stringResource(R.string.settings_shuffle), state.shuffle, { value -> onUpdate { it.copy(shuffle = value) } }, stringResource(R.string.settings_shuffle_text))
 			NavRow(stringResource(R.string.settings_change_code), onChangeCode)
+			SectionHeader(stringResource(R.string.settings_recovery))
+			val recovery = state.recovery
+			val names = buildList {
+				if (recovery == null || recovery.deviceCredential) this.add(stringResource(R.string.recovery_device))
+				if (recovery?.key != null) this.add(stringResource(R.string.recovery_key))
+				if (!recovery?.questions.isNullOrEmpty()) this.add(stringResource(R.string.recovery_questions))
+				if (recovery?.biometric == true) this.add(stringResource(R.string.recovery_biometric))
+			}
+			NavRow(
+				stringResource(R.string.settings_recovery_methods),
+				onRecovery,
+				if (names.isEmpty()) stringResource(R.string.settings_recovery_none) else names.joinToString(", "),
+			)
 			SectionHeader(stringResource(R.string.settings_protection))
 			SwitchRow(stringResource(R.string.settings_new_apps), state.proposeNewApps, { value -> onUpdate { it.copy(proposeNewApps = value) } }, stringResource(R.string.settings_new_apps_text))
 			SwitchRow(stringResource(R.string.settings_recents), state.lockRecents, { value -> onUpdate { it.copy(lockRecents = value) } }, stringResource(R.string.settings_recents_text))
@@ -140,7 +155,7 @@ internal fun SettingsScreen(
 private fun Swatch(label: String, color: Color, selected: Boolean, onSelect: () -> Unit) {
 	Column(
 		modifier = Modifier
-			.width(64.dp)
+			.width(68.dp)
 			.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
 			.padding(vertical = 4.dp),
 		horizontalAlignment = Alignment.CenterHorizontally,
@@ -159,7 +174,7 @@ private fun Swatch(label: String, color: Color, selected: Boolean, onSelect: () 
 				Icon(Icons.Check, contentDescription = null, tint = if (color.luminance() > 0.5F) Color.Black else Color.White, modifier = Modifier.size(20.dp))
 			}
 		}
-		Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+		Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
 	}
 }
 

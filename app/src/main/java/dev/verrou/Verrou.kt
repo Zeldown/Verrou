@@ -10,6 +10,7 @@ import dev.verrou.lock.Sessions
 import dev.verrou.security.KeystoreKeys
 import dev.verrou.security.LockoutPolicy
 import dev.verrou.security.PinHasher
+import dev.verrou.security.RecoverySecrets
 import dev.verrou.ui.apps.AppCatalog
 import dev.verrou.util.Permissions
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,8 @@ public class Verrou(context: Context) {
 	public val journal: Journal = Journal(this.store)
 
 	public val hasher: PinHasher = PinHasher(this.keys)
+
+	public val secrets: RecoverySecrets = RecoverySecrets()
 
 	public val lockout: LockoutPolicy = LockoutPolicy()
 

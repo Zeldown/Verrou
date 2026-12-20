@@ -28,9 +28,9 @@ public class LockoutPolicyTest {
 	}
 
 	@Test
-	public fun deviceCredentialAfterTwentyFailures() {
-		assertFalse(this.policy.requiresDeviceCredential(19))
-		assertTrue(this.policy.requiresDeviceCredential(20))
+	public fun recoveryAfterTwentyFailures() {
+		assertFalse(this.policy.requiresRecovery(19))
+		assertTrue(this.policy.requiresRecovery(20))
 	}
 
 	@Test

@@ -67,6 +67,7 @@ internal fun HomeScreen(
 	onFix: () -> Unit,
 	onJournal: () -> Unit,
 	onSettings: () -> Unit,
+	onRecovery: () -> Unit,
 ) {
 	val apps by produceState<List<AppCatalog.App>?>(null) { this.value = catalog.load() }
 	val search = rememberTextFieldState()
@@ -83,6 +84,29 @@ internal fun HomeScreen(
 		LazyColumn(modifier = Modifier.fillMaxSize()) {
 			item {
 				StatusCard(state, health, onFix)
+			}
+			if (state.recovery == null) {
+				item {
+					Row(
+						modifier = Modifier
+							.padding(start = 16.dp, end = 16.dp, top = 12.dp)
+							.fillMaxWidth()
+							.clip(RoundedCornerShape(20.dp))
+							.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+							.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 8.dp),
+						horizontalArrangement = Arrangement.spacedBy(14.dp),
+						verticalAlignment = Alignment.CenterVertically,
+					) {
+						Icon(Icons.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+						Column(modifier = Modifier.weight(1F)) {
+							Text(stringResource(R.string.recovery_banner_title), style = MaterialTheme.typography.titleSmall)
+							Text(stringResource(R.string.recovery_banner_text), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+						}
+						TextButton(onClick = onRecovery) {
+							Text(stringResource(R.string.recovery_banner_action))
+						}
+					}
+				}
 			}
 			item {
 				SearchField(search)

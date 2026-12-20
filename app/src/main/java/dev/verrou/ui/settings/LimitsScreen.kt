@@ -44,6 +44,17 @@ internal fun LimitsScreen(privateSpace: Boolean, onBack: () -> Unit, onPrivateSp
 					.padding(20.dp),
 				verticalArrangement = Arrangement.spacedBy(8.dp),
 			) {
+				Text(stringResource(R.string.limits_reset_title), style = MaterialTheme.typography.titleMedium)
+				Text(stringResource(R.string.limits_reset_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+			}
+			Column(
+				modifier = Modifier
+					.padding(start = 16.dp, end = 16.dp, top = 24.dp)
+					.fillMaxWidth()
+					.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
+					.padding(20.dp),
+				verticalArrangement = Arrangement.spacedBy(8.dp),
+			) {
 				Text(stringResource(R.string.limits_more_title), style = MaterialTheme.typography.titleMedium)
 				Text(stringResource(R.string.limits_more_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 				if (privateSpace) {

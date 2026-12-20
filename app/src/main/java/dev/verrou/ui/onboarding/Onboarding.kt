@@ -158,14 +158,14 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 }
 
 @Composable
-internal fun BiometricScreen(onEnable: () -> Unit, onSkip: () -> Unit) {
+internal fun BiometricScreen(step: String, onEnable: () -> Unit, onSkip: () -> Unit) {
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
 			.safeDrawingPadding()
 			.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 16.dp),
 	) {
-		Text(stringResource(R.string.onboarding_step, 2, 3), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.End))
+		Text(step, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.End))
 		Box(
 			modifier = Modifier
 				.padding(top = 24.dp)

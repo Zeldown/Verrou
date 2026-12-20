@@ -21,7 +21,7 @@ Popular app lockers show ads on the lock screen, sell usage data, and still let 
 - **The lock comes first.** A protected app is covered the moment it opens, so its content never shows, even for an instant. Split screen, floating windows, picture-in-picture and bubbles are covered too.
 - **Your code is really protected.** It is hashed with Argon2id and a key kept in your phone's security chip. Fingerprint unlocking is bound to a cryptographic key that Android invalidates if a new fingerprint is added.
 - **No way around the lock.** Growing delays after wrong codes, like Android itself. Changing the phone time does not shorten them. The lock screen blocks screenshots, screen recording and overlays, and offers no link, ad or shortcut out.
-- **Forgot your code?** Your phone's own code gets you back in, no account and no secret question.
+- **Forgot your code? You choose how to get back in.** A recovery key to write on paper, two security questions you write yourself, your fingerprint or your phone code: pick at least one when you set Verrou up. No account, nothing online.
 - **Honest about its limits.** Verrou tells you what no app without root can prevent, records it in its journal, and points you to Android's Private Space when you need stronger isolation.
 
 ## Features
@@ -74,6 +74,8 @@ No Internet, no camera, no location, no contacts.
 ## Limits
 
 No app without root can stop someone who knows your phone code from turning it off in the settings, starting the phone in safe mode, or plugging it into a computer in debugging mode. Verrou records it in its journal and warns you when USB debugging is on. For stronger isolation, use Android 15's Private Space.
+
+If you forget your code and set up no recovery method, the only way back is to erase Verrou's data (Settings, Apps, Verrou, Storage, Clear data): everything is reset. Anyone can do that from the phone's settings, so lock the Settings app in Verrou if you want to prevent it.
 
 ## Build
 

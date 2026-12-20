@@ -58,7 +58,7 @@ internal fun UnlockScreen(
 	unlocker: Unlocker,
 	packageName: String?,
 	onBiometric: (() -> Unit)?,
-	onDeviceCredential: () -> Unit,
+	onForgot: () -> Unit,
 	onUnlocked: () -> Unit,
 ) {
 	val entered = remember { mutableStateListOf<Char>() }
@@ -94,7 +94,7 @@ internal fun UnlockScreen(
 					error = true
 					view.performHapticFeedback(HapticFeedbackConstants.REJECT)
 				}
-				Unlocker.Result.DeviceCredentialRequired -> {
+				Unlocker.Result.RecoveryRequired -> {
 					deviceRequired = true
 					view.performHapticFeedback(HapticFeedbackConstants.REJECT)
 				}
@@ -128,7 +128,7 @@ internal fun UnlockScreen(
 		}
 		Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 16.dp))
 		val subtitle = when {
-			deviceRequired -> stringResource(R.string.lock_device_required)
+			deviceRequired -> stringResource(R.string.lock_recovery_required)
 			remaining > 0L -> stringResource(R.string.lock_wait)
 			error -> stringResource(R.string.lock_wrong)
 			onBiometric != null && !blocked -> stringResource(R.string.lock_subtitle_biometric)
@@ -184,9 +184,9 @@ internal fun UnlockScreen(
 			shuffle = shuffle,
 			onBiometric = onBiometric,
 		)
-		TextButton(onClick = onDeviceCredential, modifier = Modifier.padding(top = 12.dp).height(48.dp)) {
+		TextButton(onClick = onForgot, modifier = Modifier.padding(top = 12.dp).height(48.dp)) {
 			Text(
-				if (blocked) stringResource(R.string.lock_use_device_credential) else stringResource(R.string.lock_forgot),
+				if (blocked) stringResource(R.string.lock_recover) else stringResource(R.string.lock_forgot),
 				fontSize = 15.sp,
 				fontWeight = if (blocked) FontWeight.SemiBold else FontWeight.Medium,
 			)
