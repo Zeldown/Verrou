@@ -10,7 +10,7 @@
 	<string name="action_later">Later</string>
 	<string name="action_show">Show</string>
 	<string name="action_hide">Hide</string>
-	<string name="welcome_tagline">Protect your apps with a code or your fingerprint.</string>
+	<string name="welcome_tagline">Protect your apps with a code, your fingerprint or your face.</string>
 	<string name="welcome_ads_title">No ads, ever</string>
 	<string name="welcome_ads_text">No subscription, no paid feature.</string>
 	<string name="welcome_offline_title">Nothing leaves your phone</string>

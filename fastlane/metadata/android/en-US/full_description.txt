@@ -1,4 +1,4 @@
-Verrou locks the apps you choose behind a code or your fingerprint. It does one thing and does it well.
+Verrou locks the apps you choose behind a code, your fingerprint or your face. It does one thing and does it well.
 
 <b>Free for good</b>
 No ads, no subscription, no paid feature, no tracker. Verrou has no Internet permission: nothing can leave your phone.
@@ -9,7 +9,7 @@ Verrou covers a protected app the moment it opens, so its content never flashes 
 <b>Built for security</b>
 * Your code is hashed with Argon2id and a key stored in your phone's security chip, never in plain text.
 * Growing delays after wrong codes, like Android does. Changing the phone time does not help.
-* Fingerprint unlocking is tied to a cryptographic key, invalidated if a new fingerprint is added.
+* Fingerprint and face unlocking are tied to a cryptographic key, invalidated if a new fingerprint or face is added.
 * The lock screen blocks screenshots, screen recording and overlays.
 * Reinforced protection: Settings, the uninstaller and the Play Store ask for your code, so nobody turns Verrou off without it.
 * Forgot your code? You choose how to get back in: recovery key, security questions, fingerprint or phone code.

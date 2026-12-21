@@ -41,7 +41,7 @@ internal fun TopBar(title: String, onBack: (() -> Unit)?, subtitle: String? = nu
 		modifier = Modifier
 			.fillMaxWidth()
 			.heightIn(min = 64.dp)
-			.padding(start = if (onBack == null) 24.dp else 4.dp, end = 8.dp),
+			.padding(start = if (onBack == null) 24.dp else 12.dp, end = 8.dp),
 		verticalAlignment = Alignment.CenterVertically,
 	) {
 		if (onBack != null) {

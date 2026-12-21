@@ -94,7 +94,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 			if (valid) {
 				this@Unlocker.verrou.store.update { state ->
 					if (recovery != null) {
-						state.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, clockTampered = false, journal = this@Unlocker.verrou.journal.append(state.journal, recovery, null))
+						state.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, clockTampered = false)
 					} else {
 						state.copy(failures = 0, lockout = null, clockTampered = false, recoveryFailures = if (state.recoveryLockout == null) 0 else state.recoveryFailures)
 					}

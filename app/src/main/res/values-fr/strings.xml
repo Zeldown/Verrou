@@ -9,7 +9,7 @@
 	<string name="action_later">Plus tard</string>
 	<string name="action_show">Afficher</string>
 	<string name="action_hide">Masquer</string>
-	<string name="welcome_tagline">Protège tes applis par un code ou ton empreinte.</string>
+	<string name="welcome_tagline">Protège tes applis par un code, ton empreinte ou ton visage.</string>
 	<string name="welcome_ads_title">Aucune pub, jamais</string>
 	<string name="welcome_ads_text">Ni abonnement, ni fonction payante.</string>
 	<string name="welcome_offline_title">Rien ne quitte ton téléphone</string>
@@ -120,7 +120,7 @@
 	<string name="settings_reinforced">Protection renforcée</string>
 	<string name="settings_reinforced_text">Les Paramètres, la désinstallation et le Play Store demandent ton code : personne ne peut arrêter, effacer ou désinstaller Verrou</string>
 	<string name="settings_admin">Empêcher la désinstallation</string>
-	<string name="settings_admin_text">Verrou ne peut être désinstallé qu\'après avoir désactivé cette option.</string>
+	<string name="settings_admin_text">Verrou ne peut être désinstallé qu\'une fois cette option désactivée.</string>
 	<string name="admin_explanation">Verrou s\'en sert uniquement pour empêcher qu\'on le désinstalle sans ton code. Il n\'obtient aucun autre contrôle sur le téléphone.</string>
 	<string name="admin_disable_warning">Verrou pourra alors être désinstallé sans son code.</string>
 	<string name="settings_recents_text">Cache les aperçus des applis verrouillées. Selon le téléphone, peut ne pas marcher</string>

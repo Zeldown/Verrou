@@ -1,5 +1,6 @@
 package dev.verrou.ui.home
 
+import android.icu.text.DateFormat as IcuDateFormat
 import android.text.format.DateFormat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -53,8 +54,7 @@ import dev.verrou.ui.SectionHeader
 import dev.verrou.ui.TopBar
 import dev.verrou.ui.apps.AppCatalog
 import java.text.Normalizer
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
+import java.util.Calendar
 
 internal enum class Health {
 	ACTIVE,
@@ -283,12 +283,12 @@ private fun AppRow(app: AppCatalog.App, catalog: AppCatalog, locked: Boolean, su
 }
 
 @Composable
-internal fun formatMinute(minute: Int): String = LocalTime.of(minute / 60, minute % 60).format(timeFormatter())
+internal fun formatMinute(minute: Int): String = timeFormat().format(Calendar.getInstance().apply {
+	this.set(Calendar.HOUR_OF_DAY, minute / 60)
+	this.set(Calendar.MINUTE, minute % 60)
+}.time)
 
 @Composable
-internal fun timeFormatter(): DateTimeFormatter {
-	val locale = LocalConfiguration.current.locales[0]
-	return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"), locale)
-}
+internal fun timeFormat(): IcuDateFormat = IcuDateFormat.getInstanceForSkeleton(if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm", LocalConfiguration.current.locales[0])
 
 private fun normalize(text: String): String = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").trim()

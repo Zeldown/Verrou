@@ -147,8 +147,8 @@ private enum class Stage {
 private fun ChooseScreen(step: String?, selected: MutableList<RecoveryMethod>, biometricAvailable: Boolean, deviceSecure: Boolean, onBack: (() -> Unit)?, onContinue: () -> Unit) {
 	val note = when {
 		selected.isEmpty() -> stringResource(R.string.recovery_choose_none)
-		selected == listOf(RecoveryMethod.BIOMETRIC) -> stringResource(R.string.recovery_biometric_only)
-		selected == listOf(RecoveryMethod.DEVICE) -> stringResource(R.string.recovery_device_only)
+		selected.toList() == listOf(RecoveryMethod.BIOMETRIC) -> stringResource(R.string.recovery_biometric_only)
+		selected.toList() == listOf(RecoveryMethod.DEVICE) -> stringResource(R.string.recovery_device_only)
 		else -> null
 	}
 	SetupScaffold(step, stringResource(R.string.recovery_choose_title), stringResource(R.string.recovery_choose_subtitle), onBack, stringResource(R.string.action_continue), selected.isNotEmpty(), note, onContinue) {

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -41,12 +42,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,6 +63,7 @@ import dev.verrou.ui.home.formatMinute
 @Composable
 internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: () -> Unit, onSave: (List<Schedule>) -> Unit) {
 	var editing by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
+	var previous by remember { mutableStateOf(schedules) }
 	val days = stringArrayResource(R.array.days_short)
 	val dayNames = stringArrayResource(R.array.days_long)
 	Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -69,7 +72,12 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 			SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
 				SegmentedButton(
 					selected = schedules.isEmpty(),
-					onClick = { onSave(emptyList()) },
+					onClick = {
+						if (schedules.isNotEmpty()) {
+							previous = schedules
+						}
+						onSave(emptyList())
+					},
 					shape = SegmentedButtonDefaults.itemShape(0, 2),
 					icon = {},
 				) {
@@ -77,7 +85,7 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 				}
 				SegmentedButton(
 					selected = schedules.isNotEmpty(),
-					onClick = { if (schedules.isEmpty()) onSave(listOf(Schedule(8 * 60, 18 * 60, 0b0011111))) },
+					onClick = { if (schedules.isEmpty()) onSave(previous.ifEmpty { listOf(Schedule(8 * 60, 18 * 60, 0b0011111)) }) },
 					shape = SegmentedButtonDefaults.itemShape(1, 2),
 					icon = {},
 				) {
@@ -109,11 +117,6 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 							val on = schedule.days and (1 shl day) != 0
 							Box(modifier = Modifier.weight(1F), contentAlignment = Alignment.Center) {
 								Surface(
-									onClick = {
-										if (schedule.days xor (1 shl day) != 0) {
-											onSave(schedules.mapIndexed { other, it -> if (other == index) it.copy(days = it.days xor (1 shl day)) else it })
-										}
-									},
 									shape = CircleShape,
 									color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
 									contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -121,10 +124,13 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 										.widthIn(max = 40.dp)
 										.fillMaxWidth()
 										.aspectRatio(1F)
-										.semantics {
-											this.contentDescription = dayNames[day]
-											this.selected = on
-										},
+										.clip(CircleShape)
+										.toggleable(value = on, role = Role.Checkbox) {
+											if (schedule.days xor (1 shl day) != 0) {
+												onSave(schedules.mapIndexed { other, it -> if (other == index) it.copy(days = it.days xor (1 shl day)) else it })
+											}
+										}
+										.semantics { this.contentDescription = dayNames[day] },
 								) {
 									Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
 										Text(letter, style = MaterialTheme.typography.labelLarge)

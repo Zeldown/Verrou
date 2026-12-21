@@ -32,18 +32,19 @@ import dev.verrou.data.JournalType
 import dev.verrou.ui.Icons
 import dev.verrou.ui.TopBar
 import dev.verrou.ui.apps.AppCatalog
-import dev.verrou.ui.home.timeFormatter
+import dev.verrou.ui.home.timeFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.Date
 
 @Composable
 internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onBack: () -> Unit) {
 	val zone = ZoneId.systemDefault()
 	val today = LocalDate.now(zone)
-	val time = timeFormatter()
+	val time = timeFormat()
 	val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
 	val groups = journal.sortedByDescending { it.time }.groupBy { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
 	val alert = journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON }?.takeIf { it.type == JournalType.ACCESSIBILITY_OFF && System.currentTimeMillis() - it.time < 7L * 86_400_000L }
@@ -65,7 +66,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 						Icon(Icons.ShieldOff, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
 						Column {
 							val moment = Instant.ofEpochMilli(alert.time).atZone(zone)
-							Text(stringResource(if (alert.type == JournalType.PROTECTION_INTERRUPTED) R.string.journal_interrupted_alert else R.string.journal_alert_title, if (moment.toLocalDate() == today) moment.format(time) else moment.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)) + " " + moment.format(time)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+							Text(stringResource(if (alert.type == JournalType.PROTECTION_INTERRUPTED) R.string.journal_interrupted_alert else R.string.journal_alert_title, if (moment.toLocalDate() == today) time.format(Date(alert.time)) else moment.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)) + " " + time.format(Date(alert.time))), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
 							Text(stringResource(R.string.journal_alert_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(top = 4.dp))
 						}
 					}
@@ -90,7 +91,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 					)
 				}
 				items(entries) { entry ->
-					val moment = Instant.ofEpochMilli(entry.time).atZone(zone).format(time)
+					val moment = time.format(Date(entry.time))
 					EntryRow(entry, catalog, if (entry.count > 1 && entry.type != JournalType.FAILED_ATTEMPTS && entry.type != JournalType.RECOVERY_FAILED) "$moment · ×${entry.count}" else moment)
 				}
 			}

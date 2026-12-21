@@ -108,7 +108,10 @@ internal fun RecoveryFlow(
 			onBack = { stage = Step.PICK },
 			wait = { 0L },
 			verify = { unlocker.recoverWithKey(it.first()) },
-		) { stage = Step.NEW }
+		) {
+			method = JournalType.RECOVERY_KEY
+			stage = Step.NEW
+		}
 		Step.QUESTIONS -> SecretEntry(
 			title = stringResource(R.string.recovery_questions),
 			subtitle = stringResource(R.string.recovery_questions_enter),
@@ -117,7 +120,10 @@ internal fun RecoveryFlow(
 			onBack = { stage = Step.PICK },
 			wait = { unlocker.recoveryRemaining() },
 			verify = { unlocker.recoverWithAnswers(it) },
-		) { stage = Step.NEW }
+		) {
+			method = JournalType.RECOVERY_QUESTIONS
+			stage = Step.NEW
+		}
 		Step.NEW -> CodeScreen(null, stringResource(R.string.code_new_title), stringResource(R.string.code_subtitle), onCancel, null, if (mismatch) stringResource(R.string.code_mismatch) else null) { pin ->
 			first = pin
 			mismatch = false
