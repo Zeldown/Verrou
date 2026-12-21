@@ -2,13 +2,20 @@ package dev.verrou.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.verrou.R
 
@@ -46,13 +54,28 @@ internal fun TopBar(title: String, onBack: (() -> Unit)?, subtitle: String? = nu
 				style = if (onBack == null) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
 				fontWeight = if (onBack == null) FontWeight.Bold else FontWeight.SemiBold,
 				maxLines = 1,
+				overflow = TextOverflow.Ellipsis,
 				modifier = Modifier.semantics { this.heading() },
 			)
 			if (subtitle != null) {
-				Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+				Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 			}
 		}
 		this.actions()
+	}
+}
+
+@Composable
+internal fun ScreenColumn(padding: PaddingValues, modifier: Modifier = Modifier, horizontalAlignment: Alignment.Horizontal = Alignment.Start, content: @Composable ColumnScope.() -> Unit) {
+	BoxWithConstraints(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
+		Column(
+			modifier = Modifier
+				.verticalScroll(rememberScrollState())
+				.heightIn(min = this.maxHeight)
+				.padding(padding),
+			horizontalAlignment = horizontalAlignment,
+			content = content,
+		)
 	}
 }
 

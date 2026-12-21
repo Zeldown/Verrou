@@ -22,7 +22,7 @@ Les verrous d'applis les plus installés affichent des pubs sur l'écran de verr
 - **Ton code est vraiment protégé.** Il est haché avec Argon2id et une clé rangée dans la puce de sécurité du téléphone. L'empreinte est liée à une clé cryptographique qu'Android invalide si une nouvelle empreinte est ajoutée.
 - **Pas de porte dérobée.** Des délais croissants après plusieurs codes faux, comme Android, jusqu'à une heure entre deux essais ; une fois le délai passé, ton bon code marche toujours : personne ne peut te bloquer dehors pour de bon en se trompant exprès. Changer l'heure du téléphone ne les raccourcit pas. L'écran du code bloque les captures, l'enregistrement et les superpositions, et n'offre aucun lien, aucune pub, aucun raccourci pour sortir.
 - **Impossible à couper en douce.** La protection renforcée, activée par défaut, demande ton code pour ouvrir les Paramètres, le désinstalleur et le Play Store : personne ne peut arrêter, effacer ou désinstaller Verrou sans lui. En option, Verrou peut aussi empêcher sa désinstallation, même depuis l'écran d'accueil. Si Verrou est quand même stoppé, il te prévient dès qu'il revient.
-- **Code oublié ? Tu choisis comment revenir.** Une clé de secours à noter sur papier, deux questions de sécurité que tu écris toi-même, ton empreinte ou le code du téléphone : tu en choisis au moins un à l'installation. Les essais de récupération sont limités, et ton propre code ne remet pas leur compteur à zéro. Pas de compte, rien en ligne.
+- **Code oublié ? Tu choisis comment revenir.** Une clé de secours à noter sur papier, deux questions de sécurité que tu écris toi-même, ton empreinte ou le code du téléphone : tu en choisis au moins un à l'installation. Les essais des questions de sécurité sont limités (10, puis 24 heures d'attente) ; la clé de secours ne l'est pas. Pas de compte, rien en ligne.
 - **Honnête sur ses limites.** Verrou te dit ce qu'aucune appli sans root ne peut empêcher, le note dans son journal, et t'oriente vers l'Espace privé d'Android quand il te faut une isolation plus forte.
 
 ## Fonctionnalités
@@ -46,7 +46,7 @@ Le [tuto d'installation illustré](https://zeldown.github.io/Verrou/install/) mo
 
 1. Télécharge `Verrou-x.y.z.apk` depuis la [dernière version](https://github.com/Zeldown/Verrou/releases/latest), ou ajoute ce dépôt à [Obtainium](https://github.com/ImranR98/Obtainium) pour recevoir les mises à jour automatiquement.
 2. Ouvre le fichier et autorise l'installation.
-3. Suis les trois étapes dans l'appli. Si Android grise le réglage d'accessibilité, Verrou te montre comment l'autoriser : ouvre les infos de Verrou, touche le menu en haut à droite, puis **Autoriser les paramètres restreints**.
+3. Suis les étapes dans l'appli. Si Android grise le réglage d'accessibilité, Verrou te montre comment l'autoriser : ouvre les infos de Verrou, touche le menu en haut à droite, puis **Autoriser les paramètres restreints**.
 
 Verrou demande Android 11 ou plus récent.
 
@@ -70,6 +70,7 @@ Tu peux la comparer avec [AppVerifier](https://github.com/soupslurpr/AppVerifier
 | Accès à l'utilisation (facultatif) | Détection de secours quand l'accessibilité est coupée. |
 | Accès aux notifications (facultatif) | Masquer le contenu des notifications des applis verrouillées. |
 | Notifications | Alertes et propositions de verrouillage des nouvelles applis. |
+| Administrateur de l'appareil (facultatif) | Bloquer la désinstallation de Verrou. Aucun autre pouvoir d'administrateur n'est utilisé. |
 
 Pas d'Internet, pas de caméra, pas de localisation, pas de contacts.
 

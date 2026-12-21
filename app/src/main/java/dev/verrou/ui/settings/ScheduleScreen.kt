@@ -2,14 +2,18 @@ package dev.verrou.ui.settings
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -80,10 +84,10 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 						.padding(top = if (index == 0) 24.dp else 12.dp)
 						.fillMaxWidth()
 						.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(20.dp))
-						.padding(20.dp),
+						.padding(16.dp),
 					verticalArrangement = Arrangement.spacedBy(18.dp),
 				) {
-					Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+					Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 						TimeButton(formatMinute(schedule.start), Modifier.weight(1F)) { editing = index to true }
 						Text(stringResource(R.string.schedule_to), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 						TimeButton(formatMinute(schedule.end), Modifier.weight(1F)) { editing = index to false }
@@ -91,27 +95,31 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 							Icon(Icons.Close, contentDescription = stringResource(R.string.schedule_remove))
 						}
 					}
-					Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+					Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
 						days.forEachIndexed { day, letter ->
 							val on = schedule.days and (1 shl day) != 0
-							Surface(
-								onClick = {
-									if (schedule.days xor (1 shl day) != 0) {
-										onSave(schedules.mapIndexed { other, it -> if (other == index) it.copy(days = it.days xor (1 shl day)) else it })
-									}
-								},
-								shape = CircleShape,
-								color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
-								contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-								modifier = Modifier
-									.size(40.dp)
-									.semantics {
-										this.contentDescription = dayNames[day]
-										this.selected = on
+							Box(modifier = Modifier.weight(1F), contentAlignment = Alignment.Center) {
+								Surface(
+									onClick = {
+										if (schedule.days xor (1 shl day) != 0) {
+											onSave(schedules.mapIndexed { other, it -> if (other == index) it.copy(days = it.days xor (1 shl day)) else it })
+										}
 									},
-							) {
-								Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-									Text(letter, style = MaterialTheme.typography.labelLarge)
+									shape = CircleShape,
+									color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
+									contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+									modifier = Modifier
+										.widthIn(max = 40.dp)
+										.fillMaxWidth()
+										.aspectRatio(1F)
+										.semantics {
+											this.contentDescription = dayNames[day]
+											this.selected = on
+										},
+								) {
+									Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+										Text(letter, style = MaterialTheme.typography.labelLarge)
+									}
 								}
 							}
 						}
@@ -163,7 +171,7 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 
 @Composable
 private fun TimeButton(text: String, modifier: Modifier, onClick: () -> Unit) {
-	FilledTonalButton(onClick = onClick, shape = RoundedCornerShape(12.dp), modifier = modifier.height(56.dp)) {
-		Text(text, fontSize = 24.sp)
+	FilledTonalButton(onClick = onClick, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 8.dp), modifier = modifier.height(56.dp)) {
+		Text(text, fontSize = 24.sp, maxLines = 1, softWrap = false)
 	}
 }

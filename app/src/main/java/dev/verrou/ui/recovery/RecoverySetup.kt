@@ -80,7 +80,7 @@ internal fun RecoverySetupFlow(
 	step: String?,
 	biometricAvailable: Boolean,
 	deviceSecure: Boolean,
-	onBack: () -> Unit,
+	onBack: (() -> Unit)?,
 	onEnrollBiometric: (() -> Unit) -> Unit,
 	onDone: (Recovery) -> Unit,
 ) {
@@ -104,7 +104,7 @@ internal fun RecoverySetupFlow(
 		if (stage == Stage.DONE) finish()
 	}
 	BackHandler {
-		if (stage == Stage.CHOOSE) onBack() else stage = Stage.CHOOSE
+		if (stage == Stage.CHOOSE) onBack?.invoke() else stage = Stage.CHOOSE
 	}
 	when (stage) {
 		Stage.CHOOSE -> ChooseScreen(step, selected, biometricAvailable, deviceSecure, onBack) {
@@ -143,7 +143,7 @@ private enum class Stage {
 }
 
 @Composable
-private fun ChooseScreen(step: String?, selected: MutableList<RecoveryMethod>, biometricAvailable: Boolean, deviceSecure: Boolean, onBack: () -> Unit, onContinue: () -> Unit) {
+private fun ChooseScreen(step: String?, selected: MutableList<RecoveryMethod>, biometricAvailable: Boolean, deviceSecure: Boolean, onBack: (() -> Unit)?, onContinue: () -> Unit) {
 	val note = when {
 		selected.isEmpty() -> stringResource(R.string.recovery_choose_none)
 		selected == listOf(RecoveryMethod.BIOMETRIC) -> stringResource(R.string.recovery_biometric_only)

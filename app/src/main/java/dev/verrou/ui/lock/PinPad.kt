@@ -38,7 +38,7 @@ internal fun PinDots(entered: Int, length: Int?, error: Boolean, modifier: Modif
 	val description = if (length == null) {
 		pluralStringResource(R.plurals.pin_entered, entered, entered)
 	} else {
-		stringResource(R.string.pin_entered_of, entered, length)
+		pluralStringResource(R.plurals.pin_entered_of, entered, entered, length)
 	}
 	val filled = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
 	Row(

@@ -70,7 +70,7 @@
 	<string name="status_fallback_text">Accessibility is off: the lock may appear a little late.</string>
 	<string name="status_off">Protection off</string>
 	<string name="status_off_text">Accessibility is off, your apps are not locked.</string>
-	<string name="status_debugging">USB debugging is on</string>
+	<string name="status_debugging">Debugging is on</string>
 	<string name="status_debugging_text">A computer can turn Verrou off. Disable it in developer options if you do not use it.</string>
 	<string name="status_interrupted">Protection interrupted</string>
 	<string name="status_interrupted_text">Verrou was stopped. Turn Verrou off then on again in accessibility.</string>
@@ -93,15 +93,15 @@
 	<string name="app_hidden">Notifications hidden</string>
 	<string name="app_scheduled">Scheduled · %1$s to %2$s</string>
 	<string name="app_sheet_locked">Locked</string>
-	<string name="app_sheet_locked_text">Code or fingerprint at every opening</string>
+	<string name="app_sheet_locked_text">Code or biometrics at every opening</string>
 	<string name="app_sheet_locked_web">This web app opens in a browser: locking it also locks %1$s</string>
 	<string name="app_sheet_hide">Hide notifications</string>
-	<string name="app_sheet_hide_text">Shows “New notification” without the content</string>
+	<string name="app_sheet_hide_text">Shows “1 new notification” without the content</string>
 	<string name="app_sheet_hide_access">Needs notification access</string>
 	<string name="app_sheet_when">When to lock</string>
 	<string name="schedule_title">When to lock</string>
 	<string name="schedule_always">All the time</string>
-	<string name="schedule_ranges">During time ranges</string>
+	<string name="schedule_ranges">Time ranges</string>
 	<string name="schedule_to">to</string>
 	<string name="schedule_add">Add a range</string>
 	<string name="schedule_remove">Remove this range</string>
@@ -119,7 +119,7 @@
 	<string name="settings_reinforced">Reinforced protection</string>
 	<string name="settings_reinforced_text">Settings, the uninstaller and the Play Store ask for your code, so nobody can stop, wipe or uninstall Verrou</string>
 	<string name="settings_admin">Block uninstalling</string>
-	<string name="settings_admin_text">Verrou can only be uninstalled after turning this off. To uninstall it, turn this off first.</string>
+	<string name="settings_admin_text">Verrou can only be uninstalled after turning this off.</string>
 	<string name="admin_explanation">Verrou uses this only to stop someone from uninstalling it without your code. It gets no other control over the phone.</string>
 	<string name="admin_disable_warning">Verrou can then be uninstalled without its code.</string>
 	<string name="settings_recents_text">Hides the previews of locked apps. Depending on the phone, may not work</string>
@@ -145,7 +145,7 @@
 	<string name="palette_dynamic">Wallpaper</string>
 	<string name="palette_blue">Blue</string>
 	<string name="palette_green">Green</string>
-	<string name="palette_terracotta">Terracotta</string>
+	<string name="palette_terracotta">Brick</string>
 	<string name="palette_graphite">Graphite</string>
 	<string name="settings_about">About</string>
 	<string name="settings_source">Source code</string>
@@ -159,7 +159,7 @@
 	<string name="journal_alert_text">If it was not you, change your code.</string>
 	<string name="journal_fingerprint">A fingerprint or face was added to the phone: biometric unlock turned off</string>
 	<string name="journal_service">Another accessibility service was turned on</string>
-	<string name="journal_biometric_on">Fingerprint unlock turned on</string>
+	<string name="journal_biometric_on">Biometric unlock turned on</string>
 	<string name="journal_reinforced_off">Reinforced protection turned off</string>
 	<string name="journal_screen_lock">The phone\'s screen lock was removed: phone code recovery turned off</string>
 	<string name="journal_relock">Relock changed</string>
@@ -194,7 +194,7 @@
 	<string name="recovery_questions_text">Two questions you write yourself. Easy to remember, easier to guess.</string>
 	<string name="recovery_biometric">Fingerprint</string>
 	<string name="recovery_biometric_text">Anyone whose fingerprint is saved on this phone can reset your code.</string>
-	<string name="recovery_biometric_missing">Not available: no fingerprint saved, or face unlock is set up on this phone.</string>
+	<string name="recovery_biometric_missing">Not available: no fingerprint saved, or this phone has face unlock hardware.</string>
 	<string name="recovery_device">Phone code</string>
 	<string name="recovery_device_text">Anyone who knows your phone code can reset your code.</string>
 	<string name="recovery_device_missing">This phone has no screen lock.</string>
@@ -216,7 +216,7 @@
 	<string name="recovery_question_second">Second question</string>
 	<string name="recovery_question_label">Question</string>
 	<string name="recovery_answer_label">Answer</string>
-	<string name="recovery_questions_hint">Avoid what can be found online or guessed by people close to you (pet, birthday, city). Upper case, accents and spaces do not matter.</string>
+	<string name="recovery_questions_hint">Avoid what can be found online or guessed by people close to you (pet, birthday, city). Upper case, accents, punctuation and extra spaces do not matter.</string>
 	<string name="recovery_questions_existing_title">You already have security questions</string>
 	<string name="recovery_questions_keep">Keep my questions</string>
 	<string name="recovery_questions_change">Change them</string>
@@ -269,10 +269,9 @@
 	<string name="recents_label">Recent apps</string>
 	<string name="shortcuts_label">Accessibility shortcut</string>
 	<string name="picker_label">Screen sharing</string>
-	<string name="pin_biometric">Fingerprint</string>
+	<string name="pin_biometric">Biometric unlock</string>
 	<string name="pin_delete">Delete</string>
 	<string name="pin_confirm">Confirm</string>
-	<string name="pin_entered_of">%1$d of %2$d digits entered</string>
 	<string name="duration_hours">%1$d h %2$02d min</string>
 	<string name="duration_minutes">%1$d min %2$02d s</string>
 	<string name="duration_seconds">%1$d s</string>
@@ -305,6 +304,10 @@
 	<string name="notification_new_app_title">%1$s installed</string>
 	<string name="notification_new_app_text">Lock it with Verrou?</string>
 	<string name="notification_new_app_action">Lock</string>
+	<plurals name="pin_entered_of">
+		<item quantity="one">%1$d of %2$d digits entered</item>
+		<item quantity="other">%1$d of %2$d digits entered</item>
+	</plurals>
 	<plurals name="pin_entered">
 		<item quantity="one">%1$d digit entered</item>
 		<item quantity="other">%1$d digits entered</item>

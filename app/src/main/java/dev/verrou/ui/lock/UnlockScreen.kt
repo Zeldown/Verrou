@@ -9,20 +9,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -49,11 +45,13 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.verrou.R
 import dev.verrou.lock.Unlocker
 import dev.verrou.ui.Icons
+import dev.verrou.ui.ScreenColumn
 import java.util.function.Consumer
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -111,100 +109,91 @@ internal fun UnlockScreen(
 			}
 		}
 	}
-	BoxWithConstraints(
-		modifier = Modifier
-			.fillMaxSize()
-			.background(MaterialTheme.colorScheme.surface)
-			.safeDrawingPadding(),
+	ScreenColumn(
+		padding = PaddingValues(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 16.dp),
+		modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+		horizontalAlignment = Alignment.CenterHorizontally,
 	) {
-		Column(
-			modifier = Modifier
-				.verticalScroll(rememberScrollState())
-				.heightIn(min = this.maxHeight)
-				.padding(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 16.dp),
-			horizontalAlignment = Alignment.CenterHorizontally,
-		) {
-			if (icon != null) {
-				Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(64.dp))
-			} else {
-				Box(
-					modifier = Modifier
-						.size(64.dp)
-						.clip(RoundedCornerShape(20.dp))
-						.background(MaterialTheme.colorScheme.primary),
-					contentAlignment = Alignment.Center,
-				) {
-					Icon(Icons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(32.dp))
-				}
-			}
-			Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.padding(top = 16.dp))
-			val subtitle = when {
-				remaining > 0L -> stringResource(R.string.lock_wait)
-				error -> stringResource(R.string.lock_wrong)
-				onBiometric != null && !blocked -> stringResource(if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_FACE)) R.string.lock_subtitle_face else R.string.lock_subtitle_biometric)
-				else -> stringResource(R.string.lock_subtitle)
-			}
-			Text(
-				subtitle,
-				style = MaterialTheme.typography.bodyLarge,
-				color = if (error && !blocked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-				textAlign = TextAlign.Center,
+		if (icon != null) {
+			Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(64.dp))
+		} else {
+			Box(
 				modifier = Modifier
-					.padding(top = 4.dp)
-					.semantics { this.liveRegion = LiveRegionMode.Polite },
-			)
-			if (remaining > 0L) {
-				Row(
-					modifier = Modifier
-						.padding(top = 32.dp)
-						.fillMaxWidth()
-						.clip(RoundedCornerShape(16.dp))
-						.background(MaterialTheme.colorScheme.errorContainer)
-						.padding(16.dp)
-						.semantics { this.liveRegion = LiveRegionMode.Polite },
-					horizontalArrangement = Arrangement.spacedBy(12.dp),
-					verticalAlignment = Alignment.CenterVertically,
-				) {
-					Icon(Icons.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
-					Column {
-						Text(stringResource(R.string.lock_too_many), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
-						Text(stringResource(R.string.lock_retry_in, formatDuration(remaining)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
-					}
-				}
-			} else {
-				PinDots(entered.size, pinLength, error, Modifier.padding(top = 48.dp))
+					.size(64.dp)
+					.clip(RoundedCornerShape(20.dp))
+					.background(MaterialTheme.colorScheme.primary),
+				contentAlignment = Alignment.Center,
+			) {
+				Icon(Icons.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(32.dp))
 			}
-			Spacer(Modifier.weight(1F))
-			Spacer(Modifier.height(32.dp))
-			PinPad(
-				onDigit = { digit ->
-					if (!busy && entered.size < pinLength) {
-						error = false
-						entered += digit
-						if (entered.size == pinLength) {
-							submit()
-						}
-					}
-				},
-				onDelete = {
-					if (!busy && entered.isNotEmpty()) {
-						entered.removeAt(entered.size - 1)
-					}
-				},
-				enabled = !blocked && !busy,
-				biometricEnabled = !busy,
-				shuffle = shuffle || recording,
-				onBiometric = onBiometric,
-			)
-			if (onForgot != null) {
-				TextButton(onClick = onForgot, modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) {
-					Text(
-						if (blocked) stringResource(R.string.lock_recover) else stringResource(R.string.lock_forgot),
-						fontSize = 15.sp,
-						fontWeight = if (blocked) FontWeight.SemiBold else FontWeight.Medium,
-					textAlign = TextAlign.Center,
-					)
+		}
+		Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 16.dp))
+		val subtitle = when {
+			remaining > 0L -> stringResource(R.string.lock_wait)
+			error -> stringResource(R.string.lock_wrong)
+			onBiometric != null && !blocked -> stringResource(if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_FACE) || context.packageManager.hasSystemFeature(PackageManager.FEATURE_IRIS)) R.string.lock_subtitle_face else R.string.lock_subtitle_biometric)
+			else -> stringResource(R.string.lock_subtitle)
+		}
+		Text(
+			subtitle,
+			style = MaterialTheme.typography.bodyLarge,
+			color = if (error && !blocked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+			textAlign = TextAlign.Center,
+			modifier = Modifier
+				.padding(top = 4.dp)
+				.semantics { this.liveRegion = LiveRegionMode.Polite },
+		)
+		if (remaining > 0L) {
+			Row(
+				modifier = Modifier
+					.padding(top = 32.dp)
+					.fillMaxWidth()
+					.clip(RoundedCornerShape(16.dp))
+					.background(MaterialTheme.colorScheme.errorContainer)
+					.padding(16.dp)
+					.semantics { this.liveRegion = LiveRegionMode.Polite },
+				horizontalArrangement = Arrangement.spacedBy(12.dp),
+				verticalAlignment = Alignment.CenterVertically,
+			) {
+				Icon(Icons.Timer, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
+				Column {
+					Text(stringResource(R.string.lock_too_many), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+					Text(stringResource(R.string.lock_retry_in, formatDuration(remaining)), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer)
 				}
+			}
+		} else {
+			PinDots(entered.size, pinLength, error, Modifier.padding(top = 48.dp))
+		}
+		Spacer(Modifier.weight(1F))
+		Spacer(Modifier.height(32.dp))
+		PinPad(
+			onDigit = { digit ->
+				if (!busy && entered.size < pinLength) {
+					error = false
+					entered += digit
+					if (entered.size == pinLength) {
+						submit()
+					}
+				}
+			},
+			onDelete = {
+				if (!busy && entered.isNotEmpty()) {
+					entered.removeAt(entered.size - 1)
+				}
+			},
+			enabled = !blocked && !busy,
+			biometricEnabled = !busy,
+			shuffle = shuffle || recording,
+			onBiometric = onBiometric,
+		)
+		if (onForgot != null) {
+			TextButton(onClick = onForgot, modifier = Modifier.padding(top = 12.dp).heightIn(min = 48.dp)) {
+				Text(
+					if (blocked) stringResource(R.string.lock_recover) else stringResource(R.string.lock_forgot),
+					fontSize = 15.sp,
+					fontWeight = if (blocked) FontWeight.SemiBold else FontWeight.Medium,
+				textAlign = TextAlign.Center,
+				)
 			}
 		}
 	}

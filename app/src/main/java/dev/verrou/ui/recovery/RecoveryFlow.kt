@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +39,7 @@ import dev.verrou.lock.Unlocker
 import dev.verrou.ui.Icons
 import dev.verrou.ui.lock.formatDuration
 import dev.verrou.ui.onboarding.CodeScreen
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
@@ -168,6 +170,12 @@ private fun SecretEntry(title: String, subtitle: String, prompts: List<String>, 
 	var visible by remember { mutableStateOf(false) }
 	val scope = rememberCoroutineScope()
 	val wrong = stringResource(if (key) R.string.recovery_key_wrong else R.string.recovery_questions_wrong)
+	LaunchedEffect(remaining > 0L) {
+		while (remaining > 0L) {
+			delay(1_000L)
+			remaining = maxOf(0L, remaining - 1_000L)
+		}
+	}
 	val waiting = if (remaining > 0L) stringResource(R.string.lock_retry_in, formatDuration(remaining)) else null
 	val check: () -> Unit = {
 		busy = true
@@ -181,7 +189,7 @@ private fun SecretEntry(title: String, subtitle: String, prompts: List<String>, 
 			}
 		}
 	}
-	SetupScaffold(null, title, subtitle, onBack, stringResource(R.string.recovery_verify), !busy && values.all { it.isNotBlank() }, null, check) {
+	SetupScaffold(null, title, subtitle, onBack, stringResource(R.string.recovery_verify), !busy && remaining == 0L && values.all { it.isNotBlank() }, null, check) {
 		prompts.forEachIndexed { index, prompt ->
 			if (!key) {
 				Text(prompt, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = if (index == 0) 0.dp else 16.dp, bottom = 8.dp))

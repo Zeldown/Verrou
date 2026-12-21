@@ -92,8 +92,6 @@ public class MainActivity : FragmentActivity() {
 
 	private var shortcut: Boolean by mutableStateOf(false)
 
-	private var hiding: Boolean by mutableStateOf(false)
-
 	private var editing: Boolean = false
 
 	private var notificationAccess: Boolean by mutableStateOf(false)
@@ -209,20 +207,19 @@ public class MainActivity : FragmentActivity() {
 		this.debugging = permissions.isDebuggingEnabled()
 		this.alerts = permissions.hasAlerts()
 		this.shortcut = permissions.hasShortcut()
-		this.hiding = this.verrou.store.current.value?.let { state -> state.listenerGranted && state.locked.any { it in state.hiddenNotifications } } == true && !this.notificationAccess
 		this.verrou.checkAlerts()
 		this.verrou.checkNotificationAccess()
 		this.verrou.checkSuspended(this)
 		this.verrou.checkAutoTime(this)
 	}
 
-	private fun health(active: Boolean): Health = when {
+	private fun health(active: Boolean, state: VerrouState): Health = when {
 		this.permissions.accessibility && !active -> Health.INTERRUPTED
 		!this.permissions.accessibility && (!this.fallbackReady || !this.permissions.overlay) -> Health.OFF
 		!this.permissions.accessibility -> Health.FALLBACK
 		!this.alerts -> Health.SILENCED
 		this.shortcut -> Health.SHORTCUT
-		this.hiding -> Health.HIDING
+		state.listenerGranted && !this.notificationAccess && state.locked.any { it in state.hiddenNotifications } -> Health.HIDING
 		this.debugging -> Health.DEBUGGING
 		else -> Health.ACTIVE
 	}
@@ -308,21 +305,24 @@ public class MainActivity : FragmentActivity() {
 					}
 				}
 			}
-			Step.BIOMETRIC -> BiometricScreen(
-				step = stringResource(R.string.onboarding_step, 2, steps),
-				face = this.biometrics.hasFace(),
-				onEnable = {
-					this.biometrics.enroll(this.getString(R.string.app_name)) {
-						this.update { it.copy(biometric = true) }
-						step = Step.RECOVERY
-					}
-				},
-				onSkip = { step = Step.RECOVERY },
-			)
+			Step.BIOMETRIC -> {
+				BackHandler { }
+				BiometricScreen(
+					step = stringResource(R.string.onboarding_step, 2, steps),
+					face = this.biometrics.hasFace(),
+					onEnable = {
+						this.biometrics.enroll(this.getString(R.string.app_name)) {
+							this.update { it.copy(biometric = true) }
+							step = Step.RECOVERY
+						}
+					},
+					onSkip = { step = Step.RECOVERY },
+				)
+			}
 			Step.RECOVERY -> {
 				RecoverySetupFlow(
 					verrou = this.verrou,
-					current = null,
+					current = this.verrou.store.current.collectAsStateWithLifecycle().value?.recovery,
 					step = stringResource(R.string.onboarding_step, steps - 1, steps),
 					biometricAvailable = biometric && !this.biometrics.hasFace(),
 					deviceSecure = this.biometrics.isDeviceSecure(),
@@ -334,7 +334,7 @@ public class MainActivity : FragmentActivity() {
 				}
 			}
 			Step.PERMISSIONS -> {
-				BackHandler { }
+				BackHandler { step = Step.RECOVERY }
 				PermissionsScreen(
 					state = this.permissions,
 					steps = steps,
@@ -437,7 +437,7 @@ public class MainActivity : FragmentActivity() {
 				step = null,
 				biometricAvailable = this.biometrics.canRecover(),
 				deviceSecure = this.biometrics.isDeviceSecure(),
-				onBack = { },
+				onBack = null,
 				onEnrollBiometric = { next -> this.biometrics.enroll(this.getString(R.string.app_name)) { next() } },
 			) { recovery ->
 				this.update { it.copy(recovery = recovery) }
@@ -449,11 +449,12 @@ public class MainActivity : FragmentActivity() {
 			Route.Home -> HomeScreen(
 				state = state,
 				catalog = this.verrou.catalog,
-				health = this.health(active),
+				health = this.health(active, state),
+				notificationAccess = this.notificationAccess,
 				onToggle = { packageName, locked -> this.setLocked(packageName, locked) },
 				onOpenApp = { sheet = it },
 				onFix = {
-					val intent = when (this.health(active)) {
+					val intent = when (this.health(active, state)) {
 						Health.SILENCED -> this.verrou.permissions.alertsIntent()
 						Health.HIDING -> this.verrou.permissions.notificationAccessIntent()
 						else -> this.verrou.permissions.accessibilityIntent()

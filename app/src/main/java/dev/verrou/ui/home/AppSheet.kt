@@ -59,7 +59,7 @@ internal fun AppSheet(
 			HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp), color = MaterialTheme.colorScheme.outlineVariant)
 			SwitchRow(
 				stringResource(R.string.app_sheet_hide),
-				hidden && notificationAccess,
+				hidden,
 				onHideNotifications,
 				if (notificationAccess) stringResource(R.string.app_sheet_hide_text) else stringResource(R.string.app_sheet_hide_access),
 				enabled = locked,

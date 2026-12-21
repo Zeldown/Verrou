@@ -40,6 +40,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.verrou.R
 import dev.verrou.data.RelockMode
@@ -66,6 +67,7 @@ internal fun HomeScreen(
 	state: VerrouState,
 	catalog: AppCatalog,
 	health: Health,
+	notificationAccess: Boolean,
 	onToggle: (String, Boolean) -> Unit,
 	onOpenApp: (AppCatalog.App) -> Unit,
 	onFix: () -> Unit,
@@ -86,7 +88,7 @@ internal fun HomeScreen(
 		}
 		LazyColumn(modifier = Modifier.fillMaxSize()) {
 			item {
-				StatusCard(state, health, onFix)
+				StatusCard(state, apps?.count { it.packageName in state.locked } ?: state.locked.size, health, onFix)
 			}
 			item {
 				SearchField(search)
@@ -114,17 +116,12 @@ internal fun HomeScreen(
 					SectionHeader(stringResource(R.string.home_locked, locked.size))
 				}
 				items(locked, key = { it.packageName }) { app ->
-					AppRow(app, catalog, true, subtitleOf(app, state), onToggle, onOpenApp)
+					AppRow(app, catalog, true, subtitleOf(app, state, notificationAccess), onToggle, onOpenApp)
 				}
 			}
 			if (others.isNotEmpty()) {
 				item {
-					Text(
-						stringResource(R.string.home_others),
-						style = MaterialTheme.typography.titleSmall,
-						color = MaterialTheme.colorScheme.onSurfaceVariant,
-						modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 4.dp),
-					)
+					SectionHeader(stringResource(R.string.home_others))
 				}
 				items(others, key = { it.packageName }) { app ->
 					AppRow(app, catalog, false, null, onToggle, onOpenApp)
@@ -134,11 +131,11 @@ internal fun HomeScreen(
 	}
 }
 
-private fun subtitleOf(app: AppCatalog.App, state: VerrouState): Subtitle {
+private fun subtitleOf(app: AppCatalog.App, state: VerrouState, notificationAccess: Boolean): Subtitle {
 	val schedules = state.schedules[app.packageName].orEmpty()
 	return when {
 		schedules.isNotEmpty() -> Subtitle.Scheduled(schedules.first().start, schedules.first().end, schedules.size)
-		app.packageName in state.hiddenNotifications -> Subtitle.Hidden
+		notificationAccess && app.packageName in state.hiddenNotifications -> Subtitle.Hidden
 		else -> Subtitle.Locked
 	}
 }
@@ -150,7 +147,7 @@ internal sealed interface Subtitle {
 }
 
 @Composable
-private fun StatusCard(state: VerrouState, health: Health, onFix: () -> Unit) {
+private fun StatusCard(state: VerrouState, count: Int, health: Health, onFix: () -> Unit) {
 	val ok = health == Health.ACTIVE
 	val container = if (ok) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer
 	val content = if (ok) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
@@ -171,7 +168,7 @@ private fun StatusCard(state: VerrouState, health: Health, onFix: () -> Unit) {
 		RelockMode.FIVE_MINUTES -> stringResource(R.string.relock_five_short)
 	}
 	val text = when (health) {
-		Health.ACTIVE -> pluralStringResource(R.plurals.status_apps, state.locked.size, state.locked.size, relock)
+		Health.ACTIVE -> pluralStringResource(R.plurals.status_apps, count, count, relock)
 		Health.FALLBACK -> stringResource(R.string.status_fallback_text)
 		Health.OFF -> stringResource(R.string.status_off_text)
 		Health.INTERRUPTED -> stringResource(R.string.status_interrupted_text)
@@ -256,7 +253,7 @@ private fun AppRow(app: AppCatalog.App, catalog: AppCatalog, locked: Boolean, su
 			Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh))
 		}
 		Column(modifier = Modifier.weight(1F)) {
-			Text(app.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+			Text(app.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
 			if (subtitle != null) {
 				Text(
 					when (subtitle) {
@@ -267,6 +264,7 @@ private fun AppRow(app: AppCatalog.App, catalog: AppCatalog, locked: Boolean, su
 					style = MaterialTheme.typography.bodySmall,
 					color = MaterialTheme.colorScheme.onSurfaceVariant,
 					maxLines = 1,
+					overflow = TextOverflow.Ellipsis,
 				)
 			}
 		}

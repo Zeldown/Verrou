@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -38,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.verrou.R
 import dev.verrou.data.Palette
@@ -147,7 +147,7 @@ internal fun SettingsScreen(
 					} else {
 						Color(Palettes.accent(palette, dark).primary)
 					}
-					Swatch(stringResource(palette.label()), color, selected) { onUpdate { it.copy(palette = palette) } }
+					Swatch(stringResource(palette.label()), color, selected, Modifier.weight(1F)) { onUpdate { it.copy(palette = palette) } }
 				}
 			}
 			SectionHeader(stringResource(R.string.settings_about))
@@ -158,10 +158,9 @@ internal fun SettingsScreen(
 }
 
 @Composable
-private fun Swatch(label: String, color: Color, selected: Boolean, onSelect: () -> Unit) {
+private fun Swatch(label: String, color: Color, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
 	Column(
-		modifier = Modifier
-			.width(68.dp)
+		modifier = modifier
 			.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
 			.padding(vertical = 4.dp),
 		horizontalAlignment = Alignment.CenterHorizontally,
@@ -180,7 +179,7 @@ private fun Swatch(label: String, color: Color, selected: Boolean, onSelect: () 
 				Icon(Icons.Check, contentDescription = null, tint = if (color.luminance() > 0.5F) Color.Black else Color.White, modifier = Modifier.size(20.dp))
 			}
 		}
-		Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, minLines = 2, maxLines = 2)
+		Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
 	}
 }
 

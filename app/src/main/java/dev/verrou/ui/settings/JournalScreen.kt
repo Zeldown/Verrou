@@ -64,7 +64,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 						Icon(Icons.ShieldOff, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
 						Column {
 							val moment = Instant.ofEpochMilli(alert.time).atZone(zone)
-							Text(stringResource(if (alert.type == JournalType.PROTECTION_INTERRUPTED) R.string.journal_interrupted_alert else R.string.journal_alert_title, moment.format(time)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+							Text(stringResource(if (alert.type == JournalType.PROTECTION_INTERRUPTED) R.string.journal_interrupted_alert else R.string.journal_alert_title, moment.format(if (moment.toLocalDate() == LocalDate.now(zone)) time else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
 							Text(stringResource(R.string.journal_alert_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(top = 4.dp))
 						}
 					}
