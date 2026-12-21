@@ -73,6 +73,12 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private var recheck: Job? = null
 
+	private var deferred: Job? = null
+
+	private val bursts: HashMap<String, Int> = HashMap()
+
+	private var burstSecond: Long = 0L
+
 	private var resumedSince: Long = System.currentTimeMillis() - 3_600_000L
 
 	private val activitiesResumed: LinkedHashMap<String, String> = LinkedHashMap()
@@ -221,6 +227,15 @@ public class LockAccessibilityService : AccessibilityService() {
 	}
 
 	override fun onAccessibilityEvent(event: AccessibilityEvent) {
+		if (this.flooding(event.packageName?.toString())) {
+			if (this.deferred?.isActive != true) {
+				this.deferred = this.scope.launch {
+					delay(100L)
+					this@LockAccessibilityService.evaluate()
+				}
+			}
+			return
+		}
 		if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && event.windowId != -1) {
 			event.packageName?.toString()?.let { this.owners[event.windowId] = it }
 		}
@@ -427,9 +442,27 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 	}
 
+	private fun flooding(packageName: String?): Boolean {
+		if (packageName == null || packageName == "com.android.systemui" || packageName in this.recentsOwners || !this::verrou.isInitialized) {
+			return false
+		}
+		val second = SystemClock.uptimeMillis() / 1_000L
+		if (second != this.burstSecond) {
+			this.burstSecond = second
+			this.bursts.clear()
+		}
+		val count = (this.bursts[packageName] ?: 0) + 1
+		this.bursts[packageName] = count
+		val state = this.verrou.store.current.value ?: return false
+		return count > 30 && !this.verrou.guard.needsLock(packageName, state)
+	}
+
 	private fun isActivity(packageName: String, className: String?): Boolean {
 		if (className == null) {
 			return false
+		}
+		if (this.activities.size > 512) {
+			this.activities.clear()
 		}
 		return this.activities.getOrPut("$packageName/$className") {
 			try {
