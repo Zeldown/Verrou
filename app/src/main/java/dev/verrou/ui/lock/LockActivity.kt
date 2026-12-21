@@ -126,6 +126,7 @@ public class LockActivity : FragmentActivity() {
 	override fun onResume() {
 		super.onResume()
 		this.setShowWhenLocked(true)
+		this.verrou.checkScreenLock(this)
 		val target = this.target ?: return
 		val state = this.verrou.store.current.value ?: return
 		if (!this.recovering && state.biometric && this.prompted != target && this.biometrics.isAvailable()) {

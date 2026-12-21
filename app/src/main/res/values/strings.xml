@@ -145,6 +145,10 @@
 	<string name="journal_biometric_on">Fingerprint unlock turned on</string>
 	<string name="journal_reinforced_off">Reinforced protection turned off</string>
 	<string name="journal_screen_lock">The phone\'s screen lock was removed: phone code recovery turned off</string>
+	<string name="journal_relock">Relock changed</string>
+	<string name="journal_recents_off">Recent apps lock turned off</string>
+	<string name="journal_schedule">%1$s schedule changed</string>
+	<string name="journal_recovery_changed">Recovery methods changed</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>

@@ -32,13 +32,7 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 		if (this.verrou.keys.biometricCipher() == null) {
 			this.invalidate()
 		}
-		if (this.verrou.store.now().recovery?.deviceCredential == true && !this.isDeviceSecure()) {
-			Notifications(this.activity).alertScreenLock()
-			this.verrou.store.launchUpdate { current ->
-				val recovery = current.recovery?.copy(deviceCredential = false)
-				current.copy(recovery = recovery?.takeIf { it.methods().isNotEmpty() }, journal = this.verrou.journal.append(current.journal, JournalType.SCREEN_LOCK_REMOVED, null))
-			}
-		}
+		this.verrou.checkScreenLock(this.activity)
 	}
 
 	public fun isDeviceSecure(): Boolean = this.activity.getSystemService(KeyguardManager::class.java).isDeviceSecure

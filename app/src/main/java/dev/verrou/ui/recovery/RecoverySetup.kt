@@ -118,7 +118,10 @@ internal fun RecoverySetupFlow(
 		}
 		Stage.KEY -> KeyScreen(verrou, step, key, { stage = Stage.CHOOSE }) { record ->
 			key = record
-			verrou.store.launchUpdate { it.copy(recovery = (it.recovery ?: Recovery()).copy(key = record)) }
+			verrou.store.launchUpdate { before ->
+				val after = before.copy(recovery = (before.recovery ?: Recovery()).copy(key = record))
+				after.copy(journal = verrou.journal.audit(before, after))
+			}
 			afterKey()
 		}
 		Stage.QUESTIONS -> QuestionsScreen(verrou, step, questions, { stage = Stage.CHOOSE }) { list ->

@@ -144,6 +144,10 @@
 	<string name="journal_biometric_on">Déverrouillage par empreinte activé</string>
 	<string name="journal_reinforced_off">Protection renforcée désactivée</string>
 	<string name="journal_screen_lock">Le verrouillage d\'écran du téléphone a été retiré : récupération par le code du téléphone désactivée</string>
+	<string name="journal_relock">Reverrouillage modifié</string>
+	<string name="journal_recents_off">Verrouillage des applis récentes désactivé</string>
+	<string name="journal_schedule">Horaires de %1$s modifiés</string>
+	<string name="journal_recovery_changed">Moyens de récupération modifiés</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>

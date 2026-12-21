@@ -232,7 +232,10 @@ public class MainActivity : FragmentActivity() {
 	}
 
 	private fun update(transform: (VerrouState) -> VerrouState) {
-		this.verrou.store.launchUpdate(transform)
+		this.verrou.store.launchUpdate { before ->
+			val after = transform(before)
+			after.copy(journal = this.verrou.journal.audit(before, after))
+		}
 	}
 
 	private fun savePin(pin: CharArray, onSaved: () -> Unit) {
@@ -387,7 +390,10 @@ public class MainActivity : FragmentActivity() {
 				packageName = null,
 				onBiometric = null,
 				onForgot = null,
-				onUnlocked = { confirmed = true },
+				onUnlocked = {
+					this.markUnlocked()
+					confirmed = true
+				},
 			)
 			return
 		}
@@ -471,7 +477,10 @@ public class MainActivity : FragmentActivity() {
 					packageName = null,
 					onBiometric = null,
 					onForgot = null,
-					onUnlocked = { stack[stack.size - 1] = route.next },
+					onUnlocked = {
+						this.markUnlocked()
+						stack[stack.size - 1] = route.next
+					},
 				)
 			}
 			Route.Recovery -> RecoverySetupFlow(

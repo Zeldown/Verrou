@@ -1,5 +1,6 @@
 package dev.verrou
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.graphics.Rect
 import android.os.SystemClock
@@ -72,6 +73,17 @@ public class Verrou(context: Context) {
 		}
 		this.store.launchUpdate { state ->
 			if (state.schedules.isEmpty()) state else state.copy(clockTampered = true, journal = this.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
+		}
+	}
+
+	public fun checkScreenLock(context: Context) {
+		if (this.store.now().recovery?.deviceCredential != true || context.getSystemService(KeyguardManager::class.java).isDeviceSecure) {
+			return
+		}
+		Notifications(context).alertScreenLock()
+		this.store.launchUpdate { current ->
+			val recovery = current.recovery?.copy(deviceCredential = false)
+			current.copy(recovery = recovery?.takeIf { it.key != null || it.questions.isNotEmpty() || it.biometric }, journal = this.journal.append(current.journal, JournalType.SCREEN_LOCK_REMOVED, null))
 		}
 	}
 
