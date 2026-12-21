@@ -168,7 +168,7 @@
 	<string name="journal_recents_off">Recent apps lock turned off</string>
 	<string name="journal_schedule">%1$s schedule changed</string>
 	<string name="journal_recovery_changed">Recovery methods changed</string>
-	<string name="journal_admin_off">Uninstall protection turned off</string>
+	<string name="journal_admin_off">Block uninstalling turned off</string>
 	<string name="journal_notifications_off">Verrou\'s alerts were turned off</string>
 	<string name="journal_notifications_shown">%1$s notifications shown again</string>
 	<string name="journal_hiding_off">Notification access removed: notifications no longer hidden</string>
@@ -296,7 +296,7 @@
 	<string name="notification_service_text">A screen reader or another tool can now read the screen. Tap to check.</string>
 	<string name="notification_screen_lock_title">Phone code recovery turned off</string>
 	<string name="notification_screen_lock_text">The phone has no screen lock anymore. Check your recovery methods.</string>
-	<string name="notification_admin_title">Uninstall protection turned off</string>
+	<string name="notification_admin_title">Block uninstalling turned off</string>
 	<string name="notification_admin_text">Verrou can now be uninstalled. Tap to check.</string>
 	<string name="notification_listener_title">An app can read your notifications</string>
 	<string name="notification_listener_text">Another app was given notification access: it sees hidden notifications too. Tap to check.</string>

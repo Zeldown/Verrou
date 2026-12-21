@@ -167,7 +167,7 @@
 	<string name="journal_recents_off">Verrouillage des applis récentes désactivé</string>
 	<string name="journal_schedule">Horaires de %1$s modifiés</string>
 	<string name="journal_recovery_changed">Moyens de récupération modifiés</string>
-	<string name="journal_admin_off">Protection contre la désinstallation désactivée</string>
+	<string name="journal_admin_off">Option « Empêcher la désinstallation » désactivée</string>
 	<string name="journal_notifications_off">Les alertes de Verrou ont été coupées</string>
 	<string name="journal_notifications_shown">Notifications de %1$s de nouveau visibles</string>
 	<string name="journal_hiding_off">Accès aux notifications retiré : les notifications ne sont plus masquées</string>
@@ -295,7 +295,7 @@
 	<string name="notification_service_text">Un lecteur d\'écran ou un autre outil peut maintenant lire l\'écran. Touche pour vérifier.</string>
 	<string name="notification_screen_lock_title">Récupération par le code du téléphone désactivée</string>
 	<string name="notification_screen_lock_text">Le téléphone n\'a plus de verrouillage d\'écran. Vérifie tes moyens de récupération.</string>
-	<string name="notification_admin_title">Protection contre la désinstallation désactivée</string>
+	<string name="notification_admin_title">Option « Empêcher la désinstallation » désactivée</string>
 	<string name="notification_admin_text">Verrou peut maintenant être désinstallé. Touche pour vérifier.</string>
 	<string name="notification_listener_title">Une appli peut lire tes notifications</string>
 	<string name="notification_listener_text">Une autre appli a reçu l\'accès aux notifications : elle voit aussi les notifications masquées. Touche pour vérifier.</string>
