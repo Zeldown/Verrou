@@ -167,6 +167,7 @@
 	<string name="journal_notifications_shown">%1$s notifications shown again</string>
 	<string name="journal_hiding_off">Notification access removed: notifications no longer hidden</string>
 	<string name="journal_listener">Another app was given notification access</string>
+	<string name="journal_suspended">%1$s is no longer locked: it became the default phone or home app</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -243,6 +244,7 @@
 	<string name="limits_readers">Stopping a screen reader or the assistant from reading picture-in-picture windows and bubbles that Verrou covers · a new screen reader is noted in the journal</string>
 	<string name="limits_features">Stopping a locked app\'s autofill, quick settings tile or keyboard from working in other apps</string>
 	<string name="limits_indirect">Stopping actions on a locked app done without opening it: assistant voice commands and extensions, contactless payment</string>
+	<string name="limits_heads_up">Hiding the first instant of a new notification from a locked app, before Verrou removes it</string>
 	<string name="limits_boot">Opening an app in the first seconds after the phone starts, before Verrou is ready</string>
 	<string name="limits_more_title">Need more?</string>
 	<string name="limits_more_text">Android 15 Private Space hides and encrypts apps at system level. It is much stronger, but apps are reinstalled there without their data.</string>
@@ -285,6 +287,8 @@
 	<string name="notification_admin_text">Verrou can now be uninstalled. Tap to check.</string>
 	<string name="notification_listener_title">An app can read your notifications</string>
 	<string name="notification_listener_text">Another app was given notification access: it sees hidden notifications too. Tap to check.</string>
+	<string name="notification_suspended_title">%1$s is no longer locked</string>
+	<string name="notification_suspended_text">It became the default phone or home app, which Verrou cannot lock. Tap to check.</string>
 	<string name="notification_interrupted_title">Verrou was stopped</string>
 	<string name="notification_interrupted_text">Someone may have stopped the protection. Tap to check.</string>
 	<string name="notification_new_app_title">%1$s installed</string>

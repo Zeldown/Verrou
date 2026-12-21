@@ -88,6 +88,14 @@
 		<package android:name="com.google.android.apps.wellbeing" />
 		<package android:name="com.samsung.android.forest" />
 		<package android:name="com.samsung.accessibility" />
+		<package android:name="com.sec.android.easyMover" />
+		<package android:name="com.miui.huanji" />
+		<package android:name="com.miui.backup" />
+		<package android:name="com.coloros.backuprestore" />
+		<package android:name="com.oplus.phoneclone" />
+		<package android:name="com.hicloud.android.clone" />
+		<package android:name="com.huawei.KoBackup" />
+		<package android:name="com.vivo.easyshare" />
 	</queries>
 
 	<application

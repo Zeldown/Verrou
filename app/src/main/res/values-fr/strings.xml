@@ -166,6 +166,7 @@
 	<string name="journal_notifications_shown">Notifications de %1$s de nouveau visibles</string>
 	<string name="journal_hiding_off">Accès aux notifications retiré : notifications plus masquées</string>
 	<string name="journal_listener">Une autre appli a reçu l\'accès aux notifications</string>
+	<string name="journal_suspended">%1$s n\'est plus verrouillée : elle est devenue l\'appli de téléphone ou d\'accueil par défaut</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -242,6 +243,7 @@
 	<string name="limits_readers">Empêcher un lecteur d\'écran ou l\'assistant de lire l\'image dans l\'image et les bulles que Verrou couvre · un nouveau lecteur d\'écran est noté dans le journal</string>
 	<string name="limits_features">Empêcher le remplissage automatique, la tuile des réglages rapides ou le clavier d\'une appli verrouillée de marcher dans les autres applis</string>
 	<string name="limits_indirect">Empêcher les actions faites sur une appli verrouillée sans l\'ouvrir : commandes vocales et extensions de l\'assistant, paiement sans contact</string>
+	<string name="limits_heads_up">Masquer le premier instant d\'une nouvelle notification d\'une appli verrouillée, avant que Verrou la retire</string>
 	<string name="limits_boot">Ouvrir une appli dans les premières secondes après le démarrage du téléphone, avant que Verrou soit prêt</string>
 	<string name="limits_more_title">Besoin de plus ?</string>
 	<string name="limits_more_text">L\'Espace privé d\'Android 15 cache et chiffre des applis au niveau du système. Il est bien plus solide, mais les applis y sont réinstallées sans leurs données.</string>
@@ -284,6 +286,8 @@
 	<string name="notification_admin_text">Verrou peut maintenant être désinstallé. Touche pour vérifier.</string>
 	<string name="notification_listener_title">Une appli peut lire tes notifications</string>
 	<string name="notification_listener_text">Une autre appli a reçu l\'accès aux notifications : elle voit aussi les notifications masquées. Touche pour vérifier.</string>
+	<string name="notification_suspended_title">%1$s n\'est plus verrouillée</string>
+	<string name="notification_suspended_text">Elle est devenue l\'appli de téléphone ou d\'accueil par défaut, que Verrou ne peut pas verrouiller. Touche pour vérifier.</string>
 	<string name="notification_interrupted_title">Verrou a été arrêté</string>
 	<string name="notification_interrupted_text">Quelqu\'un a peut-être arrêté la protection. Touche pour vérifier.</string>
 	<string name="notification_new_app_title">%1$s installée</string>

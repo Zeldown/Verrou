@@ -106,6 +106,16 @@ public class Notifications(private val context: Context) {
 			.build())
 	}
 
+	public fun alertSuspended(label: String) {
+		this.notify(9, Notification.Builder(this.context, "alerts")
+			.setSmallIcon(R.drawable.ic_lock)
+			.setContentTitle(this.context.getString(R.string.notification_suspended_title, label))
+			.setContentText(this.context.getString(R.string.notification_suspended_text))
+			.setContentIntent(this.openApp())
+			.setAutoCancel(true)
+			.build())
+	}
+
 	public fun proposeLock(packageName: String, label: String) {
 		val intent = Intent(this.context, LockAppReceiver::class.java).putExtra(LockAppReceiver.EXTRA_PACKAGE, packageName)
 		val action = PendingIntent.getBroadcast(this.context, packageName.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

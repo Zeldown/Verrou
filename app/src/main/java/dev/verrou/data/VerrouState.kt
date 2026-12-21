@@ -26,6 +26,9 @@ public data class VerrouState(
 	public val guardBoot: Int? = null,
 	public val guardUpdate: Long? = null,
 	public val guardSeen: Long? = null,
+	public val savedOffset: Long? = null,
+	public val savedBoot: Int? = null,
+	public val suspended: Set<String> = emptySet(),
 	public val alertsOff: Boolean = false,
 	public val hidingOff: Boolean = false,
 	public val listenerGranted: Boolean = false,
@@ -106,6 +109,7 @@ public enum class JournalType {
 	NOTIFICATIONS_SHOWN,
 	HIDING_OFF,
 	LISTENER_ADDED,
+	LOCK_SUSPENDED,
 }
 
 @Serializable

@@ -54,6 +54,14 @@ public class SystemApps(private val context: Context) {
 			"com.google.android.apps.wellbeing",
 			"com.samsung.android.forest",
 			"com.samsung.accessibility",
+			"com.sec.android.easyMover",
+			"com.miui.huanji",
+			"com.miui.backup",
+			"com.coloros.backuprestore",
+			"com.oplus.phoneclone",
+			"com.hicloud.android.clone",
+			"com.huawei.KoBackup",
+			"com.vivo.easyshare",
 		).filter { this.installed(it) }
 		val home = manager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
 		val excluded = setOfNotNull(this.context.packageName, home, "android", "com.android.systemui")

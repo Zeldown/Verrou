@@ -109,15 +109,16 @@ public class LockAccessibilityService : AccessibilityService() {
 					this@LockAccessibilityService.evaluate()
 				}
 				Intent.ACTION_USER_PRESENT -> {
-					this@LockAccessibilityService.verrou.store.launchUpdate { it.copy(guardSeen = System.currentTimeMillis()) }
+					this@LockAccessibilityService.verrou.heartbeat(this@LockAccessibilityService)
 					this@LockAccessibilityService.verrou.checkScreenLock(context)
 					this@LockAccessibilityService.verrou.checkAlerts()
 					this@LockAccessibilityService.verrou.checkNotificationAccess()
+					this@LockAccessibilityService.verrou.checkSuspended(context)
 					this@LockAccessibilityService.verrou.relockAll()
 					this@LockAccessibilityService.evaluate()
 				}
 				Intent.ACTION_SCREEN_ON -> {
-					this@LockAccessibilityService.verrou.store.launchUpdate { it.copy(guardSeen = System.currentTimeMillis()) }
+					this@LockAccessibilityService.verrou.heartbeat(this@LockAccessibilityService)
 					this@LockAccessibilityService.evaluate()
 				}
 				Intent.ACTION_SHUTDOWN -> this@LockAccessibilityService.verrou.freezeLockouts(context)
@@ -146,6 +147,8 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, provider, "com.android.systemui")
 		this.recentsLabels = this.findRecentsLabels()
 		this.onServicesChanged()
+		this.verrou.checkClockAtStart(this)
+		this.verrou.checkSuspended(this)
 		this.verrou.checkAlerts()
 		this.verrou.checkNotificationAccess()
 		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, this.servicesObserver)
@@ -177,7 +180,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			if (journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type != JournalType.ACCESSIBILITY_ON) {
 				journal = this.verrou.journal.append(journal, JournalType.ACCESSIBILITY_ON, null)
 			}
-			state.copy(guardBoot = boot, guardUpdate = update, guardSeen = System.currentTimeMillis(), journal = journal)
+			this.verrou.beat(state.copy(guardBoot = boot, guardUpdate = update, journal = journal), boot)
 		}
 		this.scope.launch { this@LockAccessibilityService.verrou.store.current.filterNotNull().collect { this@LockAccessibilityService.evaluate() } }
 		this.scope.launch { this@LockAccessibilityService.verrou.lockWindow.collect { this@LockAccessibilityService.evaluate() } }
@@ -185,7 +188,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			while (true) {
 				delay(60_000L - System.currentTimeMillis() % 60_000L + 500L)
 				if (System.currentTimeMillis() / 60_000L % 5L == 0L) {
-					this@LockAccessibilityService.verrou.store.launchUpdate { it.copy(guardSeen = System.currentTimeMillis()) }
+					this@LockAccessibilityService.verrou.heartbeat(this@LockAccessibilityService)
 				}
 				if (this@LockAccessibilityService.verrou.store.current.value?.schedules?.isNotEmpty() == true) {
 					this@LockAccessibilityService.evaluate()

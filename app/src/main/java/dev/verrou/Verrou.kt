@@ -8,6 +8,7 @@ import android.provider.Settings
 import dev.verrou.data.Journal
 import dev.verrou.data.JournalType
 import dev.verrou.data.StateStore
+import dev.verrou.data.VerrouState
 import dev.verrou.lock.Guard
 import dev.verrou.lock.LockRules
 import dev.verrou.lock.Sessions
@@ -73,6 +74,40 @@ public class Verrou(context: Context) {
 		}
 		this.store.launchUpdate { state ->
 			if (state.schedules.isEmpty()) state else state.copy(clockTampered = true, journal = this.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
+		}
+	}
+
+	public fun beat(state: VerrouState, boot: Int): VerrouState = state.copy(guardSeen = System.currentTimeMillis(), savedOffset = System.currentTimeMillis() - SystemClock.elapsedRealtime(), savedBoot = boot)
+
+	public fun heartbeat(context: Context) {
+		val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
+		this.store.launchUpdate { this.beat(it, boot) }
+	}
+
+	public fun checkClockAtStart(context: Context) {
+		val state = this.store.now()
+		val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
+		val now = System.currentTimeMillis()
+		val offset = now - SystemClock.elapsedRealtime()
+		val saved = state.savedOffset
+		val jumped = (state.savedBoot == boot && saved != null && abs(offset - saved) > 120_000L) || (state.guardSeen != null && now < state.guardSeen - 120_000L)
+		this.clockOffset = offset
+		if (!jumped || state.schedules.isEmpty()) {
+			return
+		}
+		this.store.launchUpdate { current -> current.copy(clockTampered = true, journal = this.journal.append(current.journal, JournalType.CLOCK_CHANGED, null)) }
+	}
+
+	public fun checkSuspended(context: Context) {
+		val state = this.store.now()
+		val suspended = state.locked.intersect(this.catalog.excluded())
+		if (suspended == state.suspended) {
+			return
+		}
+		val added = suspended - state.suspended.orEmpty()
+		added.forEach { Notifications(context).alertSuspended(this.catalog.label(it)) }
+		this.store.launchUpdate { current ->
+			current.copy(suspended = suspended, journal = added.fold(current.journal) { journal, packageName -> this.journal.append(journal, JournalType.LOCK_SUSPENDED, packageName) })
 		}
 	}
 

@@ -54,6 +54,7 @@ public class FallbackService : LifecycleService() {
 	override fun onCreate() {
 		super.onCreate()
 		this.verrou = Verrou.of(this)
+		this.verrou.checkClockAtStart(this)
 		this.cover = CoverOverlay(this, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY)
 		this.startForeground(1, Notifications(this).protection(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
 		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter().apply {

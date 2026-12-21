@@ -208,6 +208,7 @@ public class MainActivity : FragmentActivity() {
 		this.hiding = this.verrou.store.current.value?.let { state -> state.listenerGranted && state.locked.any { it in state.hiddenNotifications } } == true && !this.notificationAccess
 		this.verrou.checkAlerts()
 		this.verrou.checkNotificationAccess()
+		this.verrou.checkSuspended(this)
 	}
 
 	private fun health(active: Boolean): Health = when {
