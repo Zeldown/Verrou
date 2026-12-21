@@ -45,7 +45,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 	val today = LocalDate.now(zone)
 	val time = timeFormatter()
 	val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
-	val groups = journal.asReversed().groupBy { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
+	val groups = journal.sortedByDescending { it.time }.groupBy { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
 	val alert = journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON }?.takeIf { it.type == JournalType.ACCESSIBILITY_OFF && System.currentTimeMillis() - it.time < 7L * 86_400_000L }
 		?: journal.lastOrNull { it.type == JournalType.PROTECTION_INTERRUPTED }?.takeIf { System.currentTimeMillis() - it.time < 7L * 86_400_000L }
 	Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
@@ -65,7 +65,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 						Icon(Icons.ShieldOff, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
 						Column {
 							val moment = Instant.ofEpochMilli(alert.time).atZone(zone)
-							Text(stringResource(if (alert.type == JournalType.PROTECTION_INTERRUPTED) R.string.journal_interrupted_alert else R.string.journal_alert_title, moment.format(if (moment.toLocalDate() == LocalDate.now(zone)) time else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+							Text(stringResource(if (alert.type == JournalType.PROTECTION_INTERRUPTED) R.string.journal_interrupted_alert else R.string.journal_alert_title, if (moment.toLocalDate() == today) moment.format(time) else moment.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)) + " " + moment.format(time)), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
 							Text(stringResource(R.string.journal_alert_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(top = 4.dp))
 						}
 					}

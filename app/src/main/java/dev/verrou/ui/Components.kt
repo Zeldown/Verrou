@@ -103,7 +103,7 @@ internal fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> U
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.spacedBy(16.dp),
 	) {
-		RowText(title, subtitle)
+		RowText(title, subtitle, enabled)
 		Switch(
 			checked = checked,
 			onCheckedChange = null,
@@ -133,8 +133,8 @@ internal fun NavRow(title: String, onClick: () -> Unit, subtitle: String? = null
 }
 
 @Composable
-private fun RowScope.RowText(title: String, subtitle: String?) {
-	Column(modifier = Modifier.weight(1F)) {
+private fun RowScope.RowText(title: String, subtitle: String?, enabled: Boolean = true) {
+	Column(modifier = Modifier.weight(1F).alpha(if (enabled) 1F else 0.38F)) {
 		Text(title, style = MaterialTheme.typography.bodyLarge)
 		if (subtitle != null) {
 			Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
