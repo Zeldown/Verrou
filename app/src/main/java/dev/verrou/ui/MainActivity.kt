@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
@@ -287,13 +288,13 @@ public class MainActivity : FragmentActivity() {
 
 	@Composable
 	private fun Onboarding() {
-		var step by remember { mutableStateOf(Step.WELCOME) }
+		var step by rememberSaveable { mutableStateOf(Step.WELCOME) }
 		var first by remember { mutableStateOf<CharArray?>(null) }
 		var error by remember { mutableStateOf<String?>(null) }
 		val mismatch = stringResource(R.string.code_mismatch)
 		val biometric = this.biometrics.isAvailable()
 		val steps = if (biometric) 4 else 3
-		when (step) {
+		when (if (step == Step.CONFIRM && first == null) Step.CODE else step) {
 			Step.WELCOME -> WelcomeScreen(onStart = { step = Step.CODE }, onLimits = { step = Step.LIMITS })
 			Step.LIMITS -> {
 				BackHandler { step = Step.WELCOME }
@@ -380,7 +381,7 @@ public class MainActivity : FragmentActivity() {
 				unlocker = this.unlocker,
 				biometricReady = this.biometrics.isReady() && !this.biometrics.hasFace(),
 				deviceSecure = this.biometrics.isDeviceSecure(),
-				onBiometric = { ok -> this.biometrics.authenticate(this.getString(R.string.app_name)) { ok() } },
+				onBiometric = { ok -> this.biometrics.authenticate(this.getString(R.string.app_name), R.string.action_cancel) { ok() } },
 				onDeviceCredential = { ok -> this.biometrics.deviceCredential(this.getString(R.string.app_name)) { ok() } },
 				onCancel = { this.recovering = false },
 			) { newPin, method ->

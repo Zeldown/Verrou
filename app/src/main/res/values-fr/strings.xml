@@ -170,7 +170,7 @@
 	<string name="journal_admin_off">Protection contre la désinstallation désactivée</string>
 	<string name="journal_notifications_off">Les alertes de Verrou ont été coupées</string>
 	<string name="journal_notifications_shown">Notifications de %1$s de nouveau visibles</string>
-	<string name="journal_hiding_off">Accès aux notifications retiré : notifications plus masquées</string>
+	<string name="journal_hiding_off">Accès aux notifications retiré : les notifications ne sont plus masquées</string>
 	<string name="journal_listener">Une autre appli a reçu l\'accès aux notifications</string>
 	<string name="journal_keyboard">Un nouveau clavier a été activé</string>
 	<string name="journal_reset">Les données de Verrou ont été effacées : code, applis verrouillées et journal remis à zéro</string>
@@ -188,7 +188,7 @@
 	<string name="action_continue">Continuer</string>
 	<string name="lock_recover">Récupérer mon code</string>
 	<string name="recovery_choose_title">Si tu oublies ton code</string>
-	<string name="recovery_choose_subtitle">Choisis comment tu pourras revenir. Au moins un moyen ; tu pourras changer plus tard dans les Réglages.</string>
+	<string name="recovery_choose_subtitle">Choisis comment tu pourras revenir. Au moins un moyen ; tu pourras les modifier plus tard dans les Réglages.</string>
 	<string name="recovery_recommended">Recommandée</string>
 	<string name="recovery_key">Clé de secours</string>
 	<string name="recovery_key_text">Une clé aléatoire à noter sur papier. Impossible à deviner.</string>

@@ -48,7 +48,7 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 
 	public fun isDeviceSecure(): Boolean = this.activity.getSystemService(KeyguardManager::class.java).isDeviceSecure
 
-	public fun authenticate(title: String, onSuccess: () -> Unit) {
+	public fun authenticate(title: String, negative: Int = R.string.lock_use_code, onSuccess: () -> Unit) {
 		val cipher = this.verrou.keys.biometricCipher()
 		if (cipher == null) {
 			this.invalidate()
@@ -67,7 +67,7 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 		})
 		val info = BiometricPrompt.PromptInfo.Builder()
 			.setTitle(title)
-			.setNegativeButtonText(this.activity.getString(R.string.lock_use_code))
+			.setNegativeButtonText(this.activity.getString(negative))
 			.setAllowedAuthenticators(BIOMETRIC_STRONG)
 			.setConfirmationRequired(true)
 			.build()
@@ -76,7 +76,7 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 
 	public fun enroll(title: String, onSuccess: () -> Unit) {
 		this.verrou.keys.createBiometricKey()
-		this.authenticate(title, onSuccess)
+		this.authenticate(title, R.string.action_cancel, onSuccess)
 	}
 
 	private fun invalidate() {

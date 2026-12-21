@@ -42,7 +42,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
@@ -111,25 +110,29 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 						Text(stringResource(R.string.schedule_to), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 						TimeButton(formatMinute(schedule.end), Modifier.weight(1F)) { editing = index to false }
 					}
-					Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+					Row(modifier = Modifier.fillMaxWidth()) {
 						days.forEachIndexed { day, letter ->
 							val on = schedule.days and (1 shl day) != 0
-							Box(modifier = Modifier.weight(1F), contentAlignment = Alignment.Center) {
+							val last = on && schedule.days == 1 shl day
+							Box(
+								modifier = Modifier
+									.weight(1F)
+									.heightIn(min = 48.dp)
+									.toggleable(value = on, enabled = !last, role = Role.Checkbox) {
+										onSave(schedules.mapIndexed { other, it -> if (other == index) it.copy(days = it.days xor (1 shl day)) else it })
+									}
+									.semantics { this.contentDescription = dayNames[day] },
+								contentAlignment = Alignment.Center,
+							) {
 								Surface(
 									shape = CircleShape,
 									color = if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
 									contentColor = if (on) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
 									modifier = Modifier
+										.padding(horizontal = 2.dp)
 										.widthIn(max = 40.dp)
 										.fillMaxWidth()
-										.aspectRatio(1F)
-										.clip(CircleShape)
-										.toggleable(value = on, role = Role.Checkbox) {
-											if (schedule.days xor (1 shl day) != 0) {
-												onSave(schedules.mapIndexed { other, it -> if (other == index) it.copy(days = it.days xor (1 shl day)) else it })
-											}
-										}
-										.semantics { this.contentDescription = dayNames[day] },
+										.aspectRatio(1F),
 								) {
 									Column(verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
 										Text(letter, style = MaterialTheme.typography.labelLarge)

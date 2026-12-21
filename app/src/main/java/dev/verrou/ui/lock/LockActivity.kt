@@ -87,7 +87,7 @@ public class LockActivity : FragmentActivity() {
 							unlocker = this.unlocker,
 							biometricReady = this.biometrics.isReady() && !this.biometrics.hasFace(),
 							deviceSecure = this.biometrics.isDeviceSecure(),
-							onBiometric = { ok -> this.biometrics.authenticate(this.title(target)) { ok() } },
+							onBiometric = { ok -> this.biometrics.authenticate(this.title(target), R.string.action_cancel) { ok() } },
 							onDeviceCredential = { ok -> this.biometrics.deviceCredential(this.title(target)) { ok() } },
 							onCancel = { this.recovering = false },
 						) { newPin, method ->

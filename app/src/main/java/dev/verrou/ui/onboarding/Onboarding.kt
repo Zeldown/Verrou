@@ -143,6 +143,7 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 			}
 		}
 		PinPad(
+			modifier = Modifier.align(Alignment.CenterHorizontally),
 			onDigit = { digit ->
 				if (entered.size < (expected ?: 8)) {
 					entered += digit

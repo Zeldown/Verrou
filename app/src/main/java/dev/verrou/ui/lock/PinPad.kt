@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -74,7 +75,7 @@ internal fun PinPad(
 	confirmEnabled: Boolean = enabled,
 ) {
 	val digits = remember(shuffle) { if (shuffle) ('0'..'9').shuffled() else listOf('1', '2', '3', '4', '5', '6', '7', '8', '9', '0') }
-	Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+	Column(modifier = modifier.widthIn(max = 360.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 		for (row in 0 until 3) {
 			Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
 				for (column in 0 until 3) {
