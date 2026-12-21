@@ -16,10 +16,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -67,6 +70,7 @@ internal fun UnlockScreen(
 	onBiometric: (() -> Unit)?,
 	onForgot: (() -> Unit)?,
 	onUnlocked: () -> Unit,
+	onBack: (() -> Unit)? = null,
 ) {
 	val entered = remember { mutableStateListOf<Char>() }
 	var error by remember { mutableStateOf(false) }
@@ -110,10 +114,17 @@ internal fun UnlockScreen(
 		}
 	}
 	ScreenColumn(
-		padding = PaddingValues(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 16.dp),
+		padding = PaddingValues(start = 24.dp, end = 24.dp, top = if (onBack != null) 8.dp else 56.dp, bottom = 16.dp),
 		modifier = Modifier.background(MaterialTheme.colorScheme.surface),
 		horizontalAlignment = Alignment.CenterHorizontally,
 	) {
+		if (onBack != null) {
+			Row(modifier = Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+				IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
+					Icon(Icons.Back, contentDescription = stringResource(R.string.action_back))
+				}
+			}
+		}
 		if (icon != null) {
 			Image(icon.asImageBitmap(), contentDescription = null, modifier = Modifier.size(64.dp))
 		} else {
@@ -147,6 +158,7 @@ internal fun UnlockScreen(
 			Row(
 				modifier = Modifier
 					.padding(top = 32.dp)
+					.widthIn(max = 360.dp)
 					.fillMaxWidth()
 					.clip(RoundedCornerShape(16.dp))
 					.background(MaterialTheme.colorScheme.errorContainer)

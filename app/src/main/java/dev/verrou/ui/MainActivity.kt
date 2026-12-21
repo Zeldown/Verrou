@@ -560,6 +560,7 @@ public class MainActivity : FragmentActivity() {
 						this.markUnlocked()
 						stack[stack.size - 1] = route.next
 					},
+					onBack = { back() },
 				)
 			}
 			Route.Recovery -> RecoverySetupFlow(

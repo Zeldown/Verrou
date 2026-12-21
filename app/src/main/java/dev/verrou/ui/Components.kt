@@ -71,6 +71,7 @@ internal fun ScreenColumn(padding: PaddingValues, modifier: Modifier = Modifier,
 	BoxWithConstraints(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
 		Column(
 			modifier = Modifier
+				.fillMaxWidth()
 				.verticalScroll(rememberScrollState())
 				.heightIn(min = this.maxHeight)
 				.padding(padding),
