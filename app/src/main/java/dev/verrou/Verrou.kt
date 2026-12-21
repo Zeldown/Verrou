@@ -98,11 +98,12 @@ public class Verrou(context: Context) {
 
 	public fun checkNotificationAccess() {
 		val state = this.store.now()
-		val off = state.locked.any { it in state.hiddenNotifications } && !this.permissions.hasNotificationAccess()
-		if (!state.onboarded || state.hidingOff == off) {
+		val access = this.permissions.hasNotificationAccess()
+		val off = state.listenerGranted && state.locked.any { it in state.hiddenNotifications } && !access
+		if (!state.onboarded || (state.hidingOff == off && (state.listenerGranted || !access))) {
 			return
 		}
-		this.store.launchUpdate { current -> current.copy(hidingOff = off, journal = if (off) this.journal.append(current.journal, JournalType.HIDING_OFF, null) else current.journal) }
+		this.store.launchUpdate { current -> current.copy(hidingOff = off, listenerGranted = current.listenerGranted || access, journal = if (off) this.journal.append(current.journal, JournalType.HIDING_OFF, null) else current.journal) }
 	}
 
 	public fun noteAccessibilityOff(context: Context) {

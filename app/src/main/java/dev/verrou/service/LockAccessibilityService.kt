@@ -351,7 +351,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			visible += Guard.VisibleWindow(provider, screen, Int.MIN_VALUE, true)
 		}
 		val focusedWindow = windows.firstOrNull { it.isFocused }
-		val focused = focusedWindow?.let { it.root?.packageName?.toString() ?: this.owners[it.id] }
+		val focused = focusedWindow?.let { this.owners[it.id] ?: it.root?.packageName?.toString() }
 		val hold = focusedWindow == null || focused in Guard.SHEETS || (focused == null && focusedWindow.type != AccessibilityWindowInfo.TYPE_APPLICATION)
 		val verdict = this.verrou.guard.evaluate(state, visible, own, screen, hold)
 		if (this.verrou.guard.hasPending() && this.recheck?.isActive != true) {
@@ -385,10 +385,11 @@ public class LockAccessibilityService : AccessibilityService() {
 			delay(2_100L)
 			this@LockAccessibilityService.evaluate()
 		}
-		if (verdict.split && this.verrou.lockWindow.value != null && target == this.lastTarget) {
+		val split = verdict.split && target !in this.verrou.system.packages && target !in Guard.PERMISSION_CONTROLLERS
+		if (split && this.verrou.lockWindow.value != null && target == this.lastTarget) {
 			return
 		}
-		if (target != Guard.RECENTS && !verdict.split && !(this.panelDialog && target == provider)) {
+		if (target != Guard.RECENTS && !split && !(this.panelDialog && target == provider)) {
 			this.startActivity(LockActivity.intent(this, target))
 			return
 		}
@@ -396,7 +397,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
 		this.scope.launch {
 			delay(400L)
-			this@LockAccessibilityService.startActivity(LockActivity.intent(this@LockAccessibilityService, target, verdict.split))
+			this@LockAccessibilityService.startActivity(LockActivity.intent(this@LockAccessibilityService, target, split))
 		}
 	}
 

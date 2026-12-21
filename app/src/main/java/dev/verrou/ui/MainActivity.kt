@@ -203,7 +203,7 @@ public class MainActivity : FragmentActivity() {
 		this.debugging = permissions.isDebuggingEnabled()
 		this.alerts = permissions.hasAlerts()
 		this.shortcut = permissions.hasShortcut()
-		this.hiding = this.verrou.store.current.value?.let { state -> state.locked.any { it in state.hiddenNotifications } } == true && !this.notificationAccess
+		this.hiding = this.verrou.store.current.value?.let { state -> state.listenerGranted && state.locked.any { it in state.hiddenNotifications } } == true && !this.notificationAccess
 		this.verrou.checkAlerts()
 		this.verrou.checkNotificationAccess()
 	}

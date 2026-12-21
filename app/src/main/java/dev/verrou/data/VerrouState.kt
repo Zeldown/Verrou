@@ -28,6 +28,7 @@ public data class VerrouState(
 	public val guardSeen: Long? = null,
 	public val alertsOff: Boolean = false,
 	public val hidingOff: Boolean = false,
+	public val listenerGranted: Boolean = false,
 	public val journal: List<JournalEntry> = emptyList(),
 )
 
