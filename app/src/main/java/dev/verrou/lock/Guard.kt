@@ -58,7 +58,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 	@Synchronized
 	public fun needsLock(packageName: String, state: VerrouState): Boolean = packageName != this.ownPackage && this.isProtected(packageName, state, LocalDateTime.now()) && !this.sessions.isOpen(packageName, this.relock(packageName, state))
 
-	public fun relock(packageName: String, state: VerrouState): RelockMode = if (packageName in this.system() || packageName in Guard.PERMISSION_CONTROLLERS || packageName == Guard.SHORTCUTS || packageName == Guard.PICKER) RelockMode.LEAVE else state.relock
+	public fun relock(packageName: String, state: VerrouState): RelockMode = if (packageName in this.system() || packageName in Guard.PERMISSION_CONTROLLERS || packageName == Guard.SHORTCUTS || packageName == Guard.PICKER || packageName == Guard.RECENTS) RelockMode.LEAVE else state.relock
 
 	public fun isActive(state: VerrouState): Boolean = state.locked.isNotEmpty() || (state.onboarded && state.reinforced)
 

@@ -25,7 +25,7 @@ public class RecoverySecrets {
 		}
 		.toCharArray()
 
-	public fun normalizeAnswer(input: String): CharArray = Normalizer.normalize(input.lowercase(), Normalizer.Form.NFD)
+	public fun normalizeAnswer(input: String): CharArray = Normalizer.normalize(input.lowercase(), Normalizer.Form.NFKD)
 		.replace(Regex("\\p{Mn}+"), "")
 		.replace(Regex("[^\\p{L}\\p{N}]+"), " ")
 		.trim()

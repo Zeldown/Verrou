@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.WindowManager
 import android.widget.Toast
@@ -44,6 +45,8 @@ public class LockActivity : FragmentActivity() {
 	private var target: String? by mutableStateOf(null)
 
 	private var prompted: String? = null
+
+	private var succeeded: Boolean = false
 
 	private var recovering: Boolean by mutableStateOf(false)
 
@@ -119,6 +122,7 @@ public class LockActivity : FragmentActivity() {
 	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
 		this.setIntent(intent)
+		this.succeeded = false
 		this.setShowWhenLocked(this.getSystemService(PowerManager::class.java).isInteractive)
 		this.target = intent.getStringExtra(LockActivity.EXTRA_TARGET)
 	}
@@ -155,6 +159,9 @@ public class LockActivity : FragmentActivity() {
 			this.prompted = null
 			this.recovering = false
 		} else if (!this.isChangingConfigurations) {
+			if (!this.succeeded) {
+				this.verrou.elsewhere.value = SystemClock.elapsedRealtime()
+			}
 			this.prompted = null
 			this.recovering = false
 			this.finish()
@@ -175,6 +182,7 @@ public class LockActivity : FragmentActivity() {
 	}
 
 	private fun unlocked() {
+		this.succeeded = true
 		val target = this.target
 		if (target != null && this.intent.getBooleanExtra(LockActivity.EXTRA_REOPEN, false)) {
 			this.packageManager.getLaunchIntentForPackage(target)?.let { this.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
