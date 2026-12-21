@@ -93,8 +93,8 @@ public class LockActivity : FragmentActivity() {
 						) { newPin, method ->
 							this.lifecycleScope.launch {
 								withContext(NonCancellable) {
-									this@LockActivity.unlocker.replacePin(newPin, false)
-									this@LockActivity.unlocker.succeed(target, method)
+									this@LockActivity.unlocker.replacePin(newPin, method)
+									this@LockActivity.unlocker.succeed(target)
 								}
 								this@LockActivity.recovering = false
 								this@LockActivity.unlocked()

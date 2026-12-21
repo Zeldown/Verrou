@@ -94,7 +94,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 			if (valid) {
 				this@Unlocker.verrou.store.update { state ->
 					if (recovery != null) {
-						state.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, clockTampered = false)
+						state.copy(recoveryFailures = 0, recoveryLockout = null)
 					} else {
 						state.copy(failures = 0, lockout = null, clockTampered = false, recoveryFailures = if (state.recoveryLockout == null) 0 else state.recoveryFailures)
 					}
@@ -132,17 +132,13 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		return remaining
 	}
 
-	public suspend fun replacePin(pin: CharArray, journal: Boolean = true) {
+	public suspend fun replacePin(pin: CharArray, entry: JournalType? = JournalType.PIN_CHANGED) {
 		val record = withContext(Dispatchers.Default) { this@Unlocker.verrou.hasher.create(pin) }
 		pin.fill(' ')
-		this.verrou.store.update { it.copy(pin = record, failures = 0, lockout = null, clockTampered = false, journal = if (journal && it.onboarded) this.verrou.journal.append(it.journal, JournalType.PIN_CHANGED, null) else it.journal) }
+		this.verrou.store.update { it.copy(pin = record, failures = 0, lockout = null, clockTampered = false, journal = if (it.onboarded && entry != null) this.verrou.journal.append(it.journal, entry, null) else it.journal) }
 	}
 
-	public suspend fun succeed(packageName: String?, recovery: JournalType? = null) {
-		this.verrou.store.update { state ->
-			val journal = if (recovery != null) this.verrou.journal.append(state.journal, recovery, packageName) else state.journal
-			state.copy(journal = journal)
-		}
+	public fun succeed(packageName: String?) {
 		if (packageName != null) {
 			this.verrou.sessions.authorize(packageName)
 			val locked = this.verrou.store.now().locked

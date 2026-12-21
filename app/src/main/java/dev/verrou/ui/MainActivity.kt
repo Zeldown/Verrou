@@ -389,8 +389,7 @@ public class MainActivity : FragmentActivity() {
 				onCancel = { this.recovering = false },
 			) { newPin, method ->
 				this.lifecycleScope.launch {
-					this@MainActivity.unlocker.replacePin(newPin, false)
-					this@MainActivity.unlocker.succeed(null, method)
+					this@MainActivity.unlocker.replacePin(newPin, method)
 					this@MainActivity.recovering = false
 					this@MainActivity.markUnlocked()
 				}

@@ -46,7 +46,10 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 	val today = LocalDate.now(zone)
 	val time = timeFormat()
 	val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
-	val groups = journal.sortedByDescending { it.time }.groupBy { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
+	val groups = journal.asReversed().fold(listOf<Pair<LocalDate, List<JournalEntry>>>()) { runs, entry ->
+		val day = Instant.ofEpochMilli(entry.time).atZone(zone).toLocalDate()
+		if (runs.lastOrNull()?.first == day) runs.dropLast(1) + (day to runs.last().second + entry) else runs + (day to listOf(entry))
+	}
 	val alert = journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON }?.takeIf { it.type == JournalType.ACCESSIBILITY_OFF && System.currentTimeMillis() - it.time < 7L * 86_400_000L }
 		?: journal.lastOrNull { it.type == JournalType.PROTECTION_INTERRUPTED }?.takeIf { System.currentTimeMillis() - it.time < 7L * 86_400_000L }
 	Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
