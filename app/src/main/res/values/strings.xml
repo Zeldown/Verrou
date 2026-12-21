@@ -33,7 +33,7 @@
 	<string name="biometric_title_face">Unlock with your fingerprint or face?</string>
 	<string name="biometric_text_face">Faster than the code. A face needs a tap to confirm. Your code still works, and adding a fingerprint or face to the phone turns this off until you enable it again.</string>
 	<string name="biometric_enable">Enable</string>
-	<string name="permissions_title">Three permissions</string>
+	<string name="permissions_title">Permissions</string>
 	<string name="permissions_subtitle">Each line ticks itself as soon as it is done.</string>
 	<string name="permission_accessibility">Accessibility</string>
 	<string name="permission_accessibility_text">See which app opens, instantly</string>

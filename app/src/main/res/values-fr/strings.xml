@@ -32,7 +32,7 @@
 	<string name="biometric_title_face">Déverrouiller avec ton empreinte ou ton visage ?</string>
 	<string name="biometric_text_face">Plus rapide que le code. Le visage demande une touche pour confirmer. Ton code reste valable, et ajouter une empreinte ou un visage au téléphone désactive cette option jusqu\'à ce que tu la réactives.</string>
 	<string name="biometric_enable">Activer</string>
-	<string name="permissions_title">Trois autorisations</string>
+	<string name="permissions_title">Autorisations</string>
 	<string name="permissions_subtitle">Chaque ligne se coche toute seule dès que c\'est fait.</string>
 	<string name="permission_accessibility">Accessibilité</string>
 	<string name="permission_accessibility_text">Voir quelle appli s\'ouvre, à l\'instant même</string>
