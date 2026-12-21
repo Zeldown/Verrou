@@ -265,9 +265,20 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.contentResolver.unregisterContentObserver(this.servicesObserver)
 		this.unregisterReceiver(this.screenReceiver)
 		this.unregisterReceiver(this.packageReceiver)
+		if (this.verrou.permissions.hasAccessibility()) {
+			this.verrou.store.launchUpdate { state -> state.copy(guardBoot = null) }
+			return
+		}
 		this.verrou.store.launchUpdate { state -> state.copy(guardBoot = null, journal = this.verrou.journal.append(state.journal, JournalType.ACCESSIBILITY_OFF, null)) }
 		Notifications(this).alertAccessibilityOff()
 		FallbackService.start(this)
+	}
+
+	override fun onConfigurationChanged(newConfig: Configuration) {
+		super.onConfigurationChanged(newConfig)
+		if (this::verrou.isInitialized) {
+			this.recentsLabels = this.findRecentsLabels()
+		}
 	}
 
 	private fun evaluate(opening: String? = null) {

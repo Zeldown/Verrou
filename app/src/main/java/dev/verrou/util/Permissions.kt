@@ -61,7 +61,7 @@ public class Permissions(private val context: Context) {
 
 	public fun hasNotificationAccess(): Boolean = this.context.packageName in NotificationManagerCompat.getEnabledListenerPackages(this.context)
 
-	public fun isDebuggingEnabled(): Boolean = Settings.Global.getInt(this.context.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
+	public fun isDebuggingEnabled(): Boolean = Settings.Global.getInt(this.context.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1 || Settings.Global.getInt(this.context.contentResolver, "adb_wifi_enabled", 0) == 1
 
 	public fun accessibilityIntent(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
 
