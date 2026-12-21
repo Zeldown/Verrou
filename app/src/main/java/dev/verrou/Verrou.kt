@@ -125,7 +125,7 @@ public class Verrou(context: Context) {
 	public fun freezeLockouts(context: Context) {
 		val boot = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
 		val now = SystemClock.elapsedRealtime()
-		runBlocking { this@Verrou.store.update { it.copy(lockout = this@Verrou.lockout.freeze(it.lockout, now, boot), recoveryLockout = this@Verrou.lockout.freeze(it.recoveryLockout, now, boot)) } }
+		runBlocking { this@Verrou.store.update { it.copy(guardBoot = null, lockout = this@Verrou.lockout.freeze(it.lockout, now, boot), recoveryLockout = this@Verrou.lockout.freeze(it.recoveryLockout, now, boot)) } }
 	}
 
 	public fun relockAll() {

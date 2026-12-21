@@ -80,6 +80,9 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 	}
 
 	private fun invalidate() {
+		if (this.verrou.keys.hasBiometricKey()) {
+			return
+		}
 		val state = this.verrou.store.now()
 		if (!state.biometric && state.recovery?.biometric != true) {
 			return

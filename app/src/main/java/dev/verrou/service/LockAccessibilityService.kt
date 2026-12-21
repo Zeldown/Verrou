@@ -25,7 +25,6 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
-import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat
 import dev.verrou.Verrou
 import dev.verrou.data.JournalType
@@ -96,8 +95,6 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private var recentsOwners: Set<String> = emptySet()
 
-	private var keyboards: Set<String> = emptySet()
-
 	private var recentsLabels: Set<String> = emptySet()
 
 	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
@@ -153,7 +150,6 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.verrou.checkNotificationAccess()
 		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, this.servicesObserver)
 		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor("enabled_notification_listeners"), false, this.servicesObserver)
-		this.keyboards = this.getSystemService(InputMethodManager::class.java).enabledInputMethodList.mapTo(HashSet()) { it.packageName }
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
 		this.verrou.store.now()
 		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter().apply {
@@ -168,14 +164,15 @@ public class LockAccessibilityService : AccessibilityService() {
 		ContextCompat.registerReceiver(this, this.packageReceiver, IntentFilter(Intent.ACTION_PACKAGE_ADDED).apply { this.addDataScheme("package") }, ContextCompat.RECEIVER_NOT_EXPORTED)
 		val boot = Settings.Global.getInt(this.contentResolver, Settings.Global.BOOT_COUNT, 0)
 		val update = this.packageManager.getPackageInfo(this.packageName, 0).lastUpdateTime
-		val interrupted = this.verrou.store.now().let { it.guardBoot == boot && it.guardUpdate == update }
+		val previous = this.verrou.store.now()
+		val interrupted = previous.guardBoot != null && (previous.guardBoot != boot || previous.guardUpdate == update)
 		if (interrupted) {
 			Notifications(this).alertInterrupted()
 		}
 		this.verrou.store.launchUpdate { state ->
 			var journal = state.journal
 			if (interrupted) {
-				journal = this.verrou.journal.append(journal, JournalType.PROTECTION_INTERRUPTED, null)
+				journal = this.verrou.journal.append(journal, JournalType.PROTECTION_INTERRUPTED, null, state.guardSeen ?: System.currentTimeMillis())
 			}
 			if (journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type != JournalType.ACCESSIBILITY_ON) {
 				journal = this.verrou.journal.append(journal, JournalType.ACCESSIBILITY_ON, null)
@@ -295,7 +292,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
 		val started = SystemClock.elapsedRealtime()
-		if (opening != null && opening != this.packageName && opening !in this.keyboards && opening !in Guard.PERMISSION_CONTROLLERS && this.verrou.lockWindow.value == null && !this.isPinned() && this.verrou.guard.needsLock(opening, state) && (opening != this.lastTarget || started - this.lastLaunch >= 700L)) {
+		if (opening != null && opening != this.packageName && opening !in Guard.PERMISSION_CONTROLLERS && this.verrou.lockWindow.value == null && !this.isPinned() && this.verrou.guard.needsLock(opening, state) && (opening != this.lastTarget || started - this.lastLaunch >= 700L)) {
 			this.cover.show(listOf(Guard.Cover(screen, true)))
 			this.lastTarget = opening
 			this.lastLaunch = started
@@ -334,7 +331,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			this.verrou.elsewhere.value = SystemClock.elapsedRealtime()
 		}
 		this.verrou.lockWindow.value?.let { own += Guard.VisibleWindow(this.packageName, it, Int.MAX_VALUE, true) }
-		if (opening != null && opening != this.packageName && opening !in this.keyboards && opening !in Guard.PERMISSION_CONTROLLERS && visible.none { it.packageName == opening }) {
+		if (opening != null && opening != this.packageName && opening !in Guard.PERMISSION_CONTROLLERS && visible.none { it.packageName == opening }) {
 			visible += Guard.VisibleWindow(opening, screen, Int.MIN_VALUE, true)
 		}
 		if (this.recents) {
