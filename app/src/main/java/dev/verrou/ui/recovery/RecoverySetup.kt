@@ -232,7 +232,8 @@ private fun KeyScreen(verrou: Verrou, step: String?, current: PinRecord?, onBack
 		Text(
 			verrou.secrets.format(key),
 			fontFamily = FontFamily.Monospace,
-			fontSize = 22.sp,
+			fontSize = 20.sp,
+			letterSpacing = 0.sp,
 			fontWeight = FontWeight.SemiBold,
 			textAlign = TextAlign.Center,
 			lineHeight = 34.sp,
