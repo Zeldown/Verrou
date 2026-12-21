@@ -76,7 +76,7 @@ internal fun LimitsScreen(privateSpace: Boolean, onBack: () -> Unit, onPrivateSp
 
 @Composable
 private fun Limit(text: String) {
-	Row(modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+	Row(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
 		Icon(Icons.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp).padding(top = 1.dp))
 		Text(text, style = MaterialTheme.typography.bodyLarge)
 	}

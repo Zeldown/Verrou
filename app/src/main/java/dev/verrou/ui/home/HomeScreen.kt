@@ -192,7 +192,7 @@ private fun StatusCard(state: VerrouState, count: Int, health: Health, onFix: ()
 			.clip(RoundedCornerShape(20.dp))
 			.background(container)
 			.padding(16.dp),
-		horizontalArrangement = Arrangement.spacedBy(14.dp),
+		horizontalArrangement = Arrangement.spacedBy(16.dp),
 		verticalAlignment = Alignment.CenterVertically,
 	) {
 		Icon(if (ok) Icons.Shield else Icons.ShieldOff, contentDescription = null, tint = content, modifier = Modifier.size(28.dp))

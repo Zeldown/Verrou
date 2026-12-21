@@ -105,6 +105,7 @@ private fun Promise(icon: ImageVector, title: String, text: String) {
 internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: (() -> Unit)?, expected: Int?, error: String?, onDone: (CharArray) -> Unit) {
 	val entered = remember { mutableStateListOf<Char>() }
 	var trivial by remember { mutableStateOf(false) }
+	var busy by remember { mutableStateOf(false) }
 	val shown = if (trivial) stringResource(R.string.code_trivial) else error
 	val recording = rememberScreenRecording()
 	ScreenColumn(PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)) {
@@ -121,7 +122,7 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 		}
 		Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 24.dp).semantics { this.heading() })
 		Text(shown ?: subtitle, style = MaterialTheme.typography.bodyLarge, color = if (shown != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
-		PinDots(entered.size, expected, false, Modifier.padding(top = 56.dp).align(Alignment.CenterHorizontally))
+		PinDots(if (busy) expected ?: entered.size else entered.size, expected, false, Modifier.padding(top = 56.dp).align(Alignment.CenterHorizontally))
 		val hint = when {
 			expected != null -> ""
 			entered.size < 4 -> stringResource(R.string.code_hint_min)
@@ -139,13 +140,14 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 				trivial = true
 			} else {
 				trivial = false
+				busy = expected != null
 				onDone(pin)
 			}
 		}
 		PinPad(
 			modifier = Modifier.align(Alignment.CenterHorizontally),
 			onDigit = { digit ->
-				if (entered.size < (expected ?: 8)) {
+				if (!busy && entered.size < (expected ?: 8)) {
 					entered += digit
 					trivial = false
 					if (expected != null && entered.size == expected) {
@@ -154,10 +156,11 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 				}
 			},
 			onDelete = {
-				if (entered.isNotEmpty()) {
+				if (!busy && entered.isNotEmpty()) {
 					entered.removeAt(entered.size - 1)
 				}
 			},
+			enabled = !busy,
 			onConfirm = if (expected == null) ({ if (entered.size >= 4) finish() }) else null,
 			confirmEnabled = entered.size >= 4,
 			shuffle = recording,
@@ -173,8 +176,11 @@ private fun isTrivial(pin: CharArray): Boolean {
 
 @Composable
 internal fun BiometricScreen(step: String, face: Boolean, onEnable: () -> Unit, onSkip: () -> Unit) {
-	ScreenColumn(PaddingValues(start = 24.dp, end = 24.dp, top = 56.dp, bottom = 16.dp)) {
-		Text(step, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.align(Alignment.End))
+	ScreenColumn(PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)) {
+		Row(modifier = Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+			Spacer(Modifier.weight(1F))
+			Text(step, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+		}
 		Box(
 			modifier = Modifier
 				.padding(top = 24.dp)
@@ -249,7 +255,7 @@ internal fun PermissionsScreen(
 					.clip(RoundedCornerShape(16.dp))
 					.background(MaterialTheme.colorScheme.surfaceContainer)
 					.padding(16.dp),
-				verticalArrangement = Arrangement.spacedBy(6.dp),
+				verticalArrangement = Arrangement.spacedBy(8.dp),
 			) {
 				Text(stringResource(R.string.accessibility_disclosure_title), style = MaterialTheme.typography.titleSmall)
 				Text(stringResource(R.string.accessibility_disclosure_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -261,7 +267,7 @@ internal fun PermissionsScreen(
 					.clip(RoundedCornerShape(16.dp))
 					.background(MaterialTheme.colorScheme.surfaceContainer)
 					.padding(16.dp),
-				verticalArrangement = Arrangement.spacedBy(6.dp),
+				verticalArrangement = Arrangement.spacedBy(8.dp),
 			) {
 				Text(stringResource(R.string.reinforced_onboarding_title), style = MaterialTheme.typography.titleSmall)
 				Text(stringResource(R.string.reinforced_onboarding_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -309,15 +315,15 @@ private fun PermissionCard(icon: ImageVector, title: String, text: String, grant
 			.fillMaxWidth()
 			.clip(RoundedCornerShape(16.dp))
 			.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-			.padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
-		horizontalArrangement = Arrangement.spacedBy(14.dp),
+			.padding(16.dp),
+		horizontalArrangement = Arrangement.spacedBy(16.dp),
 	) {
 		Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
 		Column(modifier = Modifier.weight(1F)) {
 			Text(title, style = MaterialTheme.typography.titleSmall)
 			Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 			if (granted) {
-				Row(modifier = Modifier.padding(top = 12.dp).height(40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+				Row(modifier = Modifier.padding(top = 12.dp).height(40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
 					Icon(Icons.Check, contentDescription = null, tint = MaterialTheme.success, modifier = Modifier.size(20.dp))
 					Text(stringResource(R.string.permission_granted), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.success)
 				}
@@ -337,7 +343,7 @@ internal fun RestrictedSheet(onOpen: () -> Unit, onDismiss: () -> Unit) {
 		Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
 			Text(stringResource(R.string.restricted_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
 			Text(stringResource(R.string.restricted_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
-			Column(modifier = Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+			Column(modifier = Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
 				Step(1, stringResource(R.string.restricted_step_1))
 				Step(2, stringResource(R.string.restricted_step_2))
 				Step(3, stringResource(R.string.restricted_step_3))
@@ -356,7 +362,7 @@ internal fun RestrictedSheet(onOpen: () -> Unit, onDismiss: () -> Unit) {
 
 @Composable
 private fun Step(number: Int, text: String) {
-	Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+	Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
 		Box(
 			modifier = Modifier
 				.size(32.dp)

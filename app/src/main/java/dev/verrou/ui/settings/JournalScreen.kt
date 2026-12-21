@@ -61,7 +61,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 							.clip(RoundedCornerShape(20.dp))
 							.background(MaterialTheme.colorScheme.errorContainer)
 							.padding(16.dp),
-						horizontalArrangement = Arrangement.spacedBy(14.dp),
+						horizontalArrangement = Arrangement.spacedBy(16.dp),
 					) {
 						Icon(Icons.ShieldOff, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
 						Column {
