@@ -12,6 +12,7 @@ Verrou covers a protected app the moment it opens, so its content never flashes 
 * Fingerprint and face unlocking are tied to a cryptographic key, invalidated if a new fingerprint or face is added.
 * The lock screen blocks screenshots, screen recording and overlays.
 * Reinforced protection: Settings, the uninstaller and the Play Store ask for your code, so nobody turns Verrou off without it.
+* Optionally, block uninstalling Verrou, even from the home screen.
 * Forgot your code? You choose how to get back in: recovery key, security questions, fingerprint or phone code.
 
 <b>Useful options</b>

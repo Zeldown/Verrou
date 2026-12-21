@@ -12,6 +12,7 @@ Verrou couvre une appli protégée dès qu'elle s'ouvre : son contenu ne s'affi
 * L'empreinte et le visage sont liés à une clé cryptographique, invalidée si une nouvelle empreinte ou un nouveau visage est ajouté.
 * L'écran du code bloque les captures, l'enregistrement et les superpositions.
 * Protection renforcée : Paramètres, désinstalleur et Play Store demandent ton code, personne ne coupe Verrou sans lui.
+* En option, empêcher la désinstallation de Verrou, même depuis l'écran d'accueil.
 * Code oublié ? Tu choisis comment revenir : clé de secours, questions de sécurité, empreinte ou code du téléphone.
 
 <b>Options utiles</b>
