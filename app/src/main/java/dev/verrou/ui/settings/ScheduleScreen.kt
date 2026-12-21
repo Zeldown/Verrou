@@ -1,5 +1,6 @@
 package dev.verrou.ui.settings
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,11 +41,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.verrou.R
@@ -67,15 +70,17 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 					selected = schedules.isEmpty(),
 					onClick = { onSave(emptyList()) },
 					shape = SegmentedButtonDefaults.itemShape(0, 2),
+					icon = {},
 				) {
-					Text(stringResource(R.string.schedule_always))
+					Text(stringResource(R.string.schedule_always), maxLines = 1, overflow = TextOverflow.Ellipsis)
 				}
 				SegmentedButton(
 					selected = schedules.isNotEmpty(),
 					onClick = { if (schedules.isEmpty()) onSave(listOf(Schedule(8 * 60, 18 * 60, 0b0011111))) },
 					shape = SegmentedButtonDefaults.itemShape(1, 2),
+					icon = {},
 				) {
-					Text(stringResource(R.string.schedule_ranges))
+					Text(stringResource(R.string.schedule_ranges), maxLines = 1, overflow = TextOverflow.Ellipsis)
 				}
 			}
 			schedules.forEachIndexed { index, schedule ->
@@ -148,7 +153,7 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 	val edit = editing ?: return
 	val schedule = schedules.getOrNull(edit.first) ?: return
 	val initial = if (edit.second) schedule.start else schedule.end
-	val picker = rememberTimePickerState(initial / 60, initial % 60, true)
+	val picker = rememberTimePickerState(initial / 60, initial % 60, DateFormat.is24HourFormat(LocalContext.current))
 	AlertDialog(
 		onDismissRequest = { editing = null },
 		confirmButton = {
@@ -165,6 +170,7 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 				Text(stringResource(R.string.action_cancel))
 			}
 		},
+		title = { Text(stringResource(if (edit.second) R.string.schedule_start else R.string.schedule_end)) },
 		text = { TimeInput(state = picker) },
 	)
 }

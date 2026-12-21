@@ -102,6 +102,8 @@
 	<string name="schedule_title">When to lock</string>
 	<string name="schedule_always">All the time</string>
 	<string name="schedule_ranges">Time ranges</string>
+	<string name="schedule_start">Start</string>
+	<string name="schedule_end">End</string>
 	<string name="schedule_to">to</string>
 	<string name="schedule_add">Add a range</string>
 	<string name="schedule_remove">Remove this range</string>
@@ -127,7 +129,6 @@
 	<string name="reinforced_onboarding_text">Once set up, Settings and uninstalling apps will ask for your code: without it, anyone could turn Verrou off in a few taps. You can change this in Verrou\'s settings.</string>
 	<string name="confirm_code_title">Confirm your code</string>
 	<string name="code_trivial">Too easy to guess. Choose another code.</string>
-	<string name="limits_settings">Turning Verrou off in the phone\'s settings, if reinforced protection is off · noted in the journal</string>
 	<string name="limits_reset_text">Erase Verrou\'s data: Settings, Apps, Verrou, Storage, Clear data. Your code, locked apps and settings are deleted and you start over. With reinforced protection, Settings ask for the code; otherwise anyone can do this.</string>
 	<string name="settings_protection">Protection</string>
 	<string name="settings_new_apps">Suggest new apps</string>
@@ -217,6 +218,9 @@
 	<string name="recovery_question_label">Question</string>
 	<string name="recovery_answer_label">Answer</string>
 	<string name="recovery_questions_hint">Avoid what can be found online or guessed by people close to you (pet, birthday, city). Upper case, accents, punctuation and extra spaces do not matter.</string>
+	<string name="recovery_question_short">At least 5 characters</string>
+	<string name="recovery_question_same">Choose a different question</string>
+	<string name="recovery_answer_short">At least 3 letters or digits</string>
 	<string name="recovery_questions_existing_title">You already have security questions</string>
 	<string name="recovery_questions_keep">Keep my questions</string>
 	<string name="recovery_questions_change">Change them</string>
@@ -304,6 +308,10 @@
 	<string name="notification_new_app_title">%1$s installed</string>
 	<string name="notification_new_app_text">Lock it with Verrou?</string>
 	<string name="notification_new_app_action">Lock</string>
+	<plurals name="journal_recovery_failed">
+		<item quantity="one">%1$d wrong recovery attempt</item>
+		<item quantity="other">%1$d wrong recovery attempts</item>
+	</plurals>
 	<plurals name="pin_entered_of">
 		<item quantity="one">%1$d of %2$d digits entered</item>
 		<item quantity="other">%1$d of %2$d digits entered</item>

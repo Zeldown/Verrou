@@ -32,7 +32,6 @@ internal fun LimitsScreen(privateSpace: Boolean, onBack: () -> Unit, onPrivateSp
 		Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 			Text(stringResource(R.string.limits_intro), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp))
 			SectionHeader(stringResource(R.string.limits_cannot), Modifier.padding(top = 8.dp))
-			Limit(stringResource(R.string.limits_settings))
 			Limit(stringResource(R.string.limits_safe_mode))
 			Limit(stringResource(R.string.limits_adb))
 			Limit(stringResource(R.string.limits_recents))

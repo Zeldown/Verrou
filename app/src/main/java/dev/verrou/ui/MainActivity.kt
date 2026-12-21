@@ -1,6 +1,7 @@
 package dev.verrou.ui
 
 import android.Manifest
+import android.app.UiModeManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -136,7 +137,19 @@ public class MainActivity : FragmentActivity() {
 		this.biometrics = Biometrics(this, this.verrou)
 		this.setContent {
 			val state by this.verrou.store.current.collectAsStateWithLifecycle()
-			VerrouTheme(state?.themeMode ?: ThemeMode.SYSTEM, state?.palette ?: Palette.DYNAMIC) {
+			val mode = state?.themeMode ?: ThemeMode.SYSTEM
+			LaunchedEffect(mode) {
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+					this@MainActivity.getSystemService(UiModeManager::class.java).setApplicationNightMode(
+						when (mode) {
+							ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO
+							ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+							ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+						},
+					)
+				}
+			}
+			VerrouTheme(mode, state?.palette ?: Palette.DYNAMIC) {
 				Surface(color = MaterialTheme.colorScheme.surface) {
 					val current = state ?: return@Surface
 					when {
@@ -571,8 +584,10 @@ public class MainActivity : FragmentActivity() {
 				onDismiss = { sheet = null },
 				onToggle = { this.setLocked(selected.packageName, it) },
 				onHideNotifications = { hide ->
-					this.update { it.copy(hiddenNotifications = if (hide) it.hiddenNotifications + selected.packageName else it.hiddenNotifications - selected.packageName) }
-					if (hide && !this.notificationAccess) {
+					if (this.notificationAccess) {
+						this.update { it.copy(hiddenNotifications = if (hide) it.hiddenNotifications + selected.packageName else it.hiddenNotifications - selected.packageName) }
+					} else {
+						this.update { it.copy(hiddenNotifications = it.hiddenNotifications + selected.packageName) }
 						this.openExternal(this.verrou.permissions.notificationAccessIntent())
 					}
 				},

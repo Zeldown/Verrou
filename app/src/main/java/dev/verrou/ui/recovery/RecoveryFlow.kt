@@ -106,6 +106,7 @@ internal fun RecoveryFlow(
 			prompts = listOf(stringResource(R.string.recovery_key_label)),
 			key = true,
 			onBack = { stage = Step.PICK },
+			wait = { 0L },
 			verify = { unlocker.recoverWithKey(it.first()) },
 		) { stage = Step.NEW }
 		Step.QUESTIONS -> SecretEntry(
@@ -114,6 +115,7 @@ internal fun RecoveryFlow(
 			prompts = recovery.questions.map { it.question },
 			key = false,
 			onBack = { stage = Step.PICK },
+			wait = { unlocker.recoveryRemaining() },
 			verify = { unlocker.recoverWithAnswers(it) },
 		) { stage = Step.NEW }
 		Step.NEW -> CodeScreen(null, stringResource(R.string.code_new_title), stringResource(R.string.code_subtitle), onCancel, null, if (mismatch) stringResource(R.string.code_mismatch) else null) { pin ->
@@ -162,7 +164,7 @@ private fun Choice(label: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SecretEntry(title: String, subtitle: String, prompts: List<String>, key: Boolean, onBack: () -> Unit, verify: suspend (List<String>) -> Unlocker.Result, onSuccess: () -> Unit) {
+private fun SecretEntry(title: String, subtitle: String, prompts: List<String>, key: Boolean, onBack: () -> Unit, wait: suspend () -> Long, verify: suspend (List<String>) -> Unlocker.Result, onSuccess: () -> Unit) {
 	val values = remember { mutableStateListOf<String>().apply { repeat(prompts.size) { this.add("") } } }
 	var error by remember { mutableStateOf<String?>(null) }
 	var remaining by remember { mutableStateOf(0L) }
@@ -170,6 +172,9 @@ private fun SecretEntry(title: String, subtitle: String, prompts: List<String>, 
 	var visible by remember { mutableStateOf(false) }
 	val scope = rememberCoroutineScope()
 	val wrong = stringResource(if (key) R.string.recovery_key_wrong else R.string.recovery_questions_wrong)
+	LaunchedEffect(Unit) {
+		remaining = wait()
+	}
 	LaunchedEffect(remaining > 0L) {
 		while (remaining > 0L) {
 			delay(1_000L)

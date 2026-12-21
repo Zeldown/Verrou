@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -114,12 +115,13 @@ internal fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> U
 }
 
 @Composable
-internal fun NavRow(title: String, onClick: () -> Unit, subtitle: String? = null, trailing: @Composable () -> Unit = {}) {
+internal fun NavRow(title: String, onClick: () -> Unit, subtitle: String? = null, enabled: Boolean = true, trailing: @Composable () -> Unit = {}) {
 	Row(
 		modifier = Modifier
 			.fillMaxWidth()
 			.heightIn(min = 56.dp)
-			.clickable(onClick = onClick)
+			.clickable(enabled = enabled, onClick = onClick)
+			.alpha(if (enabled) 1F else 0.38F)
 			.padding(horizontal = 24.dp, vertical = 8.dp),
 		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.spacedBy(12.dp),

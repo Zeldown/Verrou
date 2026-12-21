@@ -120,8 +120,9 @@ internal fun SettingsScreen(
 						selected = state.themeMode == mode,
 						onClick = { onUpdate { it.copy(themeMode = mode) } },
 						shape = SegmentedButtonDefaults.itemShape(index, modes.size),
+						icon = {},
 					) {
-						Text(stringResource(label), maxLines = 1)
+						Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis)
 					}
 				}
 			}

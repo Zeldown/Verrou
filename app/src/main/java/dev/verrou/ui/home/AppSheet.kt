@@ -59,7 +59,7 @@ internal fun AppSheet(
 			HorizontalDivider(modifier = Modifier.padding(horizontal = 24.dp), color = MaterialTheme.colorScheme.outlineVariant)
 			SwitchRow(
 				stringResource(R.string.app_sheet_hide),
-				hidden,
+				hidden && notificationAccess,
 				onHideNotifications,
 				if (notificationAccess) stringResource(R.string.app_sheet_hide_text) else stringResource(R.string.app_sheet_hide_access),
 				enabled = locked,
@@ -69,6 +69,7 @@ internal fun AppSheet(
 				stringResource(R.string.app_sheet_when),
 				onSchedule,
 				if (schedules.isEmpty()) stringResource(R.string.schedule_always) else pluralStringResource(R.plurals.app_schedules, schedules.size, schedules.size),
+				enabled = locked,
 			)
 		}
 	}

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -109,7 +110,7 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 	ScreenColumn(PaddingValues(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)) {
 		Row(modifier = Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
 			if (onBack != null) {
-				IconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp)) {
+				IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
 					Icon(Icons.Back, contentDescription = stringResource(R.string.action_back))
 				}
 			}
@@ -224,7 +225,7 @@ internal fun PermissionsScreen(
 			.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
 	) {
 		Row(modifier = Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-			IconButton(onClick = onBack) {
+			IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
 				Icon(Icons.Back, contentDescription = stringResource(R.string.action_back))
 			}
 			Spacer(Modifier.weight(1F))
@@ -307,22 +308,21 @@ private fun PermissionCard(icon: ImageVector, title: String, text: String, grant
 			.clip(RoundedCornerShape(16.dp))
 			.border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
 			.padding(start = 16.dp, end = 14.dp, top = 14.dp, bottom = 14.dp),
-		verticalAlignment = Alignment.CenterVertically,
 		horizontalArrangement = Arrangement.spacedBy(14.dp),
 	) {
 		Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
 		Column(modifier = Modifier.weight(1F)) {
 			Text(title, style = MaterialTheme.typography.titleSmall)
 			Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-		}
-		if (granted) {
-			Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-				Icon(Icons.Check, contentDescription = null, tint = MaterialTheme.success, modifier = Modifier.size(20.dp))
-				Text(stringResource(R.string.permission_granted), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.success)
-			}
-		} else {
-			FilledTonalButton(onClick = onGrant) {
-				Text(stringResource(R.string.permission_grant))
+			if (granted) {
+				Row(modifier = Modifier.padding(top = 12.dp).height(40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+					Icon(Icons.Check, contentDescription = null, tint = MaterialTheme.success, modifier = Modifier.size(20.dp))
+					Text(stringResource(R.string.permission_granted), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.success)
+				}
+			} else {
+				FilledTonalButton(onClick = onGrant, modifier = Modifier.padding(top = 12.dp)) {
+					Text(stringResource(R.string.permission_grant))
+				}
 			}
 		}
 	}

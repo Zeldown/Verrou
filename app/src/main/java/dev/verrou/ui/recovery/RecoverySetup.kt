@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
@@ -188,6 +189,7 @@ private fun MethodCard(title: String, text: String, badge: String?, checked: Boo
 				if (badge != null) {
 					Text(
 						badge,
+						softWrap = false,
 						style = MaterialTheme.typography.labelMedium,
 						color = MaterialTheme.colorScheme.onPrimaryContainer,
 						modifier = Modifier
@@ -287,10 +289,19 @@ private fun QuestionsScreen(verrou: Verrou, step: String?, current: List<Securit
 	SetupScaffold(step, stringResource(R.string.recovery_questions_title), stringResource(R.string.recovery_questions_subtitle), onBack, stringResource(R.string.action_continue), valid && !busy, null, save) {
 		for (index in 0 until 2) {
 			Text(stringResource(if (index == 0) R.string.recovery_question_first else R.string.recovery_question_second), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = if (index == 0) 0.dp else 20.dp, bottom = 8.dp))
+			val question = texts[index * 2].trim()
+			val questionError = when {
+				question.isNotEmpty() && question.length < 5 -> stringResource(R.string.recovery_question_short)
+				index == 1 && question.isNotEmpty() && question.lowercase() == texts[0].trim().lowercase() -> stringResource(R.string.recovery_question_same)
+				else -> null
+			}
+			val answerError = if (texts[index * 2 + 1].isNotBlank() && verrou.secrets.normalizeAnswer(texts[index * 2 + 1]).size < 3) stringResource(R.string.recovery_answer_short) else null
 			OutlinedTextField(
 				value = texts[index * 2],
 				onValueChange = { texts[index * 2] = it.take(120) },
 				label = { Text(stringResource(R.string.recovery_question_label)) },
+				isError = questionError != null,
+				supportingText = questionError?.let { { Text(it) } },
 				keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
 				modifier = Modifier.fillMaxWidth(),
 			)
@@ -298,6 +309,8 @@ private fun QuestionsScreen(verrou: Verrou, step: String?, current: List<Securit
 				value = texts[index * 2 + 1],
 				onValueChange = { texts[index * 2 + 1] = it.take(80) },
 				label = { Text(stringResource(R.string.recovery_answer_label)) },
+				isError = answerError != null,
+				supportingText = answerError?.let { { Text(it) } },
 				singleLine = true,
 				visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
 				trailingIcon = { VisibilityButton(visible) { visible = !visible } },
@@ -327,7 +340,7 @@ internal fun SetupScaffold(step: String?, title: String, subtitle: String, onBac
 	) {
 		Row(modifier = Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
 			if (onBack != null) {
-				IconButton(onClick = onBack) {
+				IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
 					Icon(Icons.Back, contentDescription = stringResource(R.string.action_back))
 				}
 			}

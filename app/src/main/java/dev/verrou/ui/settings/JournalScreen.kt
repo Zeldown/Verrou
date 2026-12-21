@@ -32,6 +32,7 @@ import dev.verrou.data.JournalType
 import dev.verrou.ui.Icons
 import dev.verrou.ui.TopBar
 import dev.verrou.ui.apps.AppCatalog
+import dev.verrou.ui.home.timeFormatter
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -42,7 +43,7 @@ import java.time.format.FormatStyle
 internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onBack: () -> Unit) {
 	val zone = ZoneId.systemDefault()
 	val today = LocalDate.now(zone)
-	val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+	val time = timeFormatter()
 	val date = DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG)
 	val groups = journal.asReversed().groupBy { Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
 	val alert = journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON }?.takeIf { it.type == JournalType.ACCESSIBILITY_OFF && System.currentTimeMillis() - it.time < 7L * 86_400_000L }
@@ -89,7 +90,8 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 					)
 				}
 				items(entries) { entry ->
-					EntryRow(entry, catalog, Instant.ofEpochMilli(entry.time).atZone(zone).format(time))
+					val moment = Instant.ofEpochMilli(entry.time).atZone(zone).format(time)
+					EntryRow(entry, catalog, if (entry.count > 1 && entry.type != JournalType.FAILED_ATTEMPTS && entry.type != JournalType.RECOVERY_FAILED) "$moment · ×${entry.count}" else moment)
 				}
 			}
 			item {
@@ -102,7 +104,7 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 @Composable
 private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 	val label = entry.packageName?.let { catalog.label(it) }.orEmpty()
-	val bad = entry.type == JournalType.ACCESSIBILITY_OFF || entry.type == JournalType.FAILED_ATTEMPTS || entry.type == JournalType.CLOCK_CHANGED || entry.type == JournalType.PROTECTION_INTERRUPTED || entry.type == JournalType.FINGERPRINT_ADDED || entry.type == JournalType.SERVICE_ADDED || entry.type == JournalType.REINFORCED_OFF || entry.type == JournalType.SCREEN_LOCK_REMOVED || entry.type == JournalType.RECENTS_OFF || entry.type == JournalType.ADMIN_OFF || entry.type == JournalType.NOTIFICATIONS_OFF || entry.type == JournalType.HIDING_OFF || entry.type == JournalType.LISTENER_ADDED || entry.type == JournalType.LOCK_SUSPENDED || entry.type == JournalType.KEYBOARD_ADDED || entry.type == JournalType.DATA_RESET
+	val bad = entry.type == JournalType.ACCESSIBILITY_OFF || entry.type == JournalType.FAILED_ATTEMPTS || entry.type == JournalType.CLOCK_CHANGED || entry.type == JournalType.PROTECTION_INTERRUPTED || entry.type == JournalType.FINGERPRINT_ADDED || entry.type == JournalType.SERVICE_ADDED || entry.type == JournalType.REINFORCED_OFF || entry.type == JournalType.SCREEN_LOCK_REMOVED || entry.type == JournalType.RECENTS_OFF || entry.type == JournalType.ADMIN_OFF || entry.type == JournalType.NOTIFICATIONS_OFF || entry.type == JournalType.HIDING_OFF || entry.type == JournalType.LISTENER_ADDED || entry.type == JournalType.LOCK_SUSPENDED || entry.type == JournalType.KEYBOARD_ADDED || entry.type == JournalType.DATA_RESET || entry.type == JournalType.RECOVERY_FAILED
 	val good = entry.type == JournalType.ACCESSIBILITY_ON || entry.type == JournalType.APP_LOCKED || entry.type == JournalType.PIN_CHANGED
 	val (container, content) = when {
 		bad -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
@@ -110,7 +112,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		else -> MaterialTheme.colorScheme.surfaceContainerHigh to MaterialTheme.colorScheme.onSurface
 	}
 	val icon: ImageVector = when (entry.type) {
-		JournalType.ACCESSIBILITY_OFF, JournalType.FAILED_ATTEMPTS, JournalType.PROTECTION_INTERRUPTED, JournalType.FINGERPRINT_ADDED, JournalType.SERVICE_ADDED, JournalType.REINFORCED_OFF, JournalType.SCREEN_LOCK_REMOVED, JournalType.RECENTS_OFF, JournalType.ADMIN_OFF, JournalType.NOTIFICATIONS_OFF, JournalType.HIDING_OFF, JournalType.LISTENER_ADDED, JournalType.LOCK_SUSPENDED, JournalType.KEYBOARD_ADDED, JournalType.DATA_RESET -> Icons.Close
+		JournalType.ACCESSIBILITY_OFF, JournalType.FAILED_ATTEMPTS, JournalType.PROTECTION_INTERRUPTED, JournalType.FINGERPRINT_ADDED, JournalType.SERVICE_ADDED, JournalType.REINFORCED_OFF, JournalType.SCREEN_LOCK_REMOVED, JournalType.RECENTS_OFF, JournalType.ADMIN_OFF, JournalType.NOTIFICATIONS_OFF, JournalType.HIDING_OFF, JournalType.LISTENER_ADDED, JournalType.LOCK_SUSPENDED, JournalType.KEYBOARD_ADDED, JournalType.DATA_RESET, JournalType.RECOVERY_FAILED -> Icons.Close
 		JournalType.RELOCK_CHANGED, JournalType.SCHEDULE_CHANGED, JournalType.RECOVERY_CHANGED, JournalType.NOTIFICATIONS_SHOWN -> Icons.Info
 		JournalType.ACCESSIBILITY_ON -> Icons.Shield
 		JournalType.APP_LOCKED, JournalType.PIN_CHANGED -> Icons.Lock
@@ -140,6 +142,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		JournalType.LOCK_SUSPENDED -> stringResource(R.string.journal_suspended, label)
 		JournalType.ACCESSIBILITY_ON -> stringResource(R.string.journal_on)
 		JournalType.FAILED_ATTEMPTS -> if (label.isEmpty()) pluralStringResource(R.plurals.journal_failed_app, entry.count, entry.count) else pluralStringResource(R.plurals.journal_failed, entry.count, entry.count, label)
+		JournalType.RECOVERY_FAILED -> pluralStringResource(R.plurals.journal_recovery_failed, entry.count, entry.count)
 		JournalType.APP_LOCKED -> stringResource(R.string.journal_locked, label)
 		JournalType.APP_UNLOCKED -> stringResource(R.string.journal_unlocked, label)
 		JournalType.NEW_APP -> stringResource(R.string.journal_new_app, label)

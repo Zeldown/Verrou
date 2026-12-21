@@ -1,5 +1,6 @@
 package dev.verrou.ui.home
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -36,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -50,6 +53,8 @@ import dev.verrou.ui.SectionHeader
 import dev.verrou.ui.TopBar
 import dev.verrou.ui.apps.AppCatalog
 import java.text.Normalizer
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 internal enum class Health {
 	ACTIVE,
@@ -277,6 +282,13 @@ private fun AppRow(app: AppCatalog.App, catalog: AppCatalog, locked: Boolean, su
 	}
 }
 
-internal fun formatMinute(minute: Int): String = "%d:%02d".format(minute / 60, minute % 60)
+@Composable
+internal fun formatMinute(minute: Int): String = LocalTime.of(minute / 60, minute % 60).format(timeFormatter())
+
+@Composable
+internal fun timeFormatter(): DateTimeFormatter {
+	val locale = LocalConfiguration.current.locales[0]
+	return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm"), locale)
+}
 
 private fun normalize(text: String): String = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").trim()

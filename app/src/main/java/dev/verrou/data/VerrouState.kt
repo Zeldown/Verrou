@@ -114,6 +114,7 @@ public enum class JournalType {
 	LOCK_SUSPENDED,
 	KEYBOARD_ADDED,
 	DATA_RESET,
+	RECOVERY_FAILED,
 }
 
 @Serializable

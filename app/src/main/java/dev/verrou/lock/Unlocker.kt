@@ -101,7 +101,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 				}
 				return@withContext Result.Success
 			}
-			this@Unlocker.verrou.store.update { it.copy(journal = this@Unlocker.verrou.journal.append(it.journal, JournalType.FAILED_ATTEMPTS, packageName)) }
+			this@Unlocker.verrou.store.update { it.copy(journal = this@Unlocker.verrou.journal.append(it.journal, if (recovery != null) JournalType.RECOVERY_FAILED else JournalType.FAILED_ATTEMPTS, if (recovery != null) null else packageName)) }
 			val wait = when {
 				key -> 0L
 				recovery != null -> updated.recoveryLockout?.takeIf { this@Unlocker.verrou.lockout.recoveryCapped(updated.recoveryFailures) }?.duration ?: 0L
@@ -111,7 +111,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		}
 	}
 
-	private suspend fun recoveryRemaining(): Long {
+	public suspend fun recoveryRemaining(): Long {
 		val state = this.verrou.store.now()
 		val lockout = state.recoveryLockout
 		if (lockout == null) {
