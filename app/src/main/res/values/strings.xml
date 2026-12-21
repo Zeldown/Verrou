@@ -8,7 +8,6 @@
 	<string name="action_cancel">Cancel</string>
 	<string name="action_clear">Clear</string>
 	<string name="action_later">Later</string>
-	<string name="action_ok">OK</string>
 	<string name="action_show">Show</string>
 	<string name="action_hide">Hide</string>
 	<string name="welcome_tagline">Protect your apps with a code or your fingerprint.</string>

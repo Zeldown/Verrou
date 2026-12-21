@@ -7,7 +7,6 @@
 	<string name="action_cancel">Annuler</string>
 	<string name="action_clear">Effacer</string>
 	<string name="action_later">Plus tard</string>
-	<string name="action_ok">OK</string>
 	<string name="action_show">Afficher</string>
 	<string name="action_hide">Masquer</string>
 	<string name="welcome_tagline">Protège tes applis par un code ou ton empreinte.</string>
