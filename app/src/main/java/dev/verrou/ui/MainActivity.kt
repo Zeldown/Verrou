@@ -79,6 +79,8 @@ public class MainActivity : FragmentActivity() {
 
 	private var unlockedAt: Long = 0L
 
+	private var codeAt: Long = -30_000L
+
 	private var prompted: Boolean = false
 
 	private var permissions: PermissionState by mutableStateOf(PermissionState(false, false, false, false))
@@ -236,15 +238,18 @@ public class MainActivity : FragmentActivity() {
 		}
 	}
 
-	private fun markUnlocked() {
+	private fun markUnlocked(code: Boolean = true) {
 		this.unlockedAt = SystemClock.elapsedRealtime()
+		if (code) {
+			this.codeAt = this.unlockedAt
+		}
 		this.unlocked = true
 	}
 
 	private fun unlockGate() {
 		this.lifecycleScope.launch {
 			this@MainActivity.unlocker.succeed(null)
-			this@MainActivity.markUnlocked()
+			this@MainActivity.markUnlocked(false)
 		}
 	}
 
@@ -393,7 +398,7 @@ public class MainActivity : FragmentActivity() {
 		var confirmed by remember { mutableStateOf(false) }
 		LaunchedEffect(state.recovery == null) {
 			if (state.recovery == null && !forced) {
-				confirmed = SystemClock.elapsedRealtime() - this@MainActivity.unlockedAt < 30_000L
+				confirmed = SystemClock.elapsedRealtime() - this@MainActivity.codeAt < 30_000L
 				forced = true
 			}
 		}

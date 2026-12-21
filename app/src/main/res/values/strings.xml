@@ -241,6 +241,7 @@
 	<string name="limits_hidden">Detecting apps that hide from accessibility, like some banking apps, without usage access</string>
 	<string name="limits_readers">Stopping a screen reader or the assistant from reading picture-in-picture windows and bubbles that Verrou covers · a new screen reader is noted in the journal</string>
 	<string name="limits_features">Stopping a locked app\'s autofill, quick settings tile or keyboard from working in other apps</string>
+	<string name="limits_indirect">Stopping actions on a locked app done without opening it: assistant voice commands and extensions, contactless payment</string>
 	<string name="limits_boot">Opening an app in the first seconds after the phone starts, before Verrou is ready</string>
 	<string name="limits_more_title">Need more?</string>
 	<string name="limits_more_text">Android 15 Private Space hides and encrypts apps at system level. It is much stronger, but apps are reinstalled there without their data.</string>

@@ -240,6 +240,7 @@
 	<string name="limits_hidden">Détecter les applis qui se cachent de l\'accessibilité, comme certaines applis bancaires, sans l\'accès à l\'utilisation</string>
 	<string name="limits_readers">Empêcher un lecteur d\'écran ou l\'assistant de lire l\'image dans l\'image et les bulles que Verrou couvre · un nouveau lecteur d\'écran est noté dans le journal</string>
 	<string name="limits_features">Empêcher le remplissage automatique, la tuile des réglages rapides ou le clavier d\'une appli verrouillée de marcher dans les autres applis</string>
+	<string name="limits_indirect">Empêcher les actions faites sur une appli verrouillée sans l\'ouvrir : commandes vocales et extensions de l\'assistant, paiement sans contact</string>
 	<string name="limits_boot">Ouvrir une appli dans les premières secondes après le démarrage du téléphone, avant que Verrou soit prêt</string>
 	<string name="limits_more_title">Besoin de plus ?</string>
 	<string name="limits_more_text">L\'Espace privé d\'Android 15 cache et chiffre des applis au niveau du système. Il est bien plus solide, mais les applis y sont réinstallées sans leurs données.</string>

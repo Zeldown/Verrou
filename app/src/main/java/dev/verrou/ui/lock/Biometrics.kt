@@ -84,10 +84,14 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 		if (!state.biometric && state.recovery?.biometric != true) {
 			return
 		}
-		Notifications(this.activity).alertFingerprint()
+		val enrolled = this.isAvailable()
+		if (enrolled) {
+			Notifications(this.activity).alertFingerprint()
+		}
 		this.verrou.store.launchUpdate { current ->
 			val recovery = current.recovery?.copy(biometric = false)
-			current.copy(biometric = false, recovery = recovery?.takeIf { it.methods().isNotEmpty() }, journal = this.verrou.journal.append(current.journal, JournalType.FINGERPRINT_ADDED, null))
+			val journal = if (enrolled) this.verrou.journal.append(current.journal, JournalType.FINGERPRINT_ADDED, null) else current.journal
+			current.copy(biometric = false, recovery = recovery?.takeIf { it.methods().isNotEmpty() }, journal = journal)
 		}
 	}
 
