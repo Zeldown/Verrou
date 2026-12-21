@@ -122,7 +122,7 @@ internal fun HomeScreen(
 				item {
 					SectionHeader(stringResource(R.string.home_locked, locked.size))
 				}
-				items(locked, key = { it.packageName }) { app ->
+				items(locked, key = { "locked/" + it.packageName }) { app ->
 					AppRow(app, catalog, true, subtitleOf(app, state, notificationAccess), onToggle, onOpenApp)
 				}
 			}
@@ -130,7 +130,7 @@ internal fun HomeScreen(
 				item {
 					SectionHeader(stringResource(R.string.home_others))
 				}
-				items(others, key = { it.packageName }) { app ->
+				items(others, key = { "other/" + it.packageName }) { app ->
 					AppRow(app, catalog, false, null, onToggle, onOpenApp)
 				}
 			}

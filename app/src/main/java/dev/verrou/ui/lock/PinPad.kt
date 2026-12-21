@@ -122,8 +122,8 @@ private fun IconKey(icon: ImageVector, label: String, enabled: Boolean, tint: Co
 		onClick = onClick,
 		enabled = enabled,
 		shape = CircleShape,
-		color = background,
-		contentColor = if (enabled) tint else tint.copy(alpha = 0.38F),
+		color = if (enabled || background == Color.Transparent) background else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12F),
+		contentColor = if (enabled) tint else if (background == Color.Transparent) tint.copy(alpha = 0.38F) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38F),
 		modifier = modifier.height(64.dp),
 	) {
 		Box(contentAlignment = Alignment.Center) {
