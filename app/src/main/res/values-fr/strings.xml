@@ -37,6 +37,8 @@
 	<string name="permission_overlay_text">Poser le verrou au-dessus de l\'appli</string>
 	<string name="permission_battery">Batterie sans restriction</string>
 	<string name="permission_battery_text">Que le téléphone ne coupe pas Verrou</string>
+	<string name="permission_admin">Empêcher la désinstallation (facultatif)</string>
+	<string name="permission_admin_text">Conseillé : personne ne peut désinstaller Verrou depuis l\'écran d\'accueil sans ton code.</string>
 	<string name="permission_grant">Autoriser</string>
 	<string name="permission_granted">Accordée</string>
 	<string name="permissions_finish">Terminer</string>
@@ -104,6 +106,10 @@
 	<string name="settings_change_code">Changer le code</string>
 	<string name="settings_reinforced">Protection renforcée</string>
 	<string name="settings_reinforced_text">Paramètres, la désinstallation et le Play Store demandent ton code : personne ne peut arrêter, effacer ou désinstaller Verrou</string>
+	<string name="settings_admin">Empêcher la désinstallation</string>
+	<string name="settings_admin_text">Verrou ne peut être désinstallé qu\'après avoir désactivé ceci. Pour le désinstaller, désactive d\'abord cette option.</string>
+	<string name="admin_explanation">Verrou s\'en sert uniquement pour empêcher qu\'on le désinstalle sans ton code. Il n\'obtient aucun autre contrôle sur le téléphone.</string>
+	<string name="admin_disable_warning">Verrou pourra alors être désinstallé sans son code.</string>
 	<string name="settings_recents_text">Cache les aperçus des applis verrouillées. Selon le téléphone, peut ne pas marcher</string>
 	<string name="reinforced_onboarding_title">Protection renforcée activée</string>
 	<string name="reinforced_onboarding_text">Une fois Verrou prêt, les Paramètres et la désinstallation d\'applis demanderont ton code : sans ça, n\'importe qui pourrait couper Verrou en quelques appuis. Modifiable dans les réglages de Verrou.</string>
@@ -148,6 +154,7 @@
 	<string name="journal_recents_off">Verrouillage des applis récentes désactivé</string>
 	<string name="journal_schedule">Horaires de %1$s modifiés</string>
 	<string name="journal_recovery_changed">Moyens de récupération modifiés</string>
+	<string name="journal_admin_off">Protection contre la désinstallation désactivée</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -259,6 +266,8 @@
 	<string name="notification_service_text">Un lecteur d\'écran ou un autre outil peut maintenant lire l\'écran. Touche pour vérifier.</string>
 	<string name="notification_screen_lock_title">Récupération par le code du téléphone désactivée</string>
 	<string name="notification_screen_lock_text">Le téléphone n\'a plus de verrouillage d\'écran. Vérifie tes moyens de récupération.</string>
+	<string name="notification_admin_title">Protection contre la désinstallation désactivée</string>
+	<string name="notification_admin_text">Verrou peut maintenant être désinstallé. Touche pour vérifier.</string>
 	<string name="notification_interrupted_title">Verrou a été arrêté</string>
 	<string name="notification_interrupted_text">Quelqu\'un a peut-être arrêté la protection. Touche pour vérifier.</string>
 	<string name="notification_new_app_title">%1$s installée</string>

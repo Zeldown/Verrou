@@ -80,7 +80,7 @@ public class MainActivity : FragmentActivity() {
 
 	private var prompted: Boolean = false
 
-	private var permissions: PermissionState by mutableStateOf(PermissionState(false, false, false))
+	private var permissions: PermissionState by mutableStateOf(PermissionState(false, false, false, false))
 
 	private var debugging: Boolean by mutableStateOf(false)
 
@@ -188,7 +188,7 @@ public class MainActivity : FragmentActivity() {
 
 	private fun refresh() {
 		val permissions = this.verrou.permissions
-		this.permissions = PermissionState(permissions.hasAccessibility(), permissions.hasOverlay(), permissions.hasBattery())
+		this.permissions = PermissionState(permissions.hasAccessibility(), permissions.hasOverlay(), permissions.hasBattery(), permissions.hasAdmin())
 		this.notificationAccess = permissions.hasNotificationAccess()
 		this.fallbackReady = permissions.hasUsageAccess()
 		this.debugging = permissions.isDebuggingEnabled()
@@ -312,6 +312,7 @@ public class MainActivity : FragmentActivity() {
 					onBack = { step = Step.RECOVERY },
 					onAccessibility = { this.openExternal(this.verrou.permissions.accessibilityIntent()) },
 					onOverlay = { this.openExternal(this.verrou.permissions.overlayIntent()) },
+					onAdmin = { this.openExternal(this.verrou.permissions.adminIntent()) },
 					onBattery = { this.openExternal(this.verrou.permissions.batteryIntent()) },
 					onAppDetails = { this.openExternal(this.verrou.permissions.appDetailsIntent()) },
 					onFinish = {
@@ -440,6 +441,14 @@ public class MainActivity : FragmentActivity() {
 						this.update { it.copy(biometric = false) }
 					}
 				},
+				admin = this.permissions.admin,
+				onAdmin = { enabled ->
+					if (enabled) {
+						this.openExternal(this.verrou.permissions.adminIntent())
+					} else {
+						stack += Route.Confirm(Route.DisableAdmin)
+					}
+				},
 				onReinforced = { enabled ->
 					if (enabled) {
 						this.update { it.copy(reinforced = true) }
@@ -460,6 +469,14 @@ public class MainActivity : FragmentActivity() {
 				back()
 				this@MainActivity.biometrics.enroll(this@MainActivity.getString(R.string.app_name)) {
 					this@MainActivity.update { it.copy(biometric = true, journal = this@MainActivity.verrou.journal.append(it.journal, JournalType.BIOMETRIC_ON, null)) }
+				}
+			}
+			Route.DisableAdmin -> LaunchedEffect(Unit) {
+				back()
+				this@MainActivity.verrou.permissions.removeAdmin()
+				this@MainActivity.lifecycleScope.launch {
+					delay(500L)
+					this@MainActivity.refresh()
 				}
 			}
 			Route.DisableReinforced -> LaunchedEffect(Unit) {
@@ -579,6 +596,7 @@ public class MainActivity : FragmentActivity() {
 		data object Recovery : Route
 		data object EnableBiometric : Route
 		data object DisableReinforced : Route
+		data object DisableAdmin : Route
 		data class Confirm(val next: Route) : Route
 		data class Schedule(val packageName: String) : Route
 	}

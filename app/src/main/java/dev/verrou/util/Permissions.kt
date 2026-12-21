@@ -1,6 +1,7 @@
 package dev.verrou.util
 
 import android.app.AppOpsManager
+import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -9,6 +10,8 @@ import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
+import dev.verrou.R
+import dev.verrou.service.AdminReceiver
 import dev.verrou.service.LockAccessibilityService
 import dev.verrou.service.NotificationGuardService
 
@@ -18,6 +21,12 @@ public class Permissions(private val context: Context) {
 		val enabled = Settings.Secure.getString(this.context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
 		val component = ComponentName(this.context, LockAccessibilityService::class.java)
 		return enabled.split(':').any { ComponentName.unflattenFromString(it) == component }
+	}
+
+	public fun hasAdmin(): Boolean = this.context.getSystemService(DevicePolicyManager::class.java).isAdminActive(ComponentName(this.context, AdminReceiver::class.java))
+
+	public fun removeAdmin() {
+		this.context.getSystemService(DevicePolicyManager::class.java).removeActiveAdmin(ComponentName(this.context, AdminReceiver::class.java))
 	}
 
 	public fun hasOverlay(): Boolean = Settings.canDrawOverlays(this.context)
@@ -34,6 +43,10 @@ public class Permissions(private val context: Context) {
 	public fun isDebuggingEnabled(): Boolean = Settings.Global.getInt(this.context.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
 
 	public fun accessibilityIntent(): Intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+
+	public fun adminIntent(): Intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+		.putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, ComponentName(this.context, AdminReceiver::class.java))
+		.putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, this.context.getString(R.string.admin_explanation))
 
 	public fun overlayIntent(): Intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, this.packageUri())
 

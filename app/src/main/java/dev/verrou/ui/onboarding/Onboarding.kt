@@ -207,6 +207,7 @@ internal class PermissionState(
 	val accessibility: Boolean,
 	val overlay: Boolean,
 	val battery: Boolean,
+	val admin: Boolean,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -218,6 +219,7 @@ internal fun PermissionsScreen(
 	onAccessibility: () -> Unit,
 	onOverlay: () -> Unit,
 	onBattery: () -> Unit,
+	onAdmin: () -> Unit,
 	onAppDetails: () -> Unit,
 	onFinish: () -> Unit,
 ) {
@@ -244,6 +246,7 @@ internal fun PermissionsScreen(
 				PermissionCard(Icons.Accessibility, stringResource(R.string.permission_accessibility), stringResource(R.string.permission_accessibility_text), state.accessibility) { disclosure = true }
 				PermissionCard(Icons.Layers, stringResource(R.string.permission_overlay), stringResource(R.string.permission_overlay_text), state.overlay, onOverlay)
 				PermissionCard(Icons.Battery, stringResource(R.string.permission_battery), stringResource(R.string.permission_battery_text), state.battery, onBattery)
+				PermissionCard(Icons.Shield, stringResource(R.string.permission_admin), stringResource(R.string.permission_admin_text), state.admin, onAdmin)
 			}
 			Column(
 				modifier = Modifier

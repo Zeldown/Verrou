@@ -38,6 +38,8 @@
 	<string name="permission_overlay_text">Put the lock above the app</string>
 	<string name="permission_battery">Unrestricted battery</string>
 	<string name="permission_battery_text">So the phone does not stop Verrou</string>
+	<string name="permission_admin">Block uninstalling (optional)</string>
+	<string name="permission_admin_text">Recommended: nobody can uninstall Verrou from the home screen without your code.</string>
 	<string name="permission_grant">Allow</string>
 	<string name="permission_granted">Granted</string>
 	<string name="permissions_finish">Finish</string>
@@ -105,6 +107,10 @@
 	<string name="settings_change_code">Change the code</string>
 	<string name="settings_reinforced">Reinforced protection</string>
 	<string name="settings_reinforced_text">Settings, the uninstaller and the Play Store ask for your code, so nobody can stop, wipe or uninstall Verrou</string>
+	<string name="settings_admin">Block uninstalling</string>
+	<string name="settings_admin_text">Verrou can only be uninstalled after turning this off. To uninstall it, turn this off first.</string>
+	<string name="admin_explanation">Verrou uses this only to stop someone from uninstalling it without your code. It gets no other control over the phone.</string>
+	<string name="admin_disable_warning">Verrou can then be uninstalled without its code.</string>
 	<string name="settings_recents_text">Hides the previews of locked apps. Depending on the phone, may not work</string>
 	<string name="reinforced_onboarding_title">Reinforced protection is on</string>
 	<string name="reinforced_onboarding_text">Once set up, Settings and uninstalling apps will ask for your code: without it, anyone could turn Verrou off in a few taps. You can change this in Verrou\'s settings.</string>
@@ -149,6 +155,7 @@
 	<string name="journal_recents_off">Recent apps lock turned off</string>
 	<string name="journal_schedule">%1$s schedule changed</string>
 	<string name="journal_recovery_changed">Recovery methods changed</string>
+	<string name="journal_admin_off">Uninstall protection turned off</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -260,6 +267,8 @@
 	<string name="notification_service_text">A screen reader or another tool can now read the screen. Tap to check.</string>
 	<string name="notification_screen_lock_title">Phone code recovery turned off</string>
 	<string name="notification_screen_lock_text">The phone has no screen lock anymore. Check your recovery methods.</string>
+	<string name="notification_admin_title">Uninstall protection turned off</string>
+	<string name="notification_admin_text">Verrou can now be uninstalled. Tap to check.</string>
 	<string name="notification_interrupted_title">Verrou was stopped</string>
 	<string name="notification_interrupted_text">Someone may have stopped the protection. Tap to check.</string>
 	<string name="notification_new_app_title">%1$s installed</string>
