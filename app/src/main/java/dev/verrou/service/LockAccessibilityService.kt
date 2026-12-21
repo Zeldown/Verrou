@@ -170,19 +170,29 @@ public class LockAccessibilityService : AccessibilityService() {
 		val boot = Settings.Global.getInt(this.contentResolver, Settings.Global.BOOT_COUNT, 0)
 		val update = this.packageManager.getPackageInfo(this.packageName, 0).lastUpdateTime
 		val previous = this.verrou.store.now()
-		val interrupted = previous.guardBoot != null && (previous.guardBoot != boot || previous.guardUpdate == update)
+		val active = previous.journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type == JournalType.ACCESSIBILITY_ON
+		val skipped = active && previous.savedBoot != null && boot > previous.savedBoot + 1
+		val interrupted = skipped || previous.guardBoot != null && (previous.guardBoot != boot || previous.guardUpdate == update)
+		val admin = this.verrou.permissions.hasAdmin()
+		val adminLost = previous.adminActive && !admin
 		if (interrupted) {
 			Notifications(this).alertInterrupted()
+		}
+		if (adminLost) {
+			Notifications(this).alertAdmin()
 		}
 		this.verrou.store.launchUpdate { state ->
 			var journal = state.journal
 			if (interrupted) {
 				journal = this.verrou.journal.append(journal, JournalType.PROTECTION_INTERRUPTED, null, state.guardSeen ?: System.currentTimeMillis())
 			}
+			if (adminLost) {
+				journal = this.verrou.journal.append(journal, JournalType.ADMIN_OFF, null)
+			}
 			if (journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type != JournalType.ACCESSIBILITY_ON) {
 				journal = this.verrou.journal.append(journal, JournalType.ACCESSIBILITY_ON, null)
 			}
-			this.verrou.beat(state.copy(guardBoot = boot, guardUpdate = update, journal = journal), boot)
+			this.verrou.beat(state.copy(guardBoot = boot, guardUpdate = update, adminActive = admin, journal = journal), boot)
 		}
 		this.scope.launch { this@LockAccessibilityService.verrou.store.current.filterNotNull().collect { this@LockAccessibilityService.evaluate() } }
 		this.scope.launch { this@LockAccessibilityService.verrou.lockWindow.collect { this@LockAccessibilityService.evaluate() } }
@@ -192,7 +202,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				if (System.currentTimeMillis() / 60_000L % 5L == 0L) {
 					this@LockAccessibilityService.verrou.heartbeat(this@LockAccessibilityService)
 				}
-				if (this@LockAccessibilityService.verrou.store.current.value?.schedules?.isNotEmpty() == true) {
+				if (this@LockAccessibilityService.verrou.store.current.value?.let { this@LockAccessibilityService.verrou.scheduled(it) } == true) {
 					this@LockAccessibilityService.verrou.checkAutoTime(this@LockAccessibilityService)
 					this@LockAccessibilityService.evaluate()
 				}

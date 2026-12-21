@@ -75,9 +75,11 @@ public class Verrou(context: Context) {
 			return
 		}
 		this.store.launchUpdate { state ->
-			if (state.schedules.isEmpty()) state else state.copy(clockTampered = true, journal = this.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
+			if (!this.scheduled(state)) state else state.copy(clockTampered = true, journal = this.journal.append(state.journal, JournalType.CLOCK_CHANGED, null))
 		}
 	}
+
+	public fun scheduled(state: VerrouState): Boolean = state.schedules.any { (packageName, schedules) -> packageName in state.locked && schedules.isNotEmpty() }
 
 	public fun beat(state: VerrouState, boot: Int): VerrouState = state.copy(guardSeen = System.currentTimeMillis(), savedOffset = System.currentTimeMillis() - SystemClock.elapsedRealtime(), savedBoot = boot)
 
@@ -94,7 +96,7 @@ public class Verrou(context: Context) {
 		val saved = state.savedOffset
 		val jumped = (state.savedBoot == boot && saved != null && abs(offset - saved) > 120_000L) || (state.guardSeen != null && now < state.guardSeen - 120_000L)
 		this.clockOffset = offset
-		if (!jumped || state.schedules.isEmpty()) {
+		if (!jumped || !this.scheduled(state)) {
 			return
 		}
 		this.store.launchUpdate { current -> current.copy(clockTampered = true, journal = this.journal.append(current.journal, JournalType.CLOCK_CHANGED, null)) }
@@ -103,7 +105,7 @@ public class Verrou(context: Context) {
 	public fun checkAutoTime(context: Context) {
 		val state = this.store.now()
 		val manual = Settings.Global.getInt(context.contentResolver, Settings.Global.AUTO_TIME, 1) == 0 || Settings.Global.getInt(context.contentResolver, Settings.Global.AUTO_TIME_ZONE, 1) == 0
-		if (!manual || state.schedules.isEmpty() || state.clockTampered) {
+		if (!manual || !this.scheduled(state) || state.clockTampered) {
 			return
 		}
 		this.store.launchUpdate { current -> current.copy(clockTampered = true, journal = this.journal.append(current.journal, JournalType.CLOCK_CHANGED, null)) }

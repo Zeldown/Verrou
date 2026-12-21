@@ -29,6 +29,7 @@ public data class VerrouState(
 	public val savedOffset: Long? = null,
 	public val savedBoot: Int? = null,
 	public val suspended: Set<String> = emptySet(),
+	public val adminActive: Boolean = false,
 	public val alertsOff: Boolean = false,
 	public val hidingOff: Boolean = false,
 	public val listenerGranted: Boolean = false,
