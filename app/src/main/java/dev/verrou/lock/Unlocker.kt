@@ -135,7 +135,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 	public suspend fun replacePin(pin: CharArray) {
 		val record = withContext(Dispatchers.Default) { this@Unlocker.verrou.hasher.create(pin) }
 		pin.fill(' ')
-		this.verrou.store.update { it.copy(pin = record, failures = 0, lockout = null, journal = this.verrou.journal.append(it.journal, JournalType.PIN_CHANGED, null)) }
+		this.verrou.store.update { it.copy(pin = record, failures = 0, lockout = null, clockTampered = false, journal = this.verrou.journal.append(it.journal, JournalType.PIN_CHANGED, null)) }
 	}
 
 	public suspend fun succeed(packageName: String?, recovery: JournalType? = null) {
