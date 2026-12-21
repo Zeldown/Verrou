@@ -165,6 +165,7 @@
 	<string name="journal_notifications_off">Les alertes de Verrou ont été coupées</string>
 	<string name="journal_notifications_shown">Notifications de %1$s de nouveau visibles</string>
 	<string name="journal_hiding_off">Accès aux notifications retiré : notifications plus masquées</string>
+	<string name="journal_listener">Une autre appli a reçu l\'accès aux notifications</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -281,6 +282,8 @@
 	<string name="notification_screen_lock_text">Le téléphone n\'a plus de verrouillage d\'écran. Vérifie tes moyens de récupération.</string>
 	<string name="notification_admin_title">Protection contre la désinstallation désactivée</string>
 	<string name="notification_admin_text">Verrou peut maintenant être désinstallé. Touche pour vérifier.</string>
+	<string name="notification_listener_title">Une appli peut lire tes notifications</string>
+	<string name="notification_listener_text">Une autre appli a reçu l\'accès aux notifications : elle voit aussi les notifications masquées. Touche pour vérifier.</string>
 	<string name="notification_interrupted_title">Verrou a été arrêté</string>
 	<string name="notification_interrupted_text">Quelqu\'un a peut-être arrêté la protection. Touche pour vérifier.</string>
 	<string name="notification_new_app_title">%1$s installée</string>

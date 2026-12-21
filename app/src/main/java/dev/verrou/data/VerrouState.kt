@@ -29,6 +29,8 @@ public data class VerrouState(
 	public val alertsOff: Boolean = false,
 	public val hidingOff: Boolean = false,
 	public val listenerGranted: Boolean = false,
+	public val knownServices: Set<String>? = null,
+	public val knownListeners: Set<String>? = null,
 	public val journal: List<JournalEntry> = emptyList(),
 )
 
@@ -103,6 +105,7 @@ public enum class JournalType {
 	NOTIFICATIONS_OFF,
 	NOTIFICATIONS_SHOWN,
 	HIDING_OFF,
+	LISTENER_ADDED,
 }
 
 @Serializable

@@ -166,6 +166,7 @@
 	<string name="journal_notifications_off">Verrou\'s alerts were turned off</string>
 	<string name="journal_notifications_shown">%1$s notifications shown again</string>
 	<string name="journal_hiding_off">Notification access removed: notifications no longer hidden</string>
+	<string name="journal_listener">Another app was given notification access</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -282,6 +283,8 @@
 	<string name="notification_screen_lock_text">The phone has no screen lock anymore. Check your recovery methods.</string>
 	<string name="notification_admin_title">Uninstall protection turned off</string>
 	<string name="notification_admin_text">Verrou can now be uninstalled. Tap to check.</string>
+	<string name="notification_listener_title">An app can read your notifications</string>
+	<string name="notification_listener_text">Another app was given notification access: it sees hidden notifications too. Tap to check.</string>
 	<string name="notification_interrupted_title">Verrou was stopped</string>
 	<string name="notification_interrupted_text">Someone may have stopped the protection. Tap to check.</string>
 	<string name="notification_new_app_title">%1$s installed</string>

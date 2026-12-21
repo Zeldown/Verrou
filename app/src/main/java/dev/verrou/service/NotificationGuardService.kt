@@ -1,8 +1,13 @@
 package dev.verrou.service
 
 import android.app.Notification
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import androidx.core.content.ContextCompat
 import dev.verrou.Verrou
 import dev.verrou.util.Notifications
 import java.time.LocalDateTime
@@ -24,6 +29,12 @@ public class NotificationGuardService : NotificationListenerService() {
 
 	private var scope: CoroutineScope? = null
 
+	private val screenReceiver: BroadcastReceiver = object : BroadcastReceiver() {
+		override fun onReceive(context: Context, intent: Intent) {
+			this@NotificationGuardService.rescan()
+		}
+	}
+
 	private val listener: (String) -> Unit = { packageName ->
 		this.keys.remove(packageName)
 		this.notifications.cancel(Notifications.HIDDEN_BASE + packageName.hashCode())
@@ -39,6 +50,7 @@ public class NotificationGuardService : NotificationListenerService() {
 		this.notifications = Notifications(this)
 		this.verrou.sessions.onAuthorize(this.listener)
 		this.verrou.sessions.onClose(this.closer)
+		ContextCompat.registerReceiver(this, this.screenReceiver, IntentFilter(Intent.ACTION_SCREEN_ON), ContextCompat.RECEIVER_NOT_EXPORTED)
 		val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
 		this.scope = scope
 		scope.launch { this@NotificationGuardService.verrou.store.current.filterNotNull().collect { this@NotificationGuardService.rescan() } }
@@ -57,6 +69,7 @@ public class NotificationGuardService : NotificationListenerService() {
 	override fun onListenerDisconnected() {
 		this.scope?.cancel()
 		this.scope = null
+		this.unregisterReceiver(this.screenReceiver)
 		this.verrou.sessions.removeOnAuthorize(this.listener)
 		this.verrou.sessions.removeOnClose(this.closer)
 		super.onListenerDisconnected()

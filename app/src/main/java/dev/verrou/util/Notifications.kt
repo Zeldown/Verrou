@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import dev.verrou.R
+import dev.verrou.Verrou
 import dev.verrou.service.LockAppReceiver
 import dev.verrou.ui.MainActivity
 
@@ -95,6 +96,16 @@ public class Notifications(private val context: Context) {
 			.build())
 	}
 
+	public fun alertListener() {
+		this.notify(8, Notification.Builder(this.context, "alerts")
+			.setSmallIcon(R.drawable.ic_lock)
+			.setContentTitle(this.context.getString(R.string.notification_listener_title))
+			.setContentText(this.context.getString(R.string.notification_listener_text))
+			.setContentIntent(this.openApp())
+			.setAutoCancel(true)
+			.build())
+	}
+
 	public fun proposeLock(packageName: String, label: String) {
 		val intent = Intent(this.context, LockAppReceiver::class.java).putExtra(LockAppReceiver.EXTRA_PACKAGE, packageName)
 		val action = PendingIntent.getBroadcast(this.context, packageName.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -125,6 +136,9 @@ public class Notifications(private val context: Context) {
 	}
 
 	private fun notify(id: Int, notification: Notification) {
+		if (notification.channelId == "alerts") {
+			Verrou.of(this.context).checkAlerts()
+		}
 		if (this.context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
 			this.manager.notify(id, notification)
 		}

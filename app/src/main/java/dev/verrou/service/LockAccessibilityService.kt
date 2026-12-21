@@ -77,8 +77,6 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private val activitiesResumed: LinkedHashMap<String, String> = LinkedHashMap()
 
-	private var services: Set<ComponentName> = emptySet()
-
 	private val servicesObserver: ContentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
 		override fun onChange(selfChange: Boolean) {
 			this@LockAccessibilityService.onServicesChanged()
@@ -114,13 +112,17 @@ public class LockAccessibilityService : AccessibilityService() {
 					this@LockAccessibilityService.evaluate()
 				}
 				Intent.ACTION_USER_PRESENT -> {
+					this@LockAccessibilityService.verrou.store.launchUpdate { it.copy(guardSeen = System.currentTimeMillis()) }
 					this@LockAccessibilityService.verrou.checkScreenLock(context)
 					this@LockAccessibilityService.verrou.checkAlerts()
 					this@LockAccessibilityService.verrou.checkNotificationAccess()
 					this@LockAccessibilityService.verrou.relockAll()
 					this@LockAccessibilityService.evaluate()
 				}
-				Intent.ACTION_SCREEN_ON -> this@LockAccessibilityService.evaluate()
+				Intent.ACTION_SCREEN_ON -> {
+					this@LockAccessibilityService.verrou.store.launchUpdate { it.copy(guardSeen = System.currentTimeMillis()) }
+					this@LockAccessibilityService.evaluate()
+				}
 				Intent.ACTION_SHUTDOWN -> this@LockAccessibilityService.verrou.freezeLockouts(context)
 				Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> this@LockAccessibilityService.verrou.clockChanged(context, intent.action == Intent.ACTION_TIMEZONE_CHANGED)
 			}
@@ -146,10 +148,11 @@ public class LockAccessibilityService : AccessibilityService() {
 		val provider = if (recentsId == 0) null else ComponentName.unflattenFromString(Resources.getSystem().getString(recentsId))?.packageName
 		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, provider, "com.android.systemui")
 		this.recentsLabels = this.findRecentsLabels()
-		this.services = this.otherServices()
+		this.onServicesChanged()
 		this.verrou.checkAlerts()
 		this.verrou.checkNotificationAccess()
 		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, this.servicesObserver)
+		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor("enabled_notification_listeners"), false, this.servicesObserver)
 		this.keyboards = this.getSystemService(InputMethodManager::class.java).enabledInputMethodList.mapTo(HashSet()) { it.packageName }
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
 		this.verrou.store.now()
@@ -177,7 +180,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			if (journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type != JournalType.ACCESSIBILITY_ON) {
 				journal = this.verrou.journal.append(journal, JournalType.ACCESSIBILITY_ON, null)
 			}
-			state.copy(guardBoot = boot, guardUpdate = update, journal = journal)
+			state.copy(guardBoot = boot, guardUpdate = update, guardSeen = System.currentTimeMillis(), journal = journal)
 		}
 		this.scope.launch { this@LockAccessibilityService.verrou.store.current.filterNotNull().collect { this@LockAccessibilityService.evaluate() } }
 		this.scope.launch { this@LockAccessibilityService.verrou.lockWindow.collect { this@LockAccessibilityService.evaluate() } }
@@ -440,15 +443,31 @@ public class LockAccessibilityService : AccessibilityService() {
 	private fun otherServices(): Set<ComponentName> = Settings.Secure.getString(this.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':').mapNotNull { ComponentName.unflattenFromString(it) }.filterTo(HashSet()) { it.packageName != this.packageName }
 
 	private fun onServicesChanged() {
-		val current = this.otherServices()
-		val added = current - this.services
-		this.services = current
-		val state = this.verrou.store.current.value ?: return
-		if (added.isEmpty() || !this.verrou.guard.isActive(state)) {
+		val services = this.otherServices().mapTo(HashSet()) { it.flattenToString() }
+		val listeners = Settings.Secure.getString(this.contentResolver, "enabled_notification_listeners").orEmpty().split(':').mapNotNull { ComponentName.unflattenFromString(it) }.filter { it.packageName != this.packageName }.mapTo(HashSet()) { it.flattenToString() }
+		val state = this.verrou.store.now()
+		if (state.knownServices == services && state.knownListeners == listeners) {
 			return
 		}
-		Notifications(this).alertService()
-		this.verrou.journal.record(JournalType.SERVICE_ADDED)
+		val active = this.verrou.guard.isActive(state)
+		val newService = active && state.knownServices?.let { (services - it).isNotEmpty() } == true
+		val newListener = active && state.knownListeners?.let { (listeners - it).isNotEmpty() } == true
+		if (newService) {
+			Notifications(this).alertService()
+		}
+		if (newListener) {
+			Notifications(this).alertListener()
+		}
+		this.verrou.store.launchUpdate { current ->
+			var journal = current.journal
+			if (newService) {
+				journal = this.verrou.journal.append(journal, JournalType.SERVICE_ADDED, null)
+			}
+			if (newListener) {
+				journal = this.verrou.journal.append(journal, JournalType.LISTENER_ADDED, null)
+			}
+			current.copy(knownServices = services, knownListeners = listeners, journal = journal)
+		}
 	}
 
 	private fun resumed(): List<String> {
