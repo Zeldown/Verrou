@@ -20,6 +20,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -408,6 +410,8 @@ public class MainActivity : FragmentActivity() {
 	private fun App(state: VerrouState) {
 		val active by this.verrou.accessibilityActive.collectAsStateWithLifecycle()
 		val stack = remember { mutableStateListOf<Route>(Route.Home) }
+		val search = rememberTextFieldState()
+		val list = rememberLazyListState()
 		var sheet by remember { mutableStateOf<AppCatalog.App?>(null) }
 		val route = stack.last()
 		if (stack.size > 1) {
@@ -476,6 +480,8 @@ public class MainActivity : FragmentActivity() {
 				},
 				onJournal = { stack += Route.Journal },
 				onSettings = { stack += Route.Settings },
+				search = search,
+				list = list,
 			)
 			Route.Settings -> SettingsScreen(
 				state = state,

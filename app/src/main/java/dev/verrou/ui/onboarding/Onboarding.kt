@@ -283,7 +283,7 @@ internal fun PermissionsScreen(
 	}
 	if (disclosure) {
 		ModalBottomSheet(onDismissRequest = { disclosure = false }) {
-			Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+			Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 				Text(stringResource(R.string.accessibility_consent_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
 				Text(stringResource(R.string.accessibility_consent_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 				Button(onClick = { disclosure = false; onAccessibility() }, modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(56.dp)) {
@@ -332,7 +332,7 @@ private fun PermissionCard(icon: ImageVector, title: String, text: String, grant
 @Composable
 internal fun RestrictedSheet(onOpen: () -> Unit, onDismiss: () -> Unit) {
 	ModalBottomSheet(onDismissRequest = onDismiss) {
-		Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
+		Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp)) {
 			Text(stringResource(R.string.restricted_title), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
 			Text(stringResource(R.string.restricted_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
 			Column(modifier = Modifier.padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {

@@ -157,6 +157,7 @@
 	<string name="journal_empty">Nothing yet.</string>
 	<string name="journal_footer">The journal stays on the phone and keeps the last 500 events.</string>
 	<string name="journal_alert_title">Accessibility turned off at %1$s</string>
+	<string name="journal_alert_title_day">Accessibility turned off on %1$s at %2$s</string>
 	<string name="journal_alert_text">If it was not you, change your code.</string>
 	<string name="journal_fingerprint">A fingerprint or face was added to the phone: biometric unlock turned off</string>
 	<string name="journal_service">Another accessibility service was turned on</string>
@@ -176,7 +177,8 @@
 	<string name="journal_reset">Verrou\'s data was erased: code, locked apps and journal were reset</string>
 	<string name="journal_suspended">%1$s is no longer locked: it became the default phone or home app</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
-	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
+	<string name="journal_interrupted_alert">Verrou was stopped after %1$s</string>
+	<string name="journal_interrupted_alert_day">Verrou was stopped after %2$s on %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
 	<string name="journal_on">Accessibility restored</string>
 	<string name="journal_locked">%1$s locked</string>
@@ -240,8 +242,7 @@
 	<string name="journal_recovery_key">Code reset with the recovery key</string>
 	<string name="journal_recovery_questions">Code reset with the security questions</string>
 	<string name="journal_recovery_biometric">Code reset with a fingerprint</string>
-	<string name="journal_device">Phone code used for %1$s</string>
-	<string name="journal_device_app">Phone code used to open Verrou</string>
+	<string name="journal_device">Code reset with the phone code</string>
 	<string name="limits_title">Limits</string>
 	<string name="limits_intro">Verrou stops a relative, a child or a colleague who borrows your phone. It does not stop someone determined who already has your phone code.</string>
 	<string name="limits_cannot">Out of reach of any app without root</string>

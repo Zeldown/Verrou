@@ -183,6 +183,6 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 @Composable
 private fun TimeButton(text: String, modifier: Modifier, onClick: () -> Unit) {
 	FilledTonalButton(onClick = onClick, shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp), modifier = modifier.heightIn(min = 56.dp)) {
-		Text(text, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+		Text(text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
 	}
 }

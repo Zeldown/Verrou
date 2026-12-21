@@ -156,6 +156,7 @@
 	<string name="journal_empty">Rien pour l\'instant.</string>
 	<string name="journal_footer">Le journal reste sur le téléphone et garde les 500 derniers événements.</string>
 	<string name="journal_alert_title">Accessibilité coupée à %1$s</string>
+	<string name="journal_alert_title_day">Accessibilité coupée le %1$s à %2$s</string>
 	<string name="journal_alert_text">Si ce n\'était pas toi, change ton code.</string>
 	<string name="journal_fingerprint">Une empreinte ou un visage a été ajouté au téléphone : déverrouillage biométrique désactivé</string>
 	<string name="journal_service">Un autre service d\'accessibilité a été activé</string>
@@ -175,7 +176,8 @@
 	<string name="journal_reset">Les données de Verrou ont été effacées : code, applis verrouillées et journal remis à zéro</string>
 	<string name="journal_suspended">%1$s n\'est plus verrouillée : elle est devenue l\'appli de téléphone ou d\'accueil par défaut</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
-	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
+	<string name="journal_interrupted_alert">Verrou a été arrêté après %1$s</string>
+	<string name="journal_interrupted_alert_day">Verrou a été arrêté après le %1$s à %2$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
 	<string name="journal_on">Accessibilité rétablie</string>
 	<string name="journal_locked">%1$s verrouillée</string>
@@ -239,8 +241,7 @@
 	<string name="journal_recovery_key">Code réinitialisé avec la clé de secours</string>
 	<string name="journal_recovery_questions">Code réinitialisé avec les questions de sécurité</string>
 	<string name="journal_recovery_biometric">Code réinitialisé avec une empreinte</string>
-	<string name="journal_device">Code du téléphone utilisé pour %1$s</string>
-	<string name="journal_device_app">Code du téléphone utilisé pour ouvrir Verrou</string>
+	<string name="journal_device">Code réinitialisé avec le code du téléphone</string>
 	<string name="limits_title">Limites</string>
 	<string name="limits_intro">Verrou arrête un proche, un enfant ou un collègue qui emprunte ton téléphone. Il n\'arrête pas quelqu\'un de décidé qui a déjà ton code de téléphone.</string>
 	<string name="limits_cannot">Hors de portée de toute appli sans root</string>

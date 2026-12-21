@@ -1,6 +1,7 @@
 package dev.verrou.ui.home
 
 import android.icu.text.DateFormat as IcuDateFormat
+import android.icu.util.TimeZone
 import android.text.format.DateFormat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -16,13 +17,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +55,7 @@ import dev.verrou.ui.SectionHeader
 import dev.verrou.ui.TopBar
 import dev.verrou.ui.apps.AppCatalog
 import java.text.Normalizer
-import java.util.Calendar
+import java.util.Date
 
 internal enum class Health {
 	ACTIVE,
@@ -78,9 +79,10 @@ internal fun HomeScreen(
 	onFix: () -> Unit,
 	onJournal: () -> Unit,
 	onSettings: () -> Unit,
+	search: TextFieldState,
+	list: LazyListState,
 ) {
-	val apps by produceState<List<AppCatalog.App>?>(null) { this.value = catalog.load() }
-	val search = rememberTextFieldState()
+	val apps by produceState(catalog.loaded) { this.value = catalog.load() }
 	val query = search.text.toString()
 	Column(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
 		TopBar(stringResource(R.string.app_name), onBack = null) {
@@ -91,7 +93,7 @@ internal fun HomeScreen(
 				Icon(Icons.Settings, contentDescription = stringResource(R.string.settings_title))
 			}
 		}
-		LazyColumn(modifier = Modifier.fillMaxSize()) {
+		LazyColumn(modifier = Modifier.fillMaxSize(), state = list) {
 			item {
 				StatusCard(state, apps?.count { it.packageName in state.locked } ?: state.locked.size, health, onFix)
 			}
@@ -283,10 +285,7 @@ private fun AppRow(app: AppCatalog.App, catalog: AppCatalog, locked: Boolean, su
 }
 
 @Composable
-internal fun formatMinute(minute: Int): String = timeFormat().format(Calendar.getInstance().apply {
-	this.set(Calendar.HOUR_OF_DAY, minute / 60)
-	this.set(Calendar.MINUTE, minute % 60)
-}.time)
+internal fun formatMinute(minute: Int): String = timeFormat().apply { this.timeZone = TimeZone.GMT_ZONE }.format(Date(minute * 60_000L))
 
 @Composable
 internal fun timeFormat(): IcuDateFormat = IcuDateFormat.getInstanceForSkeleton(if (DateFormat.is24HourFormat(LocalContext.current)) "Hm" else "hm", LocalConfiguration.current.locales[0])

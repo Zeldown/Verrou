@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -42,7 +44,7 @@ internal fun AppSheet(
 	val hidden = app.packageName in state.hiddenNotifications
 	val schedules = state.schedules[app.packageName].orEmpty()
 	ModalBottomSheet(onDismissRequest = onDismiss) {
-		Column(modifier = Modifier.padding(bottom = 24.dp)) {
+		Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
 			Row(
 				modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
 				verticalAlignment = Alignment.CenterVertically,

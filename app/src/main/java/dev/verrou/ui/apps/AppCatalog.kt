@@ -27,6 +27,9 @@ public class AppCatalog(private val context: Context) {
 
 	private var checkedAt: Long = -10_000L
 
+	public var loaded: List<App>? = null
+		private set
+
 	public suspend fun load(): List<App> = withContext(Dispatchers.IO) {
 		val manager = this@AppCatalog.context.packageManager
 		val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -44,6 +47,7 @@ public class AppCatalog(private val context: Context) {
 			.filter { it !in excluded }
 			.map { App(it, this@AppCatalog.label(it)) }
 			.sortedWith { first, second -> collator.compare(first.label, second.label) }
+			.also { this@AppCatalog.loaded = it }
 	}
 
 	@Synchronized

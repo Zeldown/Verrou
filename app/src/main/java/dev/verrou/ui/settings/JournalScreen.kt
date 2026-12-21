@@ -66,7 +66,14 @@ internal fun JournalScreen(journal: List<JournalEntry>, catalog: AppCatalog, onB
 						Icon(Icons.ShieldOff, contentDescription = null, tint = MaterialTheme.colorScheme.onErrorContainer)
 						Column {
 							val moment = Instant.ofEpochMilli(alert.time).atZone(zone)
-							Text(stringResource(if (alert.type == JournalType.PROTECTION_INTERRUPTED) R.string.journal_interrupted_alert else R.string.journal_alert_title, if (moment.toLocalDate() == today) time.format(Date(alert.time)) else moment.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)) + " " + time.format(Date(alert.time))), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
+							val interrupted = alert.type == JournalType.PROTECTION_INTERRUPTED
+							val clock = time.format(Date(alert.time))
+							val heading = if (moment.toLocalDate() == today) {
+								stringResource(if (interrupted) R.string.journal_interrupted_alert else R.string.journal_alert_title, clock)
+							} else {
+								stringResource(if (interrupted) R.string.journal_interrupted_alert_day else R.string.journal_alert_title_day, moment.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)), clock)
+							}
+							Text(heading, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onErrorContainer)
 							Text(stringResource(R.string.journal_alert_text), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onErrorContainer, modifier = Modifier.padding(top = 4.dp))
 						}
 					}
@@ -149,7 +156,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		JournalType.NEW_APP -> stringResource(R.string.journal_new_app, label)
 		JournalType.CLOCK_CHANGED -> stringResource(R.string.journal_clock)
 		JournalType.PIN_CHANGED -> stringResource(R.string.journal_pin)
-		JournalType.DEVICE_CREDENTIAL -> if (label.isEmpty()) stringResource(R.string.journal_device_app) else stringResource(R.string.journal_device, label)
+		JournalType.DEVICE_CREDENTIAL -> stringResource(R.string.journal_device)
 		JournalType.RECOVERY_KEY -> stringResource(R.string.journal_recovery_key)
 		JournalType.RECOVERY_QUESTIONS -> stringResource(R.string.journal_recovery_questions)
 		JournalType.RECOVERY_BIOMETRIC -> stringResource(R.string.journal_recovery_biometric)
