@@ -129,7 +129,7 @@
 	<string name="reinforced_onboarding_text">Once set up, Settings and uninstalling apps will ask for your code: without it, anyone could turn Verrou off in a few taps. You can change this in Verrou\'s settings.</string>
 	<string name="confirm_code_title">Enter your current code</string>
 	<string name="code_trivial">Too easy to guess. Choose another code.</string>
-	<string name="limits_reset_text">Erase Verrou\'s data: Settings, Apps, Verrou, Storage, Clear data. Your code, locked apps and settings are deleted and you start over. With reinforced protection, first restart the phone in safe mode; otherwise anyone can do this.</string>
+	<string name="limits_reset_text">Uninstall Verrou: your code, locked apps and settings are deleted and you start over. With reinforced protection, first restart the phone in safe mode; otherwise anyone can do this.</string>
 	<string name="settings_protection">Protection</string>
 	<string name="settings_new_apps">Suggest new apps</string>
 	<string name="settings_new_apps_text">A notification at each install</string>
@@ -228,7 +228,7 @@
 	<string name="recovery_questions_change">Change them</string>
 	<string name="recovery_flow_title">Recover your code</string>
 	<string name="recovery_flow_subtitle">Choose a method. You will then choose a new code.</string>
-	<string name="recovery_flow_none">No recovery method works. The only way back is to restart the phone in safe mode, then uninstall Verrou or erase its data. Everything will be reset.</string>
+	<string name="recovery_flow_none">No recovery method works. The only way back is to restart the phone in safe mode, then uninstall Verrou. Everything will be reset.</string>
 	<string name="recovery_key_enter">Type the key you wrote down. Dashes and spaces do not matter.</string>
 	<string name="recovery_key_label">Recovery key</string>
 	<string name="recovery_questions_enter">Answer both questions.</string>
@@ -237,7 +237,7 @@
 	<string name="recovery_verify">Check</string>
 	<string name="settings_recovery">Code recovery</string>
 	<string name="settings_recovery_methods">Recovery methods</string>
-	<string name="settings_recovery_none">None: only erasing Verrou\'s data</string>
+	<string name="settings_recovery_none">None: only uninstalling Verrou</string>
 	<string name="limits_reset_title">Forgot your code with no recovery method?</string>
 	<string name="journal_recovery_key">Code reset with the recovery key</string>
 	<string name="journal_recovery_questions">Code reset with the security questions</string>
