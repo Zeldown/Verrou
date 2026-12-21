@@ -37,6 +37,12 @@
 			<action android:name="android.support.customtabs.action.CustomTabsService" />
 		</intent>
 		<intent>
+			<action android:name="android.service.quickaccesswallet.QuickAccessWalletService" />
+		</intent>
+		<intent>
+			<action android:name="android.service.controls.ControlsProviderService" />
+		</intent>
+		<intent>
 			<action android:name="android.intent.action.UNINSTALL_PACKAGE" />
 			<data android:scheme="package" />
 		</intent>

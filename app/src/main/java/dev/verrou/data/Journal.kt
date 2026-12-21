@@ -2,8 +2,6 @@ package dev.verrou.data
 
 public class Journal(private val store: StateStore) {
 
-	private val toggles: Set<JournalType> = setOf(JournalType.APP_LOCKED, JournalType.APP_UNLOCKED)
-
 	private val minor: Set<JournalType> = setOf(JournalType.APP_LOCKED, JournalType.APP_UNLOCKED, JournalType.NEW_APP)
 
 	public fun record(type: JournalType, packageName: String? = null) {
@@ -16,7 +14,7 @@ public class Journal(private val store: StateStore) {
 		if (type == JournalType.FAILED_ATTEMPTS && last != null && last.type == type && last.packageName == packageName && now - last.time in 0L..<600_000L) {
 			return journal.dropLast(1) + last.copy(time = now, count = last.count + 1)
 		}
-		if (type in this.toggles) {
+		if (type != JournalType.FAILED_ATTEMPTS) {
 			val index = journal.indices.reversed().take(2).firstOrNull { journal[it].type == type && journal[it].packageName == packageName && now - journal[it].time in 0L..<600_000L }
 			if (index != null) {
 				return journal.toMutableList().apply { this[index] = this[index].copy(time = now, count = this[index].count + 1) }

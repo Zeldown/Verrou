@@ -1,9 +1,9 @@
 package dev.verrou.security
 
 import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.security.keystore.StrongBoxUnavailableException
+import java.security.GeneralSecurityException
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -44,16 +44,16 @@ public class KeystoreKeys {
 		}
 	}
 
-	public fun biometricCipher(): Cipher? {
-		val key = this.store.getKey("verrou.biometric", null) as? SecretKey ?: return null
-		val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-		return try {
-			cipher.init(Cipher.ENCRYPT_MODE, key)
-			cipher
-		} catch (_: KeyPermanentlyInvalidatedException) {
-			this.deleteBiometricKey()
+	public fun biometricCipher(): Cipher? = try {
+		val key = this.store.getKey("verrou.biometric", null) as? SecretKey
+		if (key == null) {
 			null
+		} else {
+			Cipher.getInstance("AES/GCM/NoPadding").apply { this.init(Cipher.ENCRYPT_MODE, key) }
 		}
+	} catch (_: GeneralSecurityException) {
+		this.deleteBiometricKey()
+		null
 	}
 
 	private fun key(alias: String, algorithm: String, strongBox: Boolean, spec: (String) -> KeyGenParameterSpec.Builder): SecretKey {
