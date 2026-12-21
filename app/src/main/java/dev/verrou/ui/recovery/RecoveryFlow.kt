@@ -92,7 +92,7 @@ internal fun RecoveryFlow(
 					if (RecoveryMethod.DEVICE in methods) {
 						Choice(stringResource(R.string.recovery_device)) {
 							onDeviceCredential {
-								method = JournalType.DEVICE_CREDENTIAL
+								method = JournalType.RECOVERY_DEVICE
 								stage = Step.NEW
 							}
 						}

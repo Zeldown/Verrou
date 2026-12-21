@@ -100,12 +100,12 @@ internal fun HomeScreen(
 			item {
 				SearchField(search)
 			}
-			val list = apps
-			if (list == null) {
+			val all = apps
+			if (all == null) {
 				return@LazyColumn
 			}
 			val needle = normalize(query)
-			val filtered = list.filter { needle.isEmpty() || normalize(it.label).contains(needle) }
+			val filtered = all.filter { needle.isEmpty() || normalize(it.label).contains(needle) }
 			val locked = filtered.filter { it.packageName in state.locked }
 			val others = filtered.filter { it.packageName !in state.locked }
 			if (filtered.isEmpty()) {

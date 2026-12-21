@@ -71,6 +71,7 @@ internal fun PinPad(
 	shuffle: Boolean = false,
 	onBiometric: (() -> Unit)? = null,
 	onConfirm: (() -> Unit)? = null,
+	confirmEnabled: Boolean = enabled,
 ) {
 	val digits = remember(shuffle) { if (shuffle) ('0'..'9').shuffled() else listOf('1', '2', '3', '4', '5', '6', '7', '8', '9', '0') }
 	Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -84,16 +85,16 @@ internal fun PinPad(
 		Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
 			if (onBiometric != null) {
 				IconKey(Icons.Fingerprint, stringResource(R.string.pin_biometric), biometricEnabled, MaterialTheme.colorScheme.primary, Color.Transparent, onBiometric, Modifier.weight(1F))
-			} else {
-				IconKey(Icons.Backspace, stringResource(R.string.pin_delete), true, MaterialTheme.colorScheme.onSurface, Color.Transparent, onDelete, Modifier.weight(1F))
-			}
-			DigitKey(digits[9], enabled, onDigit, Modifier.weight(1F))
-			if (onConfirm != null) {
-				IconKey(Icons.Check, stringResource(R.string.pin_confirm), enabled, MaterialTheme.colorScheme.onPrimary, MaterialTheme.colorScheme.primary, onConfirm, Modifier.weight(1F))
-			} else if (onBiometric != null) {
+			} else if (onConfirm != null) {
 				IconKey(Icons.Backspace, stringResource(R.string.pin_delete), true, MaterialTheme.colorScheme.onSurface, Color.Transparent, onDelete, Modifier.weight(1F))
 			} else {
 				Box(Modifier.weight(1F))
+			}
+			DigitKey(digits[9], enabled, onDigit, Modifier.weight(1F))
+			if (onConfirm != null) {
+				IconKey(Icons.Check, stringResource(R.string.pin_confirm), confirmEnabled, MaterialTheme.colorScheme.onPrimary, MaterialTheme.colorScheme.primary, onConfirm, Modifier.weight(1F))
+			} else {
+				IconKey(Icons.Backspace, stringResource(R.string.pin_delete), true, MaterialTheme.colorScheme.onSurface, Color.Transparent, onDelete, Modifier.weight(1F))
 			}
 		}
 	}

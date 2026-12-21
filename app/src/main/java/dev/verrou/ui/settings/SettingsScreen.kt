@@ -21,9 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -36,8 +33,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.verrou.R
 import dev.verrou.data.Palette
@@ -113,24 +110,17 @@ internal fun SettingsScreen(
 				)
 			}
 			SectionHeader(stringResource(R.string.settings_appearance))
-			SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-				val modes = listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark)
-				modes.forEachIndexed { index, (mode, label) ->
-					SegmentedButton(
-						selected = state.themeMode == mode,
-						onClick = { onUpdate { it.copy(themeMode = mode) } },
-						shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-						icon = {},
-					) {
-						Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis)
-					}
-				}
+			Column(modifier = Modifier.selectableGroup()) {
+				RelockOption(stringResource(R.string.theme_system), state.themeMode == ThemeMode.SYSTEM) { onUpdate { it.copy(themeMode = ThemeMode.SYSTEM) } }
+				RelockOption(stringResource(R.string.theme_light), state.themeMode == ThemeMode.LIGHT) { onUpdate { it.copy(themeMode = ThemeMode.LIGHT) } }
+				RelockOption(stringResource(R.string.theme_dark), state.themeMode == ThemeMode.DARK) { onUpdate { it.copy(themeMode = ThemeMode.DARK) } }
 			}
-			Text(
-				stringResource(R.string.settings_palette),
-				style = MaterialTheme.typography.bodyLarge,
-				modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 12.dp),
-			)
+			val palettes = Palette.entries.filter { it != Palette.DYNAMIC || Palettes.hasDynamic() }
+			val current = palettes.firstOrNull { it == state.palette } ?: Palette.BLUE
+			Row(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+				Text(stringResource(R.string.settings_palette), style = MaterialTheme.typography.bodyLarge)
+				Text(stringResource(current.label()), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+			}
 			Row(
 				modifier = Modifier
 					.fillMaxWidth()
@@ -140,15 +130,14 @@ internal fun SettingsScreen(
 			) {
 				val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5F
 				val context = LocalContext.current
-				val palettes = Palette.entries.filter { it != Palette.DYNAMIC || Palettes.hasDynamic() }
 				palettes.forEach { palette ->
-					val selected = state.palette == palette || (palette == Palette.BLUE && state.palette == Palette.DYNAMIC && !Palettes.hasDynamic())
+					val selected = palette == current
 					val color = if (palette == Palette.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
 						(if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)).primary
 					} else {
 						Color(Palettes.accent(palette, dark).primary)
 					}
-					Swatch(stringResource(palette.label()), color, selected, Modifier.weight(1F)) { onUpdate { it.copy(palette = palette) } }
+					Swatch(stringResource(palette.label()), color, selected) { onUpdate { it.copy(palette = palette) } }
 				}
 			}
 			SectionHeader(stringResource(R.string.settings_about))
@@ -159,28 +148,22 @@ internal fun SettingsScreen(
 }
 
 @Composable
-private fun Swatch(label: String, color: Color, selected: Boolean, modifier: Modifier, onSelect: () -> Unit) {
-	Column(
-		modifier = modifier
+private fun Swatch(label: String, color: Color, selected: Boolean, onSelect: () -> Unit) {
+	Box(
+		modifier = Modifier
+			.size(48.dp)
+			.clip(CircleShape)
 			.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-			.padding(vertical = 4.dp),
-		horizontalAlignment = Alignment.CenterHorizontally,
-		verticalArrangement = Arrangement.spacedBy(8.dp),
+			.semantics { this.contentDescription = label }
+			.border(2.dp, if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+			.padding(4.dp)
+			.clip(CircleShape)
+			.background(color),
+		contentAlignment = Alignment.Center,
 	) {
-		Box(
-			modifier = Modifier
-				.size(48.dp)
-				.border(2.dp, if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
-				.padding(4.dp)
-				.clip(CircleShape)
-				.background(color),
-			contentAlignment = Alignment.Center,
-		) {
-			if (selected) {
-				Icon(Icons.Check, contentDescription = null, tint = if (color.luminance() > 0.5F) Color.Black else Color.White, modifier = Modifier.size(20.dp))
-			}
+		if (selected) {
+			Icon(Icons.Check, contentDescription = null, tint = if (color.luminance() > 0.5F) Color.Black else Color.White, modifier = Modifier.size(20.dp))
 		}
-		Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
 	}
 }
 

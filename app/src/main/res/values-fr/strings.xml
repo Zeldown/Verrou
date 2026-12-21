@@ -241,7 +241,9 @@
 	<string name="journal_recovery_key">Code réinitialisé avec la clé de secours</string>
 	<string name="journal_recovery_questions">Code réinitialisé avec les questions de sécurité</string>
 	<string name="journal_recovery_biometric">Code réinitialisé avec une empreinte</string>
-	<string name="journal_device">Code réinitialisé avec le code du téléphone</string>
+	<string name="journal_device">Code du téléphone utilisé pour %1$s</string>
+	<string name="journal_device_app">Code du téléphone utilisé pour ouvrir Verrou</string>
+	<string name="journal_recovery_device">Code réinitialisé avec le code du téléphone</string>
 	<string name="limits_title">Limites</string>
 	<string name="limits_intro">Verrou arrête un proche, un enfant ou un collègue qui emprunte ton téléphone. Il n\'arrête pas quelqu\'un de décidé qui a déjà ton code de téléphone.</string>
 	<string name="limits_cannot">Hors de portée de toute appli sans root</string>

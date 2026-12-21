@@ -158,6 +158,7 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 				}
 			},
 			onConfirm = if (expected == null) ({ if (entered.size >= 4) finish() }) else null,
+			confirmEnabled = entered.size >= 4,
 			shuffle = recording,
 		)
 	}

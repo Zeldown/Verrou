@@ -51,7 +51,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.verrou.R
 import dev.verrou.data.Schedule
@@ -81,7 +80,7 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 					shape = SegmentedButtonDefaults.itemShape(0, 2),
 					icon = {},
 				) {
-					Text(stringResource(R.string.schedule_always), maxLines = 1, overflow = TextOverflow.Ellipsis)
+					Text(stringResource(R.string.schedule_always), textAlign = TextAlign.Center)
 				}
 				SegmentedButton(
 					selected = schedules.isNotEmpty(),
@@ -89,7 +88,7 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 					shape = SegmentedButtonDefaults.itemShape(1, 2),
 					icon = {},
 				) {
-					Text(stringResource(R.string.schedule_ranges), maxLines = 1, overflow = TextOverflow.Ellipsis)
+					Text(stringResource(R.string.schedule_ranges), textAlign = TextAlign.Center)
 				}
 			}
 			schedules.forEachIndexed { index, schedule ->

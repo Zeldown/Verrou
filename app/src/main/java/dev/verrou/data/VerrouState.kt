@@ -115,6 +115,7 @@ public enum class JournalType {
 	KEYBOARD_ADDED,
 	DATA_RESET,
 	RECOVERY_FAILED,
+	RECOVERY_DEVICE,
 }
 
 @Serializable

@@ -60,7 +60,7 @@
 	<string name="restricted_step_4">Come back here and enable accessibility</string>
 	<string name="restricted_hint">No menu? Try enabling accessibility once from the settings, then start again at step 1.</string>
 	<string name="restricted_open">Open Verrou info</string>
-	<string name="home_search">Search an app</string>
+	<string name="home_search">Search apps</string>
 	<string name="home_locked">Locked · %1$d</string>
 	<string name="home_others">Other apps</string>
 	<string name="home_no_result">No app matches “%1$s”</string>
@@ -242,7 +242,9 @@
 	<string name="journal_recovery_key">Code reset with the recovery key</string>
 	<string name="journal_recovery_questions">Code reset with the security questions</string>
 	<string name="journal_recovery_biometric">Code reset with a fingerprint</string>
-	<string name="journal_device">Code reset with the phone code</string>
+	<string name="journal_device">Phone code used for %1$s</string>
+	<string name="journal_device_app">Phone code used to open Verrou</string>
+	<string name="journal_recovery_device">Code reset with the phone code</string>
 	<string name="limits_title">Limits</string>
 	<string name="limits_intro">Verrou stops a relative, a child or a colleague who borrows your phone. It does not stop someone determined who already has your phone code.</string>
 	<string name="limits_cannot">Out of reach of any app without root</string>
