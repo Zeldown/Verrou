@@ -18,11 +18,12 @@ public class Notifications(private val context: Context) {
 	private val manager: NotificationManager = this.context.getSystemService(NotificationManager::class.java)
 
 	public fun createChannels() {
+		this.manager.deleteNotificationChannel("hidden")
 		this.manager.createNotificationChannels(
 			listOf(
 				NotificationChannel("alerts", this.context.getString(R.string.channel_alerts), NotificationManager.IMPORTANCE_HIGH),
 				NotificationChannel("apps", this.context.getString(R.string.channel_apps), NotificationManager.IMPORTANCE_DEFAULT),
-				NotificationChannel("hidden", this.context.getString(R.string.channel_hidden), NotificationManager.IMPORTANCE_DEFAULT),
+				NotificationChannel("hidden_quiet", this.context.getString(R.string.channel_hidden), NotificationManager.IMPORTANCE_LOW),
 				NotificationChannel("protection", this.context.getString(R.string.channel_protection), NotificationManager.IMPORTANCE_MIN),
 			),
 		)
@@ -84,14 +85,16 @@ public class Notifications(private val context: Context) {
 			.setContentTitle(this.context.getString(R.string.notification_new_app_title, label))
 			.setContentText(this.context.getString(R.string.notification_new_app_text))
 			.addAction(Notification.Action.Builder(null, this.context.getString(R.string.notification_new_app_action), action).build())
+			.setContentIntent(this.openApp())
 			.setAutoCancel(true)
 			.build())
 	}
 
 	public fun hidden(packageName: String, label: String, count: Int) {
 		val launch = this.context.packageManager.getLaunchIntentForPackage(packageName)
-		val builder = Notification.Builder(this.context, "hidden")
+		val builder = Notification.Builder(this.context, "hidden_quiet")
 			.setSmallIcon(R.drawable.ic_lock)
+			.setOnlyAlertOnce(true)
 			.setContentTitle(label)
 			.setContentText(this.context.resources.getQuantityString(R.plurals.notification_hidden, count, count))
 			.setAutoCancel(true)

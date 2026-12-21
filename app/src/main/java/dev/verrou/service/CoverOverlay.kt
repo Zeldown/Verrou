@@ -11,8 +11,10 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import dev.verrou.R
 import dev.verrou.Verrou
+import dev.verrou.data.Palette
 import dev.verrou.data.ThemeMode
 import dev.verrou.lock.Guard
+import dev.verrou.ui.theme.Palettes
 
 public class CoverOverlay(private val context: Context, private val type: Int) {
 
@@ -41,7 +43,8 @@ public class CoverOverlay(private val context: Context, private val type: Int) {
 	}
 
 	private fun create(): View {
-		val night = when (Verrou.of(this.context).store.current.value?.themeMode) {
+		val state = Verrou.of(this.context).store.current.value
+		val night = when (state?.themeMode) {
 			ThemeMode.LIGHT -> false
 			ThemeMode.DARK -> true
 			else -> this.context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -52,7 +55,8 @@ public class CoverOverlay(private val context: Context, private val type: Int) {
 		layout.isFocusable = false
 		val icon = ImageView(this.context)
 		icon.setImageResource(R.drawable.ic_lock)
-		icon.setColorFilter(if (night) Color.rgb(154, 203, 250) else Color.rgb(47, 98, 140))
+		val palette = state?.palette ?: Palette.DYNAMIC
+		icon.setColorFilter(if (palette == Palette.DYNAMIC && Palettes.hasDynamic()) this.context.getColor(if (night) android.R.color.system_accent1_200 else android.R.color.system_accent1_600) else Palettes.accent(palette, night).primary.toInt())
 		val size = (48 * this.context.resources.displayMetrics.density).toInt()
 		layout.addView(icon, FrameLayout.LayoutParams(size, size, Gravity.CENTER))
 		return layout
