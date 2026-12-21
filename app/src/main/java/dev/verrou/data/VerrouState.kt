@@ -25,6 +25,7 @@ public data class VerrouState(
 	public val clockTampered: Boolean = false,
 	public val guardBoot: Int? = null,
 	public val guardUpdate: Long? = null,
+	public val guardSeen: Long? = null,
 	public val alertsOff: Boolean = false,
 	public val journal: List<JournalEntry> = emptyList(),
 )

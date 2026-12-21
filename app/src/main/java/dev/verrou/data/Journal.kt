@@ -8,8 +8,8 @@ public class Journal(private val store: StateStore) {
 		this.store.launchUpdate { state -> state.copy(journal = this.append(state.journal, type, packageName)) }
 	}
 
-	public fun append(journal: List<JournalEntry>, type: JournalType, packageName: String?): List<JournalEntry> {
-		val now = System.currentTimeMillis()
+	public fun append(journal: List<JournalEntry>, type: JournalType, packageName: String?, time: Long = System.currentTimeMillis()): List<JournalEntry> {
+		val now = time
 		val last = journal.lastOrNull()
 		if (type == JournalType.FAILED_ATTEMPTS && last != null && last.type == type && last.packageName == packageName && now - last.time in 0L..<600_000L) {
 			return journal.dropLast(1) + last.copy(time = now, count = last.count + 1)

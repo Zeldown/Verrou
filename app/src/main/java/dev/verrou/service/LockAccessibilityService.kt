@@ -2,6 +2,7 @@ package dev.verrou.service
 
 import android.accessibilityservice.AccessibilityService
 import android.app.ActivityManager
+import android.app.KeyguardManager
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
@@ -17,6 +18,7 @@ import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowInsets
@@ -179,6 +181,9 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.scope.launch {
 			while (true) {
 				delay(60_000L - System.currentTimeMillis() % 60_000L + 500L)
+				if (System.currentTimeMillis() / 60_000L % 5L == 0L) {
+					this@LockAccessibilityService.verrou.store.launchUpdate { it.copy(guardSeen = System.currentTimeMillis()) }
+				}
 				if (this@LockAccessibilityService.verrou.store.current.value?.schedules?.isNotEmpty() == true) {
 					this@LockAccessibilityService.evaluate()
 				}
@@ -329,7 +334,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (own.isNotEmpty()) {
 			this.pendingUntil = 0L
 		}
-		val waiting = verdict.target == null && now < this.pendingUntil && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, this.verrou.guard.relock(it, state)) } == true
+		val waiting = verdict.target == null && now < this.pendingUntil && this.getSystemService(PowerManager::class.java).isInteractive && !this.getSystemService(KeyguardManager::class.java).isKeyguardLocked && this.lastTarget?.let { !this.verrou.sessions.isOpen(it, this.verrou.guard.relock(it, state)) } == true
 		val covers = if (waiting) listOf(Guard.Cover(screen, true)) else verdict.covers
 		if (this.isPinned()) {
 			this.cover.show(covers.flatMap { cover -> Guard.subtract(cover.bounds, this.navigationBar(screen)).map { Guard.Cover(it, cover.touchable) } })
@@ -349,6 +354,9 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.scope.launch {
 			delay(2_100L)
 			this@LockAccessibilityService.evaluate()
+		}
+		if (verdict.split && this.verrou.lockWindow.value != null && target == this.lastTarget) {
+			return
 		}
 		if (target != Guard.RECENTS && !verdict.split && !(this.panelDialog && target == provider)) {
 			this.startActivity(LockActivity.intent(this, target))

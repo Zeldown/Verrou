@@ -39,7 +39,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		val split = exposed.any { it.application && !this.fills(it.bounds, screen) }
 		val shielded = own.isNotEmpty() && !split && exposed.none { this.fills(it.bounds, screen) || it.focused }
 		val covers = exposed.flatMap { window ->
-			val touchable = own.none { it.focused && it.layer < window.layer }
+			val touchable = window.application || own.none { it.focused && it.layer < window.layer }
 			val holes = own.filter { it.layer != Int.MAX_VALUE && (it.layer > window.layer || (it.focused && !window.application && Build.VERSION.SDK_INT < Build.VERSION_CODES.S)) }
 			holes.fold(listOf(Rect(window.bounds))) { parts, hole -> parts.flatMap { Guard.subtract(it, hole.bounds) } }.map { Cover(it, touchable) }
 		}

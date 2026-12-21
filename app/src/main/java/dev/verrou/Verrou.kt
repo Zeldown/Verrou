@@ -102,11 +102,14 @@ public class Verrou(context: Context) {
 			return
 		}
 		val last = state.journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type
-		if (last == JournalType.ACCESSIBILITY_OFF) {
+		if (last == JournalType.ACCESSIBILITY_OFF || last == JournalType.PROTECTION_INTERRUPTED) {
 			return
 		}
 		Notifications(context).alertAccessibilityOff()
-		this.journal.record(JournalType.ACCESSIBILITY_OFF)
+		this.store.launchUpdate { current ->
+			val journal = if (current.guardBoot != null) this.journal.append(current.journal, JournalType.PROTECTION_INTERRUPTED, null, current.guardSeen ?: System.currentTimeMillis()) else this.journal.append(current.journal, JournalType.ACCESSIBILITY_OFF, null)
+			current.copy(guardBoot = null, journal = journal)
+		}
 	}
 
 	public fun freezeLockouts(context: Context) {
