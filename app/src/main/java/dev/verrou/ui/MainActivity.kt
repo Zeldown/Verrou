@@ -195,6 +195,7 @@ public class MainActivity : FragmentActivity() {
 		this.fallbackReady = permissions.hasUsageAccess()
 		this.debugging = permissions.isDebuggingEnabled()
 		this.alerts = permissions.hasAlerts()
+		this.verrou.checkAlerts()
 	}
 
 	private fun health(active: Boolean): Health = when {

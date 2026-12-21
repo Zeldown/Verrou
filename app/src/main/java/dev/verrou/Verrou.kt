@@ -87,6 +87,15 @@ public class Verrou(context: Context) {
 		}
 	}
 
+	public fun checkAlerts() {
+		val off = !this.permissions.hasAlerts()
+		val state = this.store.now()
+		if (!state.onboarded || state.alertsOff == off) {
+			return
+		}
+		this.store.launchUpdate { current -> current.copy(alertsOff = off, journal = if (off) this.journal.append(current.journal, JournalType.NOTIFICATIONS_OFF, null) else current.journal) }
+	}
+
 	public fun noteAccessibilityOff(context: Context) {
 		val state = this.store.now()
 		if (!state.onboarded || !this.guard.isActive(state) || this.permissions.hasAccessibility()) {

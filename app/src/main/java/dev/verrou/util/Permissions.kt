@@ -32,7 +32,8 @@ public class Permissions(private val context: Context) {
 
 	public fun hasAlerts(): Boolean {
 		val manager = this.context.getSystemService(NotificationManager::class.java)
-		return manager.areNotificationsEnabled() && manager.getNotificationChannel("alerts")?.importance != NotificationManager.IMPORTANCE_NONE
+		val importance = manager.getNotificationChannel("alerts")?.importance ?: NotificationManager.IMPORTANCE_HIGH
+		return manager.areNotificationsEnabled() && importance >= NotificationManager.IMPORTANCE_DEFAULT
 	}
 
 	public fun alertsIntent(): Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, this.context.packageName)

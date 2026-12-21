@@ -94,9 +94,9 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 			if (valid) {
 				this@Unlocker.verrou.store.update { state ->
 					if (recovery != null) {
-						state.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, journal = this@Unlocker.verrou.journal.append(state.journal, recovery, null))
+						state.copy(failures = 0, lockout = null, recoveryFailures = 0, recoveryLockout = null, clockTampered = false, journal = this@Unlocker.verrou.journal.append(state.journal, recovery, null))
 					} else {
-						state.copy(failures = 0, lockout = null)
+						state.copy(failures = 0, lockout = null, clockTampered = false)
 					}
 				}
 				return@withContext Result.Success
@@ -141,7 +141,7 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 	public suspend fun succeed(packageName: String?, recovery: JournalType? = null) {
 		this.verrou.store.update { state ->
 			val journal = if (recovery != null) this.verrou.journal.append(state.journal, recovery, packageName) else state.journal
-			state.copy(failures = 0, lockout = null, clockTampered = false, journal = journal)
+			state.copy(journal = journal)
 		}
 		if (packageName != null) {
 			this.verrou.sessions.authorize(packageName)

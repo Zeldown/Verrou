@@ -104,6 +104,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				}
 				Intent.ACTION_USER_PRESENT -> {
 					this@LockAccessibilityService.verrou.checkScreenLock(context)
+					this@LockAccessibilityService.verrou.checkAlerts()
 					this@LockAccessibilityService.verrou.relockAll()
 					this@LockAccessibilityService.evaluate()
 				}
