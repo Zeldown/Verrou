@@ -106,6 +106,26 @@ public class Notifications(private val context: Context) {
 			.build())
 	}
 
+	public fun alertKeyboard() {
+		this.notify(10, Notification.Builder(this.context, "alerts")
+			.setSmallIcon(R.drawable.ic_lock)
+			.setContentTitle(this.context.getString(R.string.notification_keyboard_title))
+			.setContentText(this.context.getString(R.string.notification_keyboard_text))
+			.setContentIntent(this.openApp())
+			.setAutoCancel(true)
+			.build())
+	}
+
+	public fun alertReset() {
+		this.notify(11, Notification.Builder(this.context, "alerts")
+			.setSmallIcon(R.drawable.ic_lock)
+			.setContentTitle(this.context.getString(R.string.notification_reset_title))
+			.setContentText(this.context.getString(R.string.notification_reset_text))
+			.setContentIntent(this.openApp())
+			.setAutoCancel(true)
+			.build())
+	}
+
 	public fun alertSuspended(label: String) {
 		this.notify(9, Notification.Builder(this.context, "alerts")
 			.setSmallIcon(R.drawable.ic_lock)

@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.MotionEvent
+import android.view.View
 import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -116,6 +117,9 @@ public class LockActivity : FragmentActivity() {
 					}
 				}
 			}
+		}
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+			this.findViewById<View>(android.R.id.content).setAccessibilityDataSensitive(View.ACCESSIBILITY_DATA_SENSITIVE_YES)
 		}
 	}
 

@@ -4,12 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -47,6 +49,7 @@ import dev.verrou.R
 import dev.verrou.ui.Icons
 import dev.verrou.ui.lock.PinDots
 import dev.verrou.ui.lock.PinPad
+import dev.verrou.ui.lock.rememberScreenRecording
 import dev.verrou.ui.theme.success
 
 @Composable
@@ -107,62 +110,71 @@ internal fun CodeScreen(step: String?, title: String, subtitle: String, onBack: 
 	val entered = remember { mutableStateListOf<Char>() }
 	var trivial by remember { mutableStateOf(false) }
 	val shown = if (trivial) stringResource(R.string.code_trivial) else error
-	Column(
+	val recording = rememberScreenRecording()
+	BoxWithConstraints(
 		modifier = Modifier
 			.fillMaxSize()
-			.safeDrawingPadding()
-			.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+			.safeDrawingPadding(),
 	) {
-		Row(modifier = Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
-			if (onBack != null) {
-				IconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp)) {
-					Icon(Icons.Back, contentDescription = stringResource(R.string.action_back))
-				}
-			}
-			Spacer(Modifier.weight(1F))
-			if (step != null) {
-				Text(step, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-			}
-		}
-		Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 24.dp).semantics { this.heading() })
-		Text(shown ?: subtitle, style = MaterialTheme.typography.bodyLarge, color = if (shown != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
-		PinDots(entered.size, expected, false, Modifier.padding(top = 56.dp).align(Alignment.CenterHorizontally))
-		val hint = when {
-			expected != null -> ""
-			entered.size < 4 -> stringResource(R.string.code_hint_min)
-			entered.size < 8 -> pluralStringResource(R.plurals.code_hint_ready, entered.size, entered.size)
-			else -> stringResource(R.string.code_hint_max)
-		}
-		Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 20.dp))
-		Spacer(Modifier.weight(1F))
-		val finish = {
-			val pin = entered.toCharArray()
-			entered.clear()
-			if (expected == null && isTrivial(pin)) {
-				pin.fill(' ')
-				trivial = true
-			} else {
-				trivial = false
-				onDone(pin)
-			}
-		}
-		PinPad(
-			onDigit = { digit ->
-				if (entered.size < (expected ?: 8)) {
-					entered += digit
-					trivial = false
-					if (expected != null && entered.size == expected) {
-						finish()
+		Column(
+			modifier = Modifier
+				.verticalScroll(rememberScrollState())
+				.heightIn(min = this.maxHeight)
+				.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp),
+		) {
+			Row(modifier = Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+				if (onBack != null) {
+					IconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp)) {
+						Icon(Icons.Back, contentDescription = stringResource(R.string.action_back))
 					}
 				}
-			},
-			onDelete = {
-				if (entered.isNotEmpty()) {
-					entered.removeAt(entered.size - 1)
+				Spacer(Modifier.weight(1F))
+				if (step != null) {
+					Text(step, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 				}
-			},
-			onConfirm = if (expected == null) ({ if (entered.size >= 4) finish() }) else null,
-		)
+			}
+			Text(title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 24.dp).semantics { this.heading() })
+			Text(shown ?: subtitle, style = MaterialTheme.typography.bodyLarge, color = if (shown != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+			PinDots(entered.size, expected, false, Modifier.padding(top = 56.dp).align(Alignment.CenterHorizontally))
+			val hint = when {
+				expected != null -> ""
+				entered.size < 4 -> stringResource(R.string.code_hint_min)
+				entered.size < 8 -> pluralStringResource(R.plurals.code_hint_ready, entered.size, entered.size)
+				else -> stringResource(R.string.code_hint_max)
+			}
+			Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 20.dp))
+			Spacer(Modifier.weight(1F))
+			Spacer(Modifier.height(32.dp))
+			val finish = {
+				val pin = entered.toCharArray()
+				entered.clear()
+				if (expected == null && isTrivial(pin)) {
+					pin.fill(' ')
+					trivial = true
+				} else {
+					trivial = false
+					onDone(pin)
+				}
+			}
+			PinPad(
+				onDigit = { digit ->
+					if (entered.size < (expected ?: 8)) {
+						entered += digit
+						trivial = false
+						if (expected != null && entered.size == expected) {
+							finish()
+						}
+					}
+				},
+				onDelete = {
+					if (entered.isNotEmpty()) {
+						entered.removeAt(entered.size - 1)
+					}
+				},
+				onConfirm = if (expected == null) ({ if (entered.size >= 4) finish() }) else null,
+				shuffle = recording,
+			)
+		}
 	}
 }
 

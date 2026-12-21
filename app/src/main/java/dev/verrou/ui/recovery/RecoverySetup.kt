@@ -44,6 +44,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -265,6 +267,7 @@ private fun QuestionsScreen(verrou: Verrou, step: String?, current: List<Securit
 	}
 	val texts = remember { mutableStateListOf("", "", "", "") }
 	var busy by remember { mutableStateOf(false) }
+	var visible by remember { mutableStateOf(false) }
 	val scope = rememberCoroutineScope()
 	val valid = (0 until 2).all { texts[it * 2].trim().length >= 5 && verrou.secrets.normalizeAnswer(texts[it * 2 + 1]).size >= 3 } && texts[0].trim().lowercase() != texts[2].trim().lowercase()
 	val save: () -> Unit = {
@@ -296,11 +299,20 @@ private fun QuestionsScreen(verrou: Verrou, step: String?, current: List<Securit
 				onValueChange = { texts[index * 2 + 1] = it.take(80) },
 				label = { Text(stringResource(R.string.recovery_answer_label)) },
 				singleLine = true,
+				visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+				trailingIcon = { VisibilityButton(visible) { visible = !visible } },
 				keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
 				modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
 			)
 		}
 		Text(stringResource(R.string.recovery_questions_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp))
+	}
+}
+
+@Composable
+internal fun VisibilityButton(visible: Boolean, onClick: () -> Unit) {
+	IconButton(onClick = onClick) {
+		Icon(if (visible) Icons.EyeOff else Icons.Eye, contentDescription = stringResource(if (visible) R.string.action_hide else R.string.action_show))
 	}
 }
 

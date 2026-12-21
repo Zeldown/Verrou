@@ -31,6 +31,8 @@ public object Icons {
 	public val Phone: ImageVector by lazy { Icons.stroke("phone", "M9 2h6a3 3 0 0 1 3 3v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zM11 18h2") }
 	public val Code: ImageVector by lazy { Icons.stroke("code", "M8 7l-5 5 5 5M16 7l5 5-5 5") }
 	public val NoAds: ImageVector by lazy { Icons.stroke("no_ads", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8") }
+	public val Eye: ImageVector by lazy { Icons.stroke("eye", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z") }
+	public val EyeOff: ImageVector by lazy { Icons.stroke("eye_off", "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 4l16 16") }
 	public val More: ImageVector by lazy { Icons.stroke("more", "M12 4.5v.01M12 12v.01M12 19.5v.01", 3F) }
 
 	private fun stroke(name: String, path: String, width: Float = 2F): ImageVector = ImageVector.Builder(name, 24.dp, 24.dp, 24F, 24F)

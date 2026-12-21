@@ -35,6 +35,7 @@ public data class VerrouState(
 	public val listenerGranted: Boolean = false,
 	public val knownServices: Set<String>? = null,
 	public val knownListeners: Set<String>? = null,
+	public val knownKeyboards: Set<String>? = null,
 	public val journal: List<JournalEntry> = emptyList(),
 )
 
@@ -111,6 +112,8 @@ public enum class JournalType {
 	HIDING_OFF,
 	LISTENER_ADDED,
 	LOCK_SUSPENDED,
+	KEYBOARD_ADDED,
+	DATA_RESET,
 }
 
 @Serializable

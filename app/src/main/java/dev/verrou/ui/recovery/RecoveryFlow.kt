@@ -28,6 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import dev.verrou.R
 import dev.verrou.data.JournalType
@@ -163,6 +165,7 @@ private fun SecretEntry(title: String, subtitle: String, prompts: List<String>, 
 	var error by remember { mutableStateOf<String?>(null) }
 	var remaining by remember { mutableStateOf(0L) }
 	var busy by remember { mutableStateOf(false) }
+	var visible by remember { mutableStateOf(false) }
 	val scope = rememberCoroutineScope()
 	val wrong = stringResource(if (key) R.string.recovery_key_wrong else R.string.recovery_questions_wrong)
 	val waiting = if (remaining > 0L) stringResource(R.string.lock_retry_in, formatDuration(remaining)) else null
@@ -192,6 +195,8 @@ private fun SecretEntry(title: String, subtitle: String, prompts: List<String>, 
 				label = { Text(if (key) prompt else stringResource(R.string.recovery_answer_label)) },
 				singleLine = true,
 				isError = error != null,
+				visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
+				trailingIcon = { VisibilityButton(visible) { visible = !visible } },
 				keyboardOptions = KeyboardOptions(
 					keyboardType = KeyboardType.Password,
 					capitalization = if (key) KeyboardCapitalization.Characters else KeyboardCapitalization.None,

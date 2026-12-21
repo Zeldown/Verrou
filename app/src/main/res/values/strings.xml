@@ -9,6 +9,8 @@
 	<string name="action_clear">Clear</string>
 	<string name="action_later">Later</string>
 	<string name="action_ok">OK</string>
+	<string name="action_show">Show</string>
+	<string name="action_hide">Hide</string>
 	<string name="welcome_tagline">Protect your apps with a code or your fingerprint.</string>
 	<string name="welcome_ads_title">No ads, ever</string>
 	<string name="welcome_ads_text">No subscription, no paid feature.</string>
@@ -169,6 +171,8 @@
 	<string name="journal_notifications_shown">%1$s notifications shown again</string>
 	<string name="journal_hiding_off">Notification access removed: notifications no longer hidden</string>
 	<string name="journal_listener">Another app was given notification access</string>
+	<string name="journal_keyboard">A new keyboard was turned on</string>
+	<string name="journal_reset">Verrou\'s data was erased: code, locked apps and journal were reset</string>
 	<string name="journal_suspended">%1$s is no longer locked: it became the default phone or home app</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
@@ -290,6 +294,10 @@
 	<string name="notification_admin_text">Verrou can now be uninstalled. Tap to check.</string>
 	<string name="notification_listener_title">An app can read your notifications</string>
 	<string name="notification_listener_text">Another app was given notification access: it sees hidden notifications too. Tap to check.</string>
+	<string name="notification_keyboard_title">A new keyboard was turned on</string>
+	<string name="notification_keyboard_text">A keyboard can read what you type, including your recovery key. Tap to check.</string>
+	<string name="notification_reset_title">Verrou was reset</string>
+	<string name="notification_reset_text">Its data was erased: no app is locked anymore. If you didn\'t do it, someone used your phone.</string>
 	<string name="notification_suspended_title">%1$s is no longer locked</string>
 	<string name="notification_suspended_text">It became the default phone or home app, which Verrou cannot lock. Tap to check.</string>
 	<string name="notification_interrupted_title">Verrou was stopped</string>

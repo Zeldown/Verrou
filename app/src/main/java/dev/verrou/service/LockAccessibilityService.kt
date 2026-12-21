@@ -25,6 +25,7 @@ import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import android.view.inputmethod.InputMethodManager
 import androidx.core.content.ContextCompat
 import dev.verrou.Verrou
 import dev.verrou.data.JournalType
@@ -110,6 +111,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				}
 				Intent.ACTION_USER_PRESENT -> {
 					this@LockAccessibilityService.verrou.heartbeat(this@LockAccessibilityService)
+					this@LockAccessibilityService.onServicesChanged()
 					this@LockAccessibilityService.verrou.checkScreenLock(context)
 					this@LockAccessibilityService.verrou.checkAlerts()
 					this@LockAccessibilityService.verrou.checkNotificationAccess()
@@ -175,6 +177,10 @@ public class LockAccessibilityService : AccessibilityService() {
 		val interrupted = skipped || previous.guardBoot != null && (previous.guardBoot != boot || previous.guardUpdate == update)
 		val admin = this.verrou.permissions.hasAdmin()
 		val adminLost = previous.adminActive && !admin
+		val reset = previous.pin == null && previous.journal.none { it.type == JournalType.DATA_RESET }
+		if (reset) {
+			Notifications(this).alertReset()
+		}
 		if (interrupted) {
 			Notifications(this).alertInterrupted()
 		}
@@ -189,6 +195,9 @@ public class LockAccessibilityService : AccessibilityService() {
 			if (adminLost) {
 				journal = this.verrou.journal.append(journal, JournalType.ADMIN_OFF, null)
 			}
+			if (reset) {
+				journal = this.verrou.journal.append(journal, JournalType.DATA_RESET, null)
+			}
 			if (journal.lastOrNull { it.type == JournalType.ACCESSIBILITY_OFF || it.type == JournalType.ACCESSIBILITY_ON || it.type == JournalType.PROTECTION_INTERRUPTED }?.type != JournalType.ACCESSIBILITY_ON) {
 				journal = this.verrou.journal.append(journal, JournalType.ACCESSIBILITY_ON, null)
 			}
@@ -201,6 +210,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				delay(60_000L - System.currentTimeMillis() % 60_000L + 500L)
 				if (System.currentTimeMillis() / 60_000L % 5L == 0L) {
 					this@LockAccessibilityService.verrou.heartbeat(this@LockAccessibilityService)
+					this@LockAccessibilityService.onServicesChanged()
 				}
 				if (this@LockAccessibilityService.verrou.store.current.value?.let { this@LockAccessibilityService.verrou.scheduled(it) } == true) {
 					this@LockAccessibilityService.verrou.checkAutoTime(this@LockAccessibilityService)
@@ -458,18 +468,23 @@ public class LockAccessibilityService : AccessibilityService() {
 	private fun onServicesChanged() {
 		val services = this.otherServices().mapTo(HashSet()) { it.flattenToString() }
 		val listeners = Settings.Secure.getString(this.contentResolver, "enabled_notification_listeners").orEmpty().split(':').mapNotNull { ComponentName.unflattenFromString(it) }.filter { it.packageName != this.packageName }.mapTo(HashSet()) { it.flattenToString() }
+		val keyboards = this.getSystemService(InputMethodManager::class.java).enabledInputMethodList.mapTo(HashSet()) { it.id }
 		val state = this.verrou.store.now()
-		if (state.knownServices == services && state.knownListeners == listeners) {
+		if (state.knownServices == services && state.knownListeners == listeners && state.knownKeyboards == keyboards) {
 			return
 		}
 		val active = this.verrou.guard.isActive(state)
 		val newService = active && state.knownServices?.let { (services - it).isNotEmpty() } == true
 		val newListener = active && state.knownListeners?.let { (listeners - it).isNotEmpty() } == true
+		val newKeyboard = active && state.knownKeyboards?.let { (keyboards - it).isNotEmpty() } == true
 		if (newService) {
 			Notifications(this).alertService()
 		}
 		if (newListener) {
 			Notifications(this).alertListener()
+		}
+		if (newKeyboard) {
+			Notifications(this).alertKeyboard()
 		}
 		this.verrou.store.launchUpdate { current ->
 			var journal = current.journal
@@ -479,7 +494,10 @@ public class LockAccessibilityService : AccessibilityService() {
 			if (newListener) {
 				journal = this.verrou.journal.append(journal, JournalType.LISTENER_ADDED, null)
 			}
-			current.copy(knownServices = services, knownListeners = listeners, journal = journal)
+			if (newKeyboard) {
+				journal = this.verrou.journal.append(journal, JournalType.KEYBOARD_ADDED, null)
+			}
+			current.copy(knownServices = services, knownListeners = listeners, knownKeyboards = keyboards, journal = journal)
 		}
 	}
 

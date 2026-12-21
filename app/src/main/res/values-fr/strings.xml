@@ -8,6 +8,8 @@
 	<string name="action_clear">Effacer</string>
 	<string name="action_later">Plus tard</string>
 	<string name="action_ok">OK</string>
+	<string name="action_show">Afficher</string>
+	<string name="action_hide">Masquer</string>
 	<string name="welcome_tagline">Protège tes applis par un code ou ton empreinte.</string>
 	<string name="welcome_ads_title">Aucune pub, jamais</string>
 	<string name="welcome_ads_text">Ni abonnement, ni fonction payante.</string>
@@ -168,6 +170,8 @@
 	<string name="journal_notifications_shown">Notifications de %1$s de nouveau visibles</string>
 	<string name="journal_hiding_off">Accès aux notifications retiré : notifications plus masquées</string>
 	<string name="journal_listener">Une autre appli a reçu l\'accès aux notifications</string>
+	<string name="journal_keyboard">Un nouveau clavier a été activé</string>
+	<string name="journal_reset">Les données de Verrou ont été effacées : code, applis verrouillées et journal remis à zéro</string>
 	<string name="journal_suspended">%1$s n\'est plus verrouillée : elle est devenue l\'appli de téléphone ou d\'accueil par défaut</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
@@ -289,6 +293,10 @@
 	<string name="notification_admin_text">Verrou peut maintenant être désinstallé. Touche pour vérifier.</string>
 	<string name="notification_listener_title">Une appli peut lire tes notifications</string>
 	<string name="notification_listener_text">Une autre appli a reçu l\'accès aux notifications : elle voit aussi les notifications masquées. Touche pour vérifier.</string>
+	<string name="notification_keyboard_title">Un nouveau clavier a été activé</string>
+	<string name="notification_keyboard_text">Un clavier peut lire ce que tu tapes, y compris ta clé de secours. Touche pour vérifier.</string>
+	<string name="notification_reset_title">Verrou a été réinitialisé</string>
+	<string name="notification_reset_text">Ses données ont été effacées : plus aucune appli n\'est verrouillée. Si ce n\'est pas toi, quelqu\'un a utilisé ton téléphone.</string>
 	<string name="notification_suspended_title">%1$s n\'est plus verrouillée</string>
 	<string name="notification_suspended_text">Elle est devenue l\'appli de téléphone ou d\'accueil par défaut, que Verrou ne peut pas verrouiller. Touche pour vérifier.</string>
 	<string name="notification_interrupted_title">Verrou a été arrêté</string>
