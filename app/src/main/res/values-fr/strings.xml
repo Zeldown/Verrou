@@ -28,6 +28,8 @@
 	<string name="code_hint_max">8 chiffres, le maximum</string>
 	<string name="biometric_title">Déverrouiller avec ton empreinte ?</string>
 	<string name="biometric_text">Plus rapide que le code. Ton code reste valable, et ajouter une nouvelle empreinte au téléphone désactive cette option jusqu\'à ce que tu la réactives.</string>
+	<string name="biometric_title_face">Déverrouiller avec ton empreinte ou ton visage ?</string>
+	<string name="biometric_text_face">Plus rapide que le code. Le visage demande une touche pour confirmer. Ton code reste valable, et ajouter une empreinte ou un visage au téléphone désactive cette option jusqu\'à ce que tu la réactives.</string>
 	<string name="biometric_enable">Activer</string>
 	<string name="permissions_title">Trois autorisations</string>
 	<string name="permissions_subtitle">Chaque ligne se coche toute seule dès que c\'est fait.</string>
@@ -101,7 +103,7 @@
 	<string name="schedule_add">Ajouter une plage</string>
 	<string name="schedule_remove">Supprimer cette plage</string>
 	<string name="schedule_always_text">L\'appli demande le code à chaque ouverture.</string>
-	<string name="schedule_note">En dehors des plages, l\'appli s\'ouvre sans code. Si quelqu\'un change l\'heure du téléphone, elle reste verrouillée jusqu\'au prochain code.</string>
+	<string name="schedule_note">En dehors des plages, l\'appli s\'ouvre sans code. Si l\'heure du téléphone est changée ou réglée à la main, elle reste verrouillée tout le temps.</string>
 	<string name="settings_title">Réglages</string>
 	<string name="settings_relock">Reverrouiller</string>
 	<string name="settings_unlock">Déverrouillage</string>
@@ -152,7 +154,7 @@
 	<string name="journal_footer">Le journal reste sur le téléphone et garde les 500 derniers événements.</string>
 	<string name="journal_alert_title">Accessibilité coupée à %1$s</string>
 	<string name="journal_alert_text">Si ce n\'était pas toi, change ton code.</string>
-	<string name="journal_fingerprint">Une empreinte a été ajoutée au téléphone : déverrouillage par empreinte désactivé</string>
+	<string name="journal_fingerprint">Une empreinte ou un visage a été ajouté au téléphone : déverrouillage biométrique désactivé</string>
 	<string name="journal_service">Un autre service d\'accessibilité a été activé</string>
 	<string name="journal_biometric_on">Déverrouillage par empreinte activé</string>
 	<string name="journal_reinforced_off">Protection renforcée désactivée</string>
@@ -250,6 +252,7 @@
 	<string name="limits_private_space">Ouvrir les réglages de sécurité</string>
 	<string name="lock_subtitle">Saisis ton code</string>
 	<string name="lock_subtitle_biometric">Touche le capteur ou saisis ton code</string>
+	<string name="lock_subtitle_face">Utilise ton empreinte ou ton visage, ou saisis ton code</string>
 	<string name="lock_wrong">Code incorrect</string>
 	<string name="lock_wait">Patiente avant de réessayer</string>
 	<string name="obscured_touch">Une autre appli s\'affiche par-dessus l\'écran. Coupe-la pour taper ton code.</string>
@@ -276,8 +279,8 @@
 	<string name="notification_protection_text">Prend le relais si l\'accessibilité est coupée.</string>
 	<string name="notification_off_title">Protection coupée</string>
 	<string name="notification_off_text">L\'accessibilité a été coupée. Touche pour vérifier.</string>
-	<string name="notification_fingerprint_title">Une empreinte a été ajoutée</string>
-	<string name="notification_fingerprint_text">Le déverrouillage par empreinte est coupé. Vérifie les empreintes du téléphone avant de le réactiver.</string>
+	<string name="notification_fingerprint_title">Une empreinte ou un visage a été ajouté</string>
+	<string name="notification_fingerprint_text">Le déverrouillage biométrique est coupé. Vérifie les empreintes et visages du téléphone avant de le réactiver.</string>
 	<string name="notification_service_title">Un service d\'accessibilité a été activé</string>
 	<string name="notification_service_text">Un lecteur d\'écran ou un autre outil peut maintenant lire l\'écran. Touche pour vérifier.</string>
 	<string name="notification_screen_lock_title">Récupération par le code du téléphone désactivée</string>

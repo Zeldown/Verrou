@@ -209,6 +209,7 @@ public class MainActivity : FragmentActivity() {
 		this.verrou.checkAlerts()
 		this.verrou.checkNotificationAccess()
 		this.verrou.checkSuspended(this)
+		this.verrou.checkAutoTime(this)
 	}
 
 	private fun health(active: Boolean): Health = when {
@@ -305,6 +306,7 @@ public class MainActivity : FragmentActivity() {
 			}
 			Step.BIOMETRIC -> BiometricScreen(
 				step = stringResource(R.string.onboarding_step, 2, steps),
+				face = this.biometrics.hasFace(),
 				onEnable = {
 					this.biometrics.enroll(this.getString(R.string.app_name)) {
 						this.update { it.copy(biometric = true) }
@@ -507,6 +509,7 @@ public class MainActivity : FragmentActivity() {
 			}
 			Route.DisableAdmin -> LaunchedEffect(Unit) {
 				back()
+				this@MainActivity.verrou.adminRemovedAt = SystemClock.elapsedRealtime()
 				this@MainActivity.verrou.permissions.removeAdmin()
 				this@MainActivity.lifecycleScope.launch {
 					delay(500L)

@@ -1,5 +1,6 @@
 package dev.verrou.ui.lock
 
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
 import android.view.HapticFeedbackConstants
@@ -139,7 +140,7 @@ internal fun UnlockScreen(
 		val subtitle = when {
 			remaining > 0L -> stringResource(R.string.lock_wait)
 			error -> stringResource(R.string.lock_wrong)
-			onBiometric != null && !blocked -> stringResource(R.string.lock_subtitle_biometric)
+			onBiometric != null && !blocked -> stringResource(if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_FACE)) R.string.lock_subtitle_face else R.string.lock_subtitle_biometric)
 			else -> stringResource(R.string.lock_subtitle)
 		}
 		Text(

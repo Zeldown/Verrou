@@ -173,7 +173,7 @@ private fun isTrivial(pin: CharArray): Boolean {
 }
 
 @Composable
-internal fun BiometricScreen(step: String, onEnable: () -> Unit, onSkip: () -> Unit) {
+internal fun BiometricScreen(step: String, face: Boolean, onEnable: () -> Unit, onSkip: () -> Unit) {
 	Column(
 		modifier = Modifier
 			.fillMaxSize()
@@ -191,8 +191,8 @@ internal fun BiometricScreen(step: String, onEnable: () -> Unit, onSkip: () -> U
 		) {
 			Icon(Icons.Fingerprint, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(36.dp))
 		}
-		Text(stringResource(R.string.biometric_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 32.dp).semantics { this.heading() })
-		Text(stringResource(R.string.biometric_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+		Text(stringResource(if (face) R.string.biometric_title_face else R.string.biometric_title), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 32.dp).semantics { this.heading() })
+		Text(stringResource(if (face) R.string.biometric_text_face else R.string.biometric_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
 		Spacer(Modifier.weight(1F))
 		Button(onClick = onEnable, modifier = Modifier.fillMaxWidth().height(56.dp)) {
 			Text(stringResource(R.string.biometric_enable), style = MaterialTheme.typography.titleMedium)

@@ -114,6 +114,7 @@ public class LockAccessibilityService : AccessibilityService() {
 					this@LockAccessibilityService.verrou.checkAlerts()
 					this@LockAccessibilityService.verrou.checkNotificationAccess()
 					this@LockAccessibilityService.verrou.checkSuspended(context)
+					this@LockAccessibilityService.verrou.checkAutoTime(context)
 					this@LockAccessibilityService.verrou.relockAll()
 					this@LockAccessibilityService.evaluate()
 				}
@@ -149,6 +150,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.onServicesChanged()
 		this.verrou.checkClockAtStart(this)
 		this.verrou.checkSuspended(this)
+		this.verrou.checkAutoTime(this)
 		this.verrou.checkAlerts()
 		this.verrou.checkNotificationAccess()
 		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, this.servicesObserver)
@@ -191,6 +193,7 @@ public class LockAccessibilityService : AccessibilityService() {
 					this@LockAccessibilityService.verrou.heartbeat(this@LockAccessibilityService)
 				}
 				if (this@LockAccessibilityService.verrou.store.current.value?.schedules?.isNotEmpty() == true) {
+					this@LockAccessibilityService.verrou.checkAutoTime(this@LockAccessibilityService)
 					this@LockAccessibilityService.evaluate()
 				}
 			}

@@ -61,6 +61,8 @@ public class Verrou(context: Context) {
 
 	public val elsewhere: MutableStateFlow<Long> = MutableStateFlow(0L)
 
+	public var adminRemovedAt: Long = -10_000L
+
 	private var clockOffset: Long = System.currentTimeMillis() - SystemClock.elapsedRealtime()
 
 	@Synchronized
@@ -93,6 +95,15 @@ public class Verrou(context: Context) {
 		val jumped = (state.savedBoot == boot && saved != null && abs(offset - saved) > 120_000L) || (state.guardSeen != null && now < state.guardSeen - 120_000L)
 		this.clockOffset = offset
 		if (!jumped || state.schedules.isEmpty()) {
+			return
+		}
+		this.store.launchUpdate { current -> current.copy(clockTampered = true, journal = this.journal.append(current.journal, JournalType.CLOCK_CHANGED, null)) }
+	}
+
+	public fun checkAutoTime(context: Context) {
+		val state = this.store.now()
+		val manual = Settings.Global.getInt(context.contentResolver, Settings.Global.AUTO_TIME, 1) == 0 || Settings.Global.getInt(context.contentResolver, Settings.Global.AUTO_TIME_ZONE, 1) == 0
+		if (!manual || state.schedules.isEmpty() || state.clockTampered) {
 			return
 		}
 		this.store.launchUpdate { current -> current.copy(clockTampered = true, journal = this.journal.append(current.journal, JournalType.CLOCK_CHANGED, null)) }

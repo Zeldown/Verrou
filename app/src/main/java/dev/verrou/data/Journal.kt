@@ -10,7 +10,7 @@ public class Journal(private val store: StateStore) {
 
 	public fun append(journal: List<JournalEntry>, type: JournalType, packageName: String?, time: Long = System.currentTimeMillis()): List<JournalEntry> {
 		val now = time
-		val index = journal.indices.reversed().take(2).firstOrNull { journal[it].type == type && journal[it].packageName == packageName && now - journal[it].time in 0L..<600_000L }
+		val index = journal.indices.reversed().take(if (type in this.minor) 2 else 1).firstOrNull { journal[it].type == type && journal[it].packageName == packageName && now - journal[it].time in 0L..<600_000L }
 		if (index != null) {
 			val merged = journal[index].copy(time = now, count = journal[index].count + 1)
 			return journal.filterIndexed { position, _ -> position != index } + merged

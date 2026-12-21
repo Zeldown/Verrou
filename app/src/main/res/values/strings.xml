@@ -29,6 +29,8 @@
 	<string name="code_hint_max">8 digits, the maximum</string>
 	<string name="biometric_title">Unlock with your fingerprint?</string>
 	<string name="biometric_text">Faster than the code. Your code still works, and adding a new fingerprint to the phone turns this off until you enable it again.</string>
+	<string name="biometric_title_face">Unlock with your fingerprint or face?</string>
+	<string name="biometric_text_face">Faster than the code. A face needs a tap to confirm. Your code still works, and adding a fingerprint or face to the phone turns this off until you enable it again.</string>
 	<string name="biometric_enable">Enable</string>
 	<string name="permissions_title">Three permissions</string>
 	<string name="permissions_subtitle">Each line ticks itself as soon as it is done.</string>
@@ -102,7 +104,7 @@
 	<string name="schedule_add">Add a range</string>
 	<string name="schedule_remove">Remove this range</string>
 	<string name="schedule_always_text">The app asks for the code at every opening.</string>
-	<string name="schedule_note">Outside the ranges, the app opens without a code. If someone changes the phone time, it stays locked until the next code.</string>
+	<string name="schedule_note">Outside the ranges, the app opens without a code. If the phone time is changed or set manually, it stays locked all the time.</string>
 	<string name="settings_title">Settings</string>
 	<string name="settings_relock">Relock</string>
 	<string name="settings_unlock">Unlocking</string>
@@ -153,7 +155,7 @@
 	<string name="journal_footer">The journal stays on the phone and keeps the last 500 events.</string>
 	<string name="journal_alert_title">Accessibility turned off at %1$s</string>
 	<string name="journal_alert_text">If it was not you, change your code.</string>
-	<string name="journal_fingerprint">A fingerprint was added to the phone: fingerprint unlock turned off</string>
+	<string name="journal_fingerprint">A fingerprint or face was added to the phone: biometric unlock turned off</string>
 	<string name="journal_service">Another accessibility service was turned on</string>
 	<string name="journal_biometric_on">Fingerprint unlock turned on</string>
 	<string name="journal_reinforced_off">Reinforced protection turned off</string>
@@ -251,6 +253,7 @@
 	<string name="limits_private_space">Open security settings</string>
 	<string name="lock_subtitle">Enter your code</string>
 	<string name="lock_subtitle_biometric">Touch the sensor or enter your code</string>
+	<string name="lock_subtitle_face">Use your fingerprint or face, or enter your code</string>
 	<string name="lock_wrong">Wrong code</string>
 	<string name="lock_wait">Wait before trying again</string>
 	<string name="obscured_touch">Another app is drawing over the screen. Turn it off to type your code.</string>
@@ -277,8 +280,8 @@
 	<string name="notification_protection_text">Takes over if accessibility is turned off.</string>
 	<string name="notification_off_title">Protection turned off</string>
 	<string name="notification_off_text">Accessibility was turned off. Tap to check.</string>
-	<string name="notification_fingerprint_title">A fingerprint was added</string>
-	<string name="notification_fingerprint_text">Fingerprint unlock is off. Check the fingerprints saved on the phone before turning it back on.</string>
+	<string name="notification_fingerprint_title">A fingerprint or face was added</string>
+	<string name="notification_fingerprint_text">Biometric unlock is off. Check the fingerprints and faces saved on the phone before turning it back on.</string>
 	<string name="notification_service_title">An accessibility service was turned on</string>
 	<string name="notification_service_text">A screen reader or another tool can now read the screen. Tap to check.</string>
 	<string name="notification_screen_lock_title">Phone code recovery turned off</string>
