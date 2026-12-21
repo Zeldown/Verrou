@@ -179,7 +179,7 @@
 	<string name="journal_interrupted_alert">Verrou a été arrêté après %1$s</string>
 	<string name="journal_interrupted_alert_day">Verrou a été arrêté après le %1$s à %2$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
-	<string name="journal_on">Accessibilité rétablie</string>
+	<string name="journal_on">Accessibilité activée</string>
 	<string name="journal_locked">%1$s verrouillée</string>
 	<string name="journal_unlocked">%1$s n\'est plus verrouillée</string>
 	<string name="journal_new_app">Nouvelle appli : %1$s</string>

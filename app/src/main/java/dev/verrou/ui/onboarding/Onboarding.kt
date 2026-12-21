@@ -283,7 +283,7 @@ internal fun PermissionsScreen(
 			style = MaterialTheme.typography.bodySmall,
 			color = MaterialTheme.colorScheme.onSurfaceVariant,
 			textAlign = TextAlign.Center,
-			modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+			modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp),
 		)
 		Button(onClick = onFinish, enabled = missing == 0, modifier = Modifier.fillMaxWidth().height(56.dp)) {
 			Text(stringResource(R.string.permissions_finish), style = MaterialTheme.typography.titleMedium)

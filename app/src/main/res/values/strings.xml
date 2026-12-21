@@ -180,7 +180,7 @@
 	<string name="journal_interrupted_alert">Verrou was stopped after %1$s</string>
 	<string name="journal_interrupted_alert_day">Verrou was stopped after %2$s on %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
-	<string name="journal_on">Accessibility restored</string>
+	<string name="journal_on">Accessibility turned on</string>
 	<string name="journal_locked">%1$s locked</string>
 	<string name="journal_unlocked">%1$s no longer locked</string>
 	<string name="journal_new_app">New app: %1$s</string>
