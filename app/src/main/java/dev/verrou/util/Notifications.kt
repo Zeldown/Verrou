@@ -37,103 +37,43 @@ public class Notifications(private val context: Context) {
 		.build()
 
 	public fun alertAccessibilityOff() {
-		this.notify(2, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_off_title))
-			.setContentText(this.context.getString(R.string.notification_off_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(2, this.context.getString(R.string.notification_off_title), this.context.getString(R.string.notification_off_text))
 	}
 
 	public fun alertInterrupted() {
-		this.notify(3, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_interrupted_title))
-			.setContentText(this.context.getString(R.string.notification_interrupted_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(3, this.context.getString(R.string.notification_interrupted_title), this.context.getString(R.string.notification_interrupted_text))
 	}
 
 	public fun alertFingerprint() {
-		this.notify(4, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_fingerprint_title))
-			.setContentText(this.context.getString(R.string.notification_fingerprint_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(4, this.context.getString(R.string.notification_fingerprint_title), this.context.getString(R.string.notification_fingerprint_text))
 	}
 
 	public fun alertService() {
-		this.notify(5, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_service_title))
-			.setContentText(this.context.getString(R.string.notification_service_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(5, this.context.getString(R.string.notification_service_title), this.context.getString(R.string.notification_service_text))
 	}
 
 	public fun alertScreenLock() {
-		this.notify(6, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_screen_lock_title))
-			.setContentText(this.context.getString(R.string.notification_screen_lock_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(6, this.context.getString(R.string.notification_screen_lock_title), this.context.getString(R.string.notification_screen_lock_text))
 	}
 
 	public fun alertAdmin() {
-		this.notify(7, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_admin_title))
-			.setContentText(this.context.getString(R.string.notification_admin_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(7, this.context.getString(R.string.notification_admin_title), this.context.getString(R.string.notification_admin_text))
 	}
 
 	public fun alertListener() {
-		this.notify(8, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_listener_title))
-			.setContentText(this.context.getString(R.string.notification_listener_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(8, this.context.getString(R.string.notification_listener_title), this.context.getString(R.string.notification_listener_text))
 	}
 
 	public fun alertKeyboard() {
-		this.notify(10, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_keyboard_title))
-			.setContentText(this.context.getString(R.string.notification_keyboard_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(10, this.context.getString(R.string.notification_keyboard_title), this.context.getString(R.string.notification_keyboard_text))
 	}
 
 	public fun alertReset() {
-		this.notify(11, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_reset_title))
-			.setContentText(this.context.getString(R.string.notification_reset_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(11, this.context.getString(R.string.notification_reset_title), this.context.getString(R.string.notification_reset_text))
 	}
 
 	public fun alertSuspended(label: String) {
-		this.notify(9, Notification.Builder(this.context, "alerts")
-			.setSmallIcon(R.drawable.ic_lock)
-			.setContentTitle(this.context.getString(R.string.notification_suspended_title, label))
-			.setContentText(this.context.getString(R.string.notification_suspended_text))
-			.setContentIntent(this.openApp())
-			.setAutoCancel(true)
-			.build())
+		this.alert(9, this.context.getString(R.string.notification_suspended_title, label), this.context.getString(R.string.notification_suspended_text))
 	}
 
 	public fun proposeLock(packageName: String, label: String) {
@@ -163,6 +103,17 @@ public class Notifications(private val context: Context) {
 
 	public fun cancel(id: Int) {
 		this.manager.cancel(id)
+	}
+
+	private fun alert(id: Int, title: String, text: String) {
+		this.notify(id, Notification.Builder(this.context, "alerts")
+			.setSmallIcon(R.drawable.ic_lock)
+			.setContentTitle(title)
+			.setContentText(text)
+			.setStyle(Notification.BigTextStyle().bigText(text))
+			.setContentIntent(this.openApp())
+			.setAutoCancel(true)
+			.build())
 	}
 
 	private fun notify(id: Int, notification: Notification) {

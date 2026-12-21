@@ -91,7 +91,7 @@
 	<string name="app_hidden">Notifications masquées</string>
 	<string name="app_scheduled">Planifiée · %1$s à %2$s</string>
 	<string name="app_sheet_locked">Verrouillée</string>
-	<string name="app_sheet_locked_text">Code ou biométrie à chaque ouverture</string>
+	<string name="app_sheet_locked_text">Code ou biométrie pour l\'ouvrir</string>
 	<string name="app_sheet_locked_web">Cette appli web s\'ouvre dans un navigateur : la verrouiller verrouille aussi %1$s</string>
 	<string name="app_sheet_hide">Masquer les notifications</string>
 	<string name="app_sheet_hide_text">Affiche « 1 nouvelle notification » sans le contenu</string>
@@ -106,7 +106,7 @@
 	<string name="schedule_to">à</string>
 	<string name="schedule_add">Ajouter une plage</string>
 	<string name="schedule_remove">Supprimer cette plage</string>
-	<string name="schedule_always_text">L\'appli demande le code à chaque ouverture.</string>
+	<string name="schedule_always_text">L\'appli demande le code tout le temps, selon le reverrouillage choisi dans les Réglages.</string>
 	<string name="schedule_note">En dehors des plages, l\'appli s\'ouvre sans code. Si l\'heure du téléphone est changée ou réglée à la main, elle reste verrouillée tout le temps.</string>
 	<string name="settings_title">Réglages</string>
 	<string name="settings_relock">Reverrouiller</string>
@@ -126,7 +126,7 @@
 	<string name="settings_recents_text">Cache les aperçus des applis verrouillées. Selon le téléphone, peut ne pas marcher</string>
 	<string name="reinforced_onboarding_title">Protection renforcée activée</string>
 	<string name="reinforced_onboarding_text">Une fois Verrou prêt, les Paramètres et la désinstallation d\'applis demanderont ton code : sans ça, n\'importe qui pourrait couper Verrou en quelques appuis. Modifiable dans les réglages de Verrou.</string>
-	<string name="confirm_code_title">Confirme ton code</string>
+	<string name="confirm_code_title">Saisis ton code actuel</string>
 	<string name="code_trivial">Trop facile à deviner. Choisis un autre code.</string>
 	<string name="limits_reset_text">Efface les données de Verrou : Paramètres, Applis, Verrou, Stockage, Effacer les données. Le code, les applis verrouillées et les réglages sont supprimés et tu repars de zéro. Avec la protection renforcée, les Paramètres demandent le code ; sinon, n\'importe qui peut le faire.</string>
 	<string name="settings_protection">Protection</string>
