@@ -158,6 +158,7 @@
 	<string name="journal_recovery_changed">Moyens de récupération modifiés</string>
 	<string name="journal_admin_off">Protection contre la désinstallation désactivée</string>
 	<string name="journal_notifications_off">Les alertes de Verrou ont été coupées</string>
+	<string name="journal_notifications_shown">Notifications de %1$s de nouveau visibles</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -227,7 +228,7 @@
 	<string name="limits_cannot">Aucune appli sans root ne peut empêcher</string>
 	<string name="limits_safe_mode">Démarrer le téléphone en mode sans échec</string>
 	<string name="limits_adb">Brancher un ordinateur en mode débogage · Verrou te prévient s\'il est activé</string>
-	<string name="limits_recents">Montrer l\'aperçu d\'une appli dans les récents, sur certains téléphones</string>
+	<string name="limits_recents">Montrer l\'aperçu d\'une appli dans les récents ou pendant le changement d\'appli par geste, sur certains téléphones</string>
 	<string name="limits_elsewhere">Montrer les données d\'une appli verrouillée ailleurs : widgets de l\'écran d\'accueil, recherche du lanceur, sélecteur de photos, gestionnaire de fichiers</string>
 	<string name="limits_ongoing">Masquer les notifications permanentes : musique, appels, navigation</string>
 	<string name="limits_hidden">Détecter les applis qui se cachent de l\'accessibilité, comme certaines applis bancaires, sans l\'accès à l\'utilisation</string>

@@ -40,7 +40,12 @@ public class Journal(private val store: StateStore) {
 				journal = this.append(journal, JournalType.SCHEDULE_CHANGED, packageName)
 			}
 		}
-		if (before.recovery != null && after.recovery != before.recovery) {
+		for (packageName in before.hiddenNotifications - after.hiddenNotifications) {
+			if (packageName in after.locked) {
+				journal = this.append(journal, JournalType.NOTIFICATIONS_SHOWN, packageName)
+			}
+		}
+		if (after.recovery != before.recovery) {
 			journal = this.append(journal, JournalType.RECOVERY_CHANGED, null)
 		}
 		return journal

@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -85,6 +86,8 @@ public class MainActivity : FragmentActivity() {
 	private var debugging: Boolean by mutableStateOf(false)
 
 	private var alerts: Boolean by mutableStateOf(true)
+
+	private var editing: Boolean = false
 
 	private var notificationAccess: Boolean by mutableStateOf(false)
 
@@ -182,7 +185,7 @@ public class MainActivity : FragmentActivity() {
 
 	private fun relockIfStale() {
 		val now = SystemClock.elapsedRealtime()
-		if (this.unlocked && (this.verrou.screenOff.value > this.unlockedAt || this.verrou.elsewhere.value > this.unlockedAt || now - this.unlockedAt > 180_000L)) {
+		if (this.unlocked && (this.verrou.screenOff.value > this.unlockedAt || this.verrou.elsewhere.value > this.unlockedAt || (!this.editing && now - this.unlockedAt > 180_000L))) {
 			this.unlocked = false
 			this.prompted = false
 		}
@@ -384,6 +387,9 @@ public class MainActivity : FragmentActivity() {
 				confirmed = SystemClock.elapsedRealtime() - this@MainActivity.unlockedAt < 30_000L
 				forced = true
 			}
+		}
+		SideEffect {
+			this@MainActivity.editing = forced || route == Route.Recovery || route == Route.ChangeCode
 		}
 		if (forced && !confirmed) {
 			val pin = state.pin ?: return

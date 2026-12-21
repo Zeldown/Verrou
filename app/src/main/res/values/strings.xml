@@ -159,6 +159,7 @@
 	<string name="journal_recovery_changed">Recovery methods changed</string>
 	<string name="journal_admin_off">Uninstall protection turned off</string>
 	<string name="journal_notifications_off">Verrou\'s alerts were turned off</string>
+	<string name="journal_notifications_shown">%1$s notifications shown again</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -228,7 +229,7 @@
 	<string name="limits_cannot">No app without root can prevent</string>
 	<string name="limits_safe_mode">Starting the phone in safe mode</string>
 	<string name="limits_adb">Plugging in a computer in debugging mode · Verrou warns you if it is on</string>
-	<string name="limits_recents">Showing an app preview in recent apps, on some phones</string>
+	<string name="limits_recents">Showing an app preview in recent apps or while switching apps with a gesture, on some phones</string>
 	<string name="limits_elsewhere">Showing a locked app\'s data elsewhere: home screen widgets, launcher search, photo picker, file manager</string>
 	<string name="limits_ongoing">Hiding ongoing notifications: music, calls, navigation</string>
 	<string name="limits_hidden">Detecting apps that hide from accessibility, like some banking apps, without usage access</string>

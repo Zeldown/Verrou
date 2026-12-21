@@ -51,7 +51,11 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private var shortcuts: Boolean = false
 
-	private var panel: String? = null
+	private var panel: Set<String> = emptySet()
+
+	private var panelWindow: Int = -1
+
+	private var panelDialog: Boolean = false
 
 	private val panelProviders: HashMap<String, Set<String>> = HashMap()
 
@@ -66,6 +70,10 @@ public class LockAccessibilityService : AccessibilityService() {
 	private var opened: String? = null
 
 	private var recheck: Job? = null
+
+	private var resumedSince: Long = System.currentTimeMillis() - 3_600_000L
+
+	private val activitiesResumed: LinkedHashMap<String, String> = LinkedHashMap()
 
 	private var services: Set<String> = emptySet()
 
@@ -98,7 +106,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				Intent.ACTION_SCREEN_OFF, Intent.ACTION_DREAMING_STARTED -> {
 					this@LockAccessibilityService.recents = false
 					this@LockAccessibilityService.shortcuts = false
-					this@LockAccessibilityService.panel = null
+					this@LockAccessibilityService.panel = emptySet()
 					this@LockAccessibilityService.verrou.relockAll()
 					this@LockAccessibilityService.evaluate()
 				}
@@ -135,6 +143,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.recentsOwners = setOfNotNull(this.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName, provider, "com.android.systemui")
 		this.recentsLabels = this.findRecentsLabels()
 		this.services = this.otherServices()
+		this.verrou.checkAlerts()
 		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, this.servicesObserver)
 		this.keyboards = this.getSystemService(InputMethodManager::class.java).enabledInputMethodList.mapTo(HashSet()) { it.packageName }
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
@@ -193,11 +202,19 @@ public class LockAccessibilityService : AccessibilityService() {
 				this.recents = false
 			}
 			if (source == "com.android.systemui" && name.endsWith(".wallet.ui.WalletActivity")) {
-				this.panel = "android.service.quickaccesswallet.QuickAccessWalletService"
+				this.panel = setOf("android.service.quickaccesswallet.QuickAccessWalletService")
+				this.panelWindow = event.windowId
+				this.panelDialog = false
 			} else if (source == "com.android.systemui" && name.endsWith(".controls.ui.ControlsActivity")) {
-				this.panel = "android.service.controls.ControlsProviderService"
+				this.panel = setOf("android.service.controls.ControlsProviderService")
+				this.panelWindow = event.windowId
+				this.panelDialog = false
+			} else if (source == "com.android.systemui" && Build.VERSION.SDK_INT == Build.VERSION_CODES.R && name.contains("GlobalActions")) {
+				this.panel = setOf("android.service.quickaccesswallet.QuickAccessWalletService", "android.service.controls.ControlsProviderService")
+				this.panelWindow = event.windowId
+				this.panelDialog = true
 			} else if (source != null && this.isActivity(source, name)) {
-				this.panel = null
+				this.panel = emptySet()
 			}
 			if (name.endsWith("AccessibilityShortcutChooserActivity") || name.endsWith("AccessibilityButtonChooserActivity")) {
 				this.shortcuts = true
@@ -291,7 +308,13 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (this.shortcuts) {
 			visible += Guard.VisibleWindow(Guard.SHORTCUTS, screen, Int.MIN_VALUE, true)
 		}
-		this.panel?.let { action -> this.providers(action).firstOrNull { it in state.locked } }?.let { visible += Guard.VisibleWindow(it, screen, Int.MIN_VALUE, true) }
+		if (this.panel.isNotEmpty() && windows.none { it.id == this.panelWindow }) {
+			this.panel = emptySet()
+		}
+		val provider = this.panel.flatMap { this.providers(it) }.firstOrNull { it in state.locked }
+		if (provider != null) {
+			visible += Guard.VisibleWindow(provider, screen, Int.MIN_VALUE, true)
+		}
 		val focusedWindow = windows.firstOrNull { it.isFocused }
 		val focused = focusedWindow?.let { it.root?.packageName?.toString() ?: this.owners[it.id] }
 		val hold = focusedWindow == null || focused in Guard.SHEETS || (focused == null && focusedWindow.type != AccessibilityWindowInfo.TYPE_APPLICATION)
@@ -327,7 +350,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			delay(2_100L)
 			this@LockAccessibilityService.evaluate()
 		}
-		if (target != Guard.RECENTS && !verdict.split) {
+		if (target != Guard.RECENTS && !verdict.split && !(this.panelDialog && target == provider)) {
 			this.startActivity(LockActivity.intent(this, target))
 			return
 		}
@@ -394,9 +417,10 @@ public class LockAccessibilityService : AccessibilityService() {
 			return emptyList()
 		}
 		val now = System.currentTimeMillis()
-		val events = this.getSystemService(UsageStatsManager::class.java).queryEvents(now - 60_000L, now)
+		val events = this.getSystemService(UsageStatsManager::class.java).queryEvents(this.resumedSince, now)
+		this.resumedSince = now
 		val event = UsageEvents.Event()
-		val activities = LinkedHashMap<String, String>()
+		val activities = this.activitiesResumed
 		while (events.hasNextEvent()) {
 			events.getNextEvent(event)
 			val activity = event.packageName + "/" + event.className

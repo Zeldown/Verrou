@@ -111,7 +111,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 	}
 	val icon: ImageVector = when (entry.type) {
 		JournalType.ACCESSIBILITY_OFF, JournalType.FAILED_ATTEMPTS, JournalType.PROTECTION_INTERRUPTED, JournalType.FINGERPRINT_ADDED, JournalType.SERVICE_ADDED, JournalType.REINFORCED_OFF, JournalType.SCREEN_LOCK_REMOVED, JournalType.RECENTS_OFF, JournalType.ADMIN_OFF, JournalType.NOTIFICATIONS_OFF -> Icons.Close
-		JournalType.RELOCK_CHANGED, JournalType.SCHEDULE_CHANGED, JournalType.RECOVERY_CHANGED -> Icons.Info
+		JournalType.RELOCK_CHANGED, JournalType.SCHEDULE_CHANGED, JournalType.RECOVERY_CHANGED, JournalType.NOTIFICATIONS_SHOWN -> Icons.Info
 		JournalType.ACCESSIBILITY_ON -> Icons.Shield
 		JournalType.APP_LOCKED, JournalType.PIN_CHANGED -> Icons.Lock
 		JournalType.NEW_APP -> Icons.Plus
@@ -132,6 +132,7 @@ private fun EntryRow(entry: JournalEntry, catalog: AppCatalog, time: String) {
 		JournalType.RECOVERY_CHANGED -> stringResource(R.string.journal_recovery_changed)
 		JournalType.ADMIN_OFF -> stringResource(R.string.journal_admin_off)
 		JournalType.NOTIFICATIONS_OFF -> stringResource(R.string.journal_notifications_off)
+		JournalType.NOTIFICATIONS_SHOWN -> stringResource(R.string.journal_notifications_shown, label)
 		JournalType.ACCESSIBILITY_ON -> stringResource(R.string.journal_on)
 		JournalType.FAILED_ATTEMPTS -> if (label.isEmpty()) pluralStringResource(R.plurals.journal_failed_app, entry.count, entry.count) else pluralStringResource(R.plurals.journal_failed, entry.count, entry.count, label)
 		JournalType.APP_LOCKED -> stringResource(R.string.journal_locked, label)

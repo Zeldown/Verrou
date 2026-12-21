@@ -43,6 +43,10 @@ public class FallbackService : LifecycleService() {
 				this@FallbackService.verrou.clockChanged(context, intent.action == Intent.ACTION_TIMEZONE_CHANGED)
 				return
 			}
+			if (intent.action == Intent.ACTION_USER_PRESENT) {
+				this@FallbackService.verrou.checkScreenLock(context)
+				this@FallbackService.verrou.checkAlerts()
+			}
 			this@FallbackService.verrou.relockAll()
 		}
 	}
