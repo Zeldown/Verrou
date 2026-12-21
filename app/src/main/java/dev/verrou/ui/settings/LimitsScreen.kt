@@ -40,6 +40,7 @@ internal fun LimitsScreen(privateSpace: Boolean, onBack: () -> Unit, onPrivateSp
 			Limit(stringResource(R.string.limits_ongoing))
 			Limit(stringResource(R.string.limits_hidden))
 			Limit(stringResource(R.string.limits_readers))
+			Limit(stringResource(R.string.limits_features))
 			Limit(stringResource(R.string.limits_boot))
 			Column(
 				modifier = Modifier

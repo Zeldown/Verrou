@@ -96,6 +96,7 @@ public enum class JournalType {
 	SCHEDULE_CHANGED,
 	RECOVERY_CHANGED,
 	ADMIN_OFF,
+	NOTIFICATIONS_OFF,
 }
 
 @Serializable

@@ -69,6 +69,8 @@
 	<string name="status_debugging_text">Un ordinateur peut couper Verrou. Désactive-le dans les options pour développeurs si tu ne t\'en sers pas.</string>
 	<string name="status_interrupted">Protection interrompue</string>
 	<string name="status_interrupted_text">Verrou a été arrêté. Désactive puis réactive Verrou dans l\'accessibilité.</string>
+	<string name="status_silenced">Les alertes sont coupées</string>
+	<string name="status_silenced_text">Verrou ne peut plus te prévenir si quelqu\'un l\'arrête. Réactive ses notifications.</string>
 	<string name="status_fix">Réparer</string>
 	<string name="relock_leave_short">reverrouillage en quittant l\'appli</string>
 	<string name="relock_screen_short">reverrouillage à l\'extinction de l\'écran</string>
@@ -155,6 +157,7 @@
 	<string name="journal_schedule">Horaires de %1$s modifiés</string>
 	<string name="journal_recovery_changed">Moyens de récupération modifiés</string>
 	<string name="journal_admin_off">Protection contre la désinstallation désactivée</string>
+	<string name="journal_notifications_off">Les alertes de Verrou ont été coupées</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -229,6 +232,7 @@
 	<string name="limits_ongoing">Masquer les notifications permanentes : musique, appels, navigation</string>
 	<string name="limits_hidden">Détecter les applis qui se cachent de l\'accessibilité, comme certaines applis bancaires, sans l\'accès à l\'utilisation</string>
 	<string name="limits_readers">Empêcher un lecteur d\'écran ou l\'assistant de lire l\'image dans l\'image et les bulles que Verrou couvre · un nouveau lecteur d\'écran est noté dans le journal</string>
+	<string name="limits_features">Empêcher le remplissage automatique, la tuile des réglages rapides ou le clavier d\'une appli verrouillée de marcher dans les autres applis</string>
 	<string name="limits_boot">Ouvrir une appli dans les premières secondes après le démarrage du téléphone, avant que Verrou soit prêt</string>
 	<string name="limits_more_title">Besoin de plus ?</string>
 	<string name="limits_more_text">L\'Espace privé d\'Android 15 cache et chiffre des applis au niveau du système. Il est bien plus solide, mais les applis y sont réinstallées sans leurs données.</string>

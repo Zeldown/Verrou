@@ -84,6 +84,8 @@ public class MainActivity : FragmentActivity() {
 
 	private var debugging: Boolean by mutableStateOf(false)
 
+	private var alerts: Boolean by mutableStateOf(true)
+
 	private var notificationAccess: Boolean by mutableStateOf(false)
 
 	private var fallbackReady: Boolean by mutableStateOf(false)
@@ -192,12 +194,14 @@ public class MainActivity : FragmentActivity() {
 		this.notificationAccess = permissions.hasNotificationAccess()
 		this.fallbackReady = permissions.hasUsageAccess()
 		this.debugging = permissions.isDebuggingEnabled()
+		this.alerts = permissions.hasAlerts()
 	}
 
 	private fun health(active: Boolean): Health = when {
 		this.permissions.accessibility && !active -> Health.INTERRUPTED
 		!this.permissions.accessibility && (!this.fallbackReady || !this.permissions.overlay) -> Health.OFF
 		!this.permissions.accessibility -> Health.FALLBACK
+		!this.alerts -> Health.SILENCED
 		this.debugging -> Health.DEBUGGING
 		else -> Health.ACTIVE
 	}
@@ -420,7 +424,7 @@ public class MainActivity : FragmentActivity() {
 				health = this.health(active),
 				onToggle = { packageName, locked -> this.setLocked(packageName, locked) },
 				onOpenApp = { sheet = it },
-				onFix = { this.openExternal(this.verrou.permissions.accessibilityIntent()) },
+				onFix = { this.openExternal(if (this.health(active) == Health.SILENCED) this.verrou.permissions.alertsIntent() else this.verrou.permissions.accessibilityIntent()) },
 				onJournal = { stack += Route.Journal },
 				onSettings = { stack += Route.Settings },
 			)

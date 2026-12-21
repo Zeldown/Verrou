@@ -171,6 +171,15 @@
 		</service>
 
 		<receiver
+			android:name=".service.NotificationStateReceiver"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="android.app.action.APP_BLOCK_STATE_CHANGED" />
+				<action android:name="android.app.action.NOTIFICATION_CHANNEL_BLOCK_STATE_CHANGED" />
+			</intent-filter>
+		</receiver>
+
+		<receiver
 			android:name=".service.AdminReceiver"
 			android:exported="true"
 			android:permission="android.permission.BIND_DEVICE_ADMIN">

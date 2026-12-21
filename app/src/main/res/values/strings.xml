@@ -70,6 +70,8 @@
 	<string name="status_debugging_text">A computer can turn Verrou off. Disable it in developer options if you do not use it.</string>
 	<string name="status_interrupted">Protection interrupted</string>
 	<string name="status_interrupted_text">Verrou was stopped. Turn Verrou off then on again in accessibility.</string>
+	<string name="status_silenced">Alerts are off</string>
+	<string name="status_silenced_text">Verrou cannot warn you if someone stops it. Turn its notifications back on.</string>
 	<string name="status_fix">Fix</string>
 	<string name="relock_leave_short">relock on leaving the app</string>
 	<string name="relock_screen_short">relock when the screen turns off</string>
@@ -156,6 +158,7 @@
 	<string name="journal_schedule">%1$s schedule changed</string>
 	<string name="journal_recovery_changed">Recovery methods changed</string>
 	<string name="journal_admin_off">Uninstall protection turned off</string>
+	<string name="journal_notifications_off">Verrou\'s alerts were turned off</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -230,6 +233,7 @@
 	<string name="limits_ongoing">Hiding ongoing notifications: music, calls, navigation</string>
 	<string name="limits_hidden">Detecting apps that hide from accessibility, like some banking apps, without usage access</string>
 	<string name="limits_readers">Stopping a screen reader or the assistant from reading picture-in-picture windows and bubbles that Verrou covers · a new screen reader is noted in the journal</string>
+	<string name="limits_features">Stopping a locked app\'s autofill, quick settings tile or keyboard from working in other apps</string>
 	<string name="limits_boot">Opening an app in the first seconds after the phone starts, before Verrou is ready</string>
 	<string name="limits_more_title">Need more?</string>
 	<string name="limits_more_text">Android 15 Private Space hides and encrypts apps at system level. It is much stronger, but apps are reinstalled there without their data.</string>

@@ -1,6 +1,7 @@
 package dev.verrou.util
 
 import android.app.AppOpsManager
+import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
@@ -28,6 +29,13 @@ public class Permissions(private val context: Context) {
 	public fun removeAdmin() {
 		this.context.getSystemService(DevicePolicyManager::class.java).removeActiveAdmin(ComponentName(this.context, AdminReceiver::class.java))
 	}
+
+	public fun hasAlerts(): Boolean {
+		val manager = this.context.getSystemService(NotificationManager::class.java)
+		return manager.areNotificationsEnabled() && manager.getNotificationChannel("alerts")?.importance != NotificationManager.IMPORTANCE_NONE
+	}
+
+	public fun alertsIntent(): Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, this.context.packageName)
 
 	public fun hasOverlay(): Boolean = Settings.canDrawOverlays(this.context)
 
