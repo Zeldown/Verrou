@@ -295,7 +295,10 @@ public class MainActivity : FragmentActivity() {
 		val biometric = this.biometrics.isAvailable()
 		val steps = if (biometric) 4 else 3
 		when (if (step == Step.CONFIRM && first == null) Step.CODE else step) {
-			Step.WELCOME -> WelcomeScreen(onStart = { step = Step.CODE }, onLimits = { step = Step.LIMITS })
+			Step.WELCOME -> WelcomeScreen(onStart = {
+				error = null
+				step = Step.CODE
+			}, onLimits = { step = Step.LIMITS })
 			Step.LIMITS -> {
 				BackHandler { step = Step.WELCOME }
 				LimitsScreen(Build.VERSION.SDK_INT >= 35, onBack = { step = Step.WELCOME }, onPrivateSpace = { this.openExternal(Intent(Settings.ACTION_SECURITY_SETTINGS)) })

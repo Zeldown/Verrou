@@ -41,7 +41,7 @@
 	<string name="permission_battery">Batterie sans restriction</string>
 	<string name="permission_battery_text">Pour que le téléphone ne coupe pas Verrou</string>
 	<string name="permission_admin">Empêcher la désinstallation (facultatif)</string>
-	<string name="permission_admin_text">Conseillé : personne ne peut désinstaller Verrou depuis l\'écran d\'accueil sans ton code.</string>
+	<string name="permission_admin_text">Conseillé : personne ne peut désinstaller Verrou depuis l\'écran d\'accueil sans ton code</string>
 	<string name="permission_grant">Autoriser</string>
 	<string name="permission_granted">Accordée</string>
 	<string name="permissions_finish">Terminer</string>
@@ -120,7 +120,7 @@
 	<string name="settings_reinforced">Protection renforcée</string>
 	<string name="settings_reinforced_text">Les Paramètres, la désinstallation et le Play Store demandent ton code : personne ne peut arrêter, effacer ou désinstaller Verrou</string>
 	<string name="settings_admin">Empêcher la désinstallation</string>
-	<string name="settings_admin_text">Verrou ne peut être désinstallé qu\'une fois cette option désactivée.</string>
+	<string name="settings_admin_text">Verrou ne peut être désinstallé qu\'une fois cette option désactivée</string>
 	<string name="admin_explanation">Verrou s\'en sert uniquement pour empêcher qu\'on le désinstalle sans ton code. Il n\'obtient aucun autre contrôle sur le téléphone.</string>
 	<string name="admin_disable_warning">Verrou pourra alors être désinstallé sans son code.</string>
 	<string name="settings_recents_text">Cache les aperçus des applis verrouillées. Selon le téléphone, peut ne pas marcher</string>

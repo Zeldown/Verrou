@@ -42,7 +42,7 @@
 	<string name="permission_battery">Unrestricted battery</string>
 	<string name="permission_battery_text">So the phone does not stop Verrou</string>
 	<string name="permission_admin">Block uninstalling (optional)</string>
-	<string name="permission_admin_text">Recommended: nobody can uninstall Verrou from the home screen without your code.</string>
+	<string name="permission_admin_text">Recommended: nobody can uninstall Verrou from the home screen without your code</string>
 	<string name="permission_grant">Allow</string>
 	<string name="permission_granted">Granted</string>
 	<string name="permissions_finish">Finish</string>
@@ -121,7 +121,7 @@
 	<string name="settings_reinforced">Reinforced protection</string>
 	<string name="settings_reinforced_text">Settings, the uninstaller and the Play Store ask for your code, so nobody can stop, wipe or uninstall Verrou</string>
 	<string name="settings_admin">Block uninstalling</string>
-	<string name="settings_admin_text">Verrou can only be uninstalled after turning this off.</string>
+	<string name="settings_admin_text">Verrou can only be uninstalled after turning this off</string>
 	<string name="admin_explanation">Verrou uses this only to stop someone from uninstalling it without your code. It gets no other control over the phone.</string>
 	<string name="admin_disable_warning">Verrou can then be uninstalled without its code.</string>
 	<string name="settings_recents_text">Hides the previews of locked apps. Depending on the phone, may not work</string>

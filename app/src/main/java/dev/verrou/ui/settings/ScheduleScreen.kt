@@ -101,7 +101,11 @@ internal fun ScheduleScreen(label: String, schedules: List<Schedule>, onBack: ()
 				) {
 					Row(modifier = Modifier.height(32.dp), verticalAlignment = Alignment.CenterVertically) {
 						Text(stringResource(R.string.schedule_range, index + 1), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1F))
-						IconButton(onClick = { onSave(schedules.filterIndexed { other, _ -> other != index }) }, modifier = Modifier.offset(x = 12.dp)) {
+						IconButton(onClick = {
+							val remaining = schedules.filterIndexed { other, _ -> other != index }
+							previous = remaining
+							onSave(remaining)
+						}, modifier = Modifier.offset(x = 12.dp)) {
 							Icon(Icons.Close, contentDescription = stringResource(R.string.schedule_remove))
 						}
 					}
