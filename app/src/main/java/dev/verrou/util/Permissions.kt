@@ -38,6 +38,18 @@ public class Permissions(private val context: Context) {
 
 	public fun alertsIntent(): Intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, this.context.packageName)
 
+	public fun hasShortcut(): Boolean {
+		val component = ComponentName(this.context, LockAccessibilityService::class.java)
+		return listOf("accessibility_shortcut_target_service", "accessibility_button_targets").any { key ->
+			val value = try {
+				Settings.Secure.getString(this.context.contentResolver, key)
+			} catch (_: SecurityException) {
+				null
+			}
+			value.orEmpty().split(':').any { ComponentName.unflattenFromString(it) == component }
+		}
+	}
+
 	public fun hasOverlay(): Boolean = Settings.canDrawOverlays(this.context)
 
 	public fun hasBattery(): Boolean = this.context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(this.context.packageName)

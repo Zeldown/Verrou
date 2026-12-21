@@ -55,7 +55,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		this.pending.clear()
 	}
 
-	public fun relock(packageName: String, state: VerrouState): RelockMode = if (this.isReinforced(state) && (packageName in this.system() || packageName in Guard.PERMISSION_CONTROLLERS || packageName == Guard.SHORTCUTS)) RelockMode.LEAVE else state.relock
+	public fun relock(packageName: String, state: VerrouState): RelockMode = if (packageName in this.system() || packageName in Guard.PERMISSION_CONTROLLERS || packageName == Guard.SHORTCUTS) RelockMode.LEAVE else state.relock
 
 	public fun isActive(state: VerrouState): Boolean = state.locked.isNotEmpty() || (state.onboarded && state.reinforced)
 

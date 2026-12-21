@@ -87,6 +87,8 @@ public class MainActivity : FragmentActivity() {
 
 	private var alerts: Boolean by mutableStateOf(true)
 
+	private var shortcut: Boolean by mutableStateOf(false)
+
 	private var editing: Boolean = false
 
 	private var notificationAccess: Boolean by mutableStateOf(false)
@@ -198,6 +200,7 @@ public class MainActivity : FragmentActivity() {
 		this.fallbackReady = permissions.hasUsageAccess()
 		this.debugging = permissions.isDebuggingEnabled()
 		this.alerts = permissions.hasAlerts()
+		this.shortcut = permissions.hasShortcut()
 		this.verrou.checkAlerts()
 	}
 
@@ -206,6 +209,7 @@ public class MainActivity : FragmentActivity() {
 		!this.permissions.accessibility && (!this.fallbackReady || !this.permissions.overlay) -> Health.OFF
 		!this.permissions.accessibility -> Health.FALLBACK
 		!this.alerts -> Health.SILENCED
+		this.shortcut -> Health.SHORTCUT
 		this.debugging -> Health.DEBUGGING
 		else -> Health.ACTIVE
 	}

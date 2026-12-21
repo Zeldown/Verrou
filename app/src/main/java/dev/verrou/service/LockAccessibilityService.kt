@@ -59,8 +59,6 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private var panelDialog: Boolean = false
 
-	private val panelProviders: HashMap<String, Set<String>> = HashMap()
-
 	private var lastLaunch: Long = 0L
 
 	private var lastTarget: String? = null
@@ -384,7 +382,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 	}
 
-	private fun providers(action: String): Set<String> = this.panelProviders.getOrPut(action) {
+	private fun providers(action: String): Set<String> {
 		val intent = Intent(action)
 		val services = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			this.packageManager.queryIntentServices(intent, PackageManager.ResolveInfoFlags.of(0))
@@ -392,7 +390,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			@Suppress("DEPRECATION")
 			this.packageManager.queryIntentServices(intent, 0)
 		}
-		services.mapTo(HashSet()) { it.serviceInfo.packageName }
+		return services.mapTo(HashSet()) { it.serviceInfo.packageName }
 	}
 
 	private fun isPinned(): Boolean = this.getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE

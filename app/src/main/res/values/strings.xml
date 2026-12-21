@@ -72,6 +72,8 @@
 	<string name="status_interrupted_text">Verrou was stopped. Turn Verrou off then on again in accessibility.</string>
 	<string name="status_silenced">Alerts are off</string>
 	<string name="status_silenced_text">Verrou cannot warn you if someone stops it. Turn its notifications back on.</string>
+	<string name="status_shortcut">Verrou has a shortcut</string>
+	<string name="status_shortcut_text">Anyone could turn Verrou off with the volume keys or the accessibility button. Remove the Verrou shortcut in accessibility.</string>
 	<string name="status_fix">Fix</string>
 	<string name="relock_leave_short">relock on leaving the app</string>
 	<string name="relock_screen_short">relock when the screen turns off</string>

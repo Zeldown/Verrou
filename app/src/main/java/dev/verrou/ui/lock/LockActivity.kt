@@ -25,7 +25,6 @@ import dev.verrou.Verrou
 import dev.verrou.data.Palette
 import dev.verrou.data.Recovery
 import dev.verrou.data.ThemeMode
-import dev.verrou.data.VerrouState
 import dev.verrou.lock.Guard
 import dev.verrou.lock.Unlocker
 import dev.verrou.ui.recovery.RecoveryFlow
@@ -76,7 +75,7 @@ public class LockActivity : FragmentActivity() {
 				val current = state ?: return@VerrouTheme
 				val target = this.target ?: return@VerrouTheme
 				val pin = current.pin ?: return@VerrouTheme
-				val biometric = current.biometric && this.biometrics.isAvailable() && !this.isSensitive(target, current)
+				val biometric = current.biometric && this.biometrics.isAvailable() && !this.isSensitive(target)
 				Surface(color = MaterialTheme.colorScheme.surface) {
 					if (this.recovering) {
 						RecoveryFlow(
@@ -130,7 +129,7 @@ public class LockActivity : FragmentActivity() {
 		this.verrou.checkScreenLock(this)
 		val target = this.target ?: return
 		val state = this.verrou.store.current.value ?: return
-		if (!this.recovering && state.biometric && this.prompted != target && this.biometrics.isAvailable() && !this.isSensitive(target, state)) {
+		if (!this.recovering && state.biometric && this.prompted != target && this.biometrics.isAvailable() && !this.isSensitive(target)) {
 			this.prompted = target
 			this.promptBiometric(target)
 		}
@@ -162,7 +161,7 @@ public class LockActivity : FragmentActivity() {
 		}
 	}
 
-	private fun isSensitive(target: String, state: VerrouState): Boolean = state.reinforced && (target == Guard.SHORTCUTS || target in Guard.PERMISSION_CONTROLLERS || target in this.verrou.system.packages)
+	private fun isSensitive(target: String): Boolean = target == Guard.SHORTCUTS || target in Guard.PERMISSION_CONTROLLERS || target in this.verrou.system.packages
 
 	private fun title(target: String): String = this.verrou.catalog.label(target)
 
