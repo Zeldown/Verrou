@@ -78,7 +78,7 @@ No Internet, no camera, no location, no contacts.
 
 No app without root can stop someone who knows your phone code from starting the phone in safe mode, where no third-party app runs, or plugging it into a computer in debugging mode. Verrou warns you when USB debugging is on, and tells you when it comes back if it was stopped. Verrou does not cover a locked app's data shown elsewhere (home screen widgets, launcher search, photo picker, file manager), ongoing notifications (music, calls, navigation), a locked app's autofill, quick settings tile or keyboard used in other apps, apps that hide from accessibility, like some banking apps, when usage access is not granted, a screen reader or the assistant reading picture-in-picture windows and bubbles Verrou covers, actions on a locked app done without opening it (assistant voice commands, contactless payment), an app installed on purpose to show a locked app through its own see-through window (view only), the first seconds after the phone starts, external displays, or the sound of an app that is already playing either. For stronger isolation, use Android 15's Private Space.
 
-If you turn reinforced protection off and Block uninstalling is off, anyone can erase Verrou's data from the phone's settings (Settings, Apps, Verrou, Storage, Clear data): everything is reset.
+If you turn reinforced protection off, anyone can erase Verrou's data from the phone's settings (Settings, Apps, Verrou, Storage, Clear data, after turning off Block uninstalling if it is on): everything is reset.
 
 ## Build
 
