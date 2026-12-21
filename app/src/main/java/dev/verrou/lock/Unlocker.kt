@@ -145,7 +145,8 @@ public class Unlocker(private val context: Context, private val verrou: Verrou) 
 		}
 		if (packageName != null) {
 			this.verrou.sessions.authorize(packageName)
-			this.verrou.catalog.hosts(packageName).forEach { this.verrou.sessions.authorize(it) }
+			val locked = this.verrou.store.now().locked
+			this.verrou.catalog.hosts(packageName).filter { it !in locked }.forEach { this.verrou.sessions.authorize(it) }
 		}
 	}
 

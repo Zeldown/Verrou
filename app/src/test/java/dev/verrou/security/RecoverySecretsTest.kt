@@ -20,6 +20,7 @@ public class RecoverySecretsTest {
 		val key = "AB0C-1DEF-GH2J"
 		assertEquals("AB0C1DEFGH2J", String(this.secrets.normalizeKey("ab o c 1def gh2j")))
 		assertEquals(key.replace("-", ""), String(this.secrets.normalizeKey("abOc-IDEF gh2J")))
+		assertEquals("AB12", String(this.secrets.normalizeKey("ＡＢ１２")))
 	}
 
 	@Test

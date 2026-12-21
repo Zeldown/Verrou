@@ -13,7 +13,7 @@ public class RecoverySecrets {
 
 	public fun format(key: CharArray): String = key.toList().chunked(4).map { it.joinToString("") }.chunked(3).joinToString("\n") { it.joinToString("-") }
 
-	public fun normalizeKey(input: String): CharArray = input.uppercase()
+	public fun normalizeKey(input: String): CharArray = Normalizer.normalize(input, Normalizer.Form.NFKC).uppercase()
 		.filter { it.isLetterOrDigit() }
 		.map {
 			when (it) {

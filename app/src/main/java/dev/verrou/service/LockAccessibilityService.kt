@@ -77,7 +77,7 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private val activitiesResumed: LinkedHashMap<String, String> = LinkedHashMap()
 
-	private var services: Set<String> = emptySet()
+	private var services: Set<ComponentName> = emptySet()
 
 	private val servicesObserver: ContentObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
 		override fun onChange(selfChange: Boolean) {
@@ -290,6 +290,15 @@ public class LockAccessibilityService : AccessibilityService() {
 			this.cover.hide()
 			return
 		}
+		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
+		val started = SystemClock.elapsedRealtime()
+		if (opening != null && opening != this.packageName && opening !in this.keyboards && opening !in Guard.PERMISSION_CONTROLLERS && this.verrou.lockWindow.value == null && !this.isPinned() && this.verrou.guard.needsLock(opening, state) && (opening != this.lastTarget || started - this.lastLaunch >= 700L)) {
+			this.cover.show(listOf(Guard.Cover(screen, true)))
+			this.lastTarget = opening
+			this.lastLaunch = started
+			this.pendingUntil = started + 2_000L
+			this.startActivity(LockActivity.intent(this, opening))
+		}
 		val visible = ArrayList<Guard.VisibleWindow>()
 		val own = ArrayList<Guard.VisibleWindow>()
 		val windows = this.windows
@@ -302,7 +311,7 @@ public class LockAccessibilityService : AccessibilityService() {
 			if (!application && window.type != AccessibilityWindowInfo.TYPE_SYSTEM) {
 				continue
 			}
-			val known = window.root?.packageName?.toString() ?: this.owners[window.id].takeIf { application }
+			val known = this.owners[window.id].takeIf { application } ?: window.root?.packageName?.toString()
 			val guessed = if (window.isFocused || window.isActive) resumed.firstOrNull() ?: this.opened else resumed.getOrNull(1)
 			val packageName = known ?: guessed.takeIf { application } ?: continue
 			if (!application && packageName !in state.locked) {
@@ -321,7 +330,6 @@ public class LockAccessibilityService : AccessibilityService() {
 		if (visible.any { it.application && it.focused && it.packageName !in trusted }) {
 			this.verrou.elsewhere.value = SystemClock.elapsedRealtime()
 		}
-		val screen = this.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
 		this.verrou.lockWindow.value?.let { own += Guard.VisibleWindow(this.packageName, it, Int.MAX_VALUE, true) }
 		if (opening != null && opening != this.packageName && opening !in this.keyboards && opening !in Guard.PERMISSION_CONTROLLERS && visible.none { it.packageName == opening }) {
 			visible += Guard.VisibleWindow(opening, screen, Int.MIN_VALUE, true)
@@ -428,7 +436,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 	}
 
-	private fun otherServices(): Set<String> = Settings.Secure.getString(this.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':').filterTo(HashSet()) { it.isNotBlank() && !it.startsWith(this.packageName + "/") }
+	private fun otherServices(): Set<ComponentName> = Settings.Secure.getString(this.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().split(':').mapNotNull { ComponentName.unflattenFromString(it) }.filterTo(HashSet()) { it.packageName != this.packageName }
 
 	private fun onServicesChanged() {
 		val current = this.otherServices()
