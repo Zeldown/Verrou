@@ -1,6 +1,7 @@
 package dev.verrou.ui.lock
 
 import android.app.KeyguardManager
+import android.content.pm.PackageManager
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -33,7 +34,17 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 			this.invalidate()
 		}
 		this.verrou.checkScreenLock(this.activity)
+		if (this.hasFace() && this.verrou.store.now().recovery?.biometric == true) {
+			this.verrou.store.launchUpdate { current ->
+				val recovery = current.recovery?.copy(biometric = false)
+				current.copy(recovery = recovery?.takeIf { it.methods().isNotEmpty() }, journal = this.verrou.journal.append(current.journal, JournalType.RECOVERY_CHANGED, null))
+			}
+		}
 	}
+
+	public fun hasFace(): Boolean = this.activity.packageManager.hasSystemFeature(PackageManager.FEATURE_FACE) || this.activity.packageManager.hasSystemFeature(PackageManager.FEATURE_IRIS)
+
+	public fun canRecover(): Boolean = this.isAvailable() && !this.hasFace()
 
 	public fun isDeviceSecure(): Boolean = this.activity.getSystemService(KeyguardManager::class.java).isDeviceSecure
 
@@ -58,7 +69,7 @@ public class Biometrics(private val activity: FragmentActivity, private val verr
 			.setTitle(title)
 			.setNegativeButtonText(this.activity.getString(R.string.lock_use_code))
 			.setAllowedAuthenticators(BIOMETRIC_STRONG)
-			.setConfirmationRequired(false)
+			.setConfirmationRequired(true)
 			.build()
 		prompt.authenticate(info, BiometricPrompt.CryptoObject(cipher))
 	}

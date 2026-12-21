@@ -65,6 +65,7 @@ public class AppCatalog(private val context: Context) {
 		when (packageName) {
 			Guard.RECENTS -> return this.context.getString(R.string.recents_label)
 			Guard.SHORTCUTS -> return this.context.getString(R.string.shortcuts_label)
+			Guard.PICKER -> return this.context.getString(R.string.picker_label)
 		}
 		val manager = this.context.packageManager
 		return try {

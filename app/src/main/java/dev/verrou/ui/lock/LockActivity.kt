@@ -81,7 +81,7 @@ public class LockActivity : FragmentActivity() {
 						RecoveryFlow(
 							recovery = current.recovery ?: Recovery(),
 							unlocker = this.unlocker,
-							biometricReady = this.biometrics.isReady(),
+							biometricReady = this.biometrics.isReady() && !this.biometrics.hasFace(),
 							deviceSecure = this.biometrics.isDeviceSecure(),
 							onBiometric = { ok -> this.biometrics.authenticate(this.title(target)) { ok() } },
 							onDeviceCredential = { ok -> this.biometrics.deviceCredential(this.title(target)) { ok() } },
@@ -101,7 +101,7 @@ public class LockActivity : FragmentActivity() {
 					key(target) {
 						UnlockScreen(
 							title = this.title(target),
-							icon = if (target == Guard.RECENTS || target == Guard.SHORTCUTS) null else this.verrou.catalog.icon(target),
+							icon = if (target == Guard.RECENTS || target == Guard.SHORTCUTS || target == Guard.PICKER) null else this.verrou.catalog.icon(target),
 							pinLength = pin.length,
 							shuffle = current.shuffle,
 							unlocker = this.unlocker,

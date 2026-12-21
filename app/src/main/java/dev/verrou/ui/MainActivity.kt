@@ -89,6 +89,8 @@ public class MainActivity : FragmentActivity() {
 
 	private var shortcut: Boolean by mutableStateOf(false)
 
+	private var hiding: Boolean by mutableStateOf(false)
+
 	private var editing: Boolean = false
 
 	private var notificationAccess: Boolean by mutableStateOf(false)
@@ -201,7 +203,9 @@ public class MainActivity : FragmentActivity() {
 		this.debugging = permissions.isDebuggingEnabled()
 		this.alerts = permissions.hasAlerts()
 		this.shortcut = permissions.hasShortcut()
+		this.hiding = this.verrou.store.current.value?.let { state -> state.locked.any { it in state.hiddenNotifications } } == true && !this.notificationAccess
 		this.verrou.checkAlerts()
+		this.verrou.checkNotificationAccess()
 	}
 
 	private fun health(active: Boolean): Health = when {
@@ -210,6 +214,7 @@ public class MainActivity : FragmentActivity() {
 		!this.permissions.accessibility -> Health.FALLBACK
 		!this.alerts -> Health.SILENCED
 		this.shortcut -> Health.SHORTCUT
+		this.hiding -> Health.HIDING
 		this.debugging -> Health.DEBUGGING
 		else -> Health.ACTIVE
 	}
@@ -307,7 +312,7 @@ public class MainActivity : FragmentActivity() {
 					verrou = this.verrou,
 					current = null,
 					step = stringResource(R.string.onboarding_step, steps - 1, steps),
-					biometricAvailable = biometric,
+					biometricAvailable = biometric && !this.biometrics.hasFace(),
 					deviceSecure = this.biometrics.isDeviceSecure(),
 					onBack = { step = if (biometric) Step.BIOMETRIC else Step.CODE },
 					onEnrollBiometric = { next -> this.biometrics.enroll(this.getString(R.string.app_name)) { next() } },
@@ -346,7 +351,7 @@ public class MainActivity : FragmentActivity() {
 			RecoveryFlow(
 				recovery = state.recovery ?: Recovery(),
 				unlocker = this.unlocker,
-				biometricReady = this.biometrics.isReady(),
+				biometricReady = this.biometrics.isReady() && !this.biometrics.hasFace(),
 				deviceSecure = this.biometrics.isDeviceSecure(),
 				onBiometric = { ok -> this.biometrics.authenticate(this.getString(R.string.app_name)) { ok() } },
 				onDeviceCredential = { ok -> this.biometrics.deviceCredential(this.getString(R.string.app_name)) { ok() } },
@@ -418,7 +423,7 @@ public class MainActivity : FragmentActivity() {
 				verrou = this.verrou,
 				current = null,
 				step = null,
-				biometricAvailable = this.biometrics.isAvailable(),
+				biometricAvailable = this.biometrics.canRecover(),
 				deviceSecure = this.biometrics.isDeviceSecure(),
 				onBack = { },
 				onEnrollBiometric = { next -> this.biometrics.enroll(this.getString(R.string.app_name)) { next() } },
@@ -435,13 +440,21 @@ public class MainActivity : FragmentActivity() {
 				health = this.health(active),
 				onToggle = { packageName, locked -> this.setLocked(packageName, locked) },
 				onOpenApp = { sheet = it },
-				onFix = { this.openExternal(if (this.health(active) == Health.SILENCED) this.verrou.permissions.alertsIntent() else this.verrou.permissions.accessibilityIntent()) },
+				onFix = {
+					val intent = when (this.health(active)) {
+						Health.SILENCED -> this.verrou.permissions.alertsIntent()
+						Health.HIDING -> this.verrou.permissions.notificationAccessIntent()
+						else -> this.verrou.permissions.accessibilityIntent()
+					}
+					this.openExternal(intent)
+				},
 				onJournal = { stack += Route.Journal },
 				onSettings = { stack += Route.Settings },
 			)
 			Route.Settings -> SettingsScreen(
 				state = state,
 				biometricAvailable = this.biometrics.isAvailable(),
+				face = this.biometrics.hasFace(),
 				fallbackReady = this.fallbackReady,
 				version = this.packageManager.getPackageInfo(this.packageName, 0).versionName.orEmpty(),
 				onBack = { back() },
@@ -519,7 +532,7 @@ public class MainActivity : FragmentActivity() {
 				verrou = this.verrou,
 				current = state.recovery,
 				step = null,
-				biometricAvailable = this.biometrics.isAvailable(),
+				biometricAvailable = this.biometrics.canRecover(),
 				deviceSecure = this.biometrics.isDeviceSecure(),
 				onBack = { back() },
 				onEnrollBiometric = { next -> this.biometrics.enroll(this.getString(R.string.app_name)) { next() } },

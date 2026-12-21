@@ -27,6 +27,7 @@ public data class VerrouState(
 	public val guardUpdate: Long? = null,
 	public val guardSeen: Long? = null,
 	public val alertsOff: Boolean = false,
+	public val hidingOff: Boolean = false,
 	public val journal: List<JournalEntry> = emptyList(),
 )
 
@@ -100,6 +101,7 @@ public enum class JournalType {
 	ADMIN_OFF,
 	NOTIFICATIONS_OFF,
 	NOTIFICATIONS_SHOWN,
+	HIDING_OFF,
 }
 
 @Serializable

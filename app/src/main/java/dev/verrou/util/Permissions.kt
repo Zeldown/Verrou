@@ -40,7 +40,7 @@ public class Permissions(private val context: Context) {
 
 	public fun hasShortcut(): Boolean {
 		val component = ComponentName(this.context, LockAccessibilityService::class.java)
-		return listOf("accessibility_shortcut_target_service", "accessibility_button_targets").any { key ->
+		return listOf("accessibility_shortcut_target_service", "accessibility_button_targets", "accessibility_gesture_targets").any { key ->
 			val value = try {
 				Settings.Secure.getString(this.context.contentResolver, key)
 			} catch (_: SecurityException) {

@@ -73,6 +73,8 @@
 	<string name="status_silenced_text">Verrou ne peut plus te prévenir si quelqu\'un l\'arrête. Réactive ses notifications.</string>
 	<string name="status_shortcut">Verrou a un raccourci</string>
 	<string name="status_shortcut_text">N\'importe qui pourrait couper Verrou avec les touches de volume ou le bouton d\'accessibilité. Retire le raccourci de Verrou dans l\'accessibilité.</string>
+	<string name="status_hiding">Les notifications ne sont plus masquées</string>
+	<string name="status_hiding_text">Verrou a perdu l\'accès aux notifications : les applis verrouillées affichent de nouveau leurs messages.</string>
 	<string name="status_fix">Réparer</string>
 	<string name="relock_leave_short">reverrouillage en quittant l\'appli</string>
 	<string name="relock_screen_short">reverrouillage à l\'extinction de l\'écran</string>
@@ -104,6 +106,7 @@
 	<string name="settings_relock">Reverrouiller</string>
 	<string name="settings_unlock">Déverrouillage</string>
 	<string name="settings_biometric">Empreinte</string>
+	<string name="settings_biometric_face">Empreinte ou visage</string>
 	<string name="settings_biometric_text">Proposée dès que le verrou s\'affiche</string>
 	<string name="settings_shuffle">Pavé mélangé</string>
 	<string name="settings_shuffle_text">Plus dur à espionner, plus lent à taper</string>
@@ -161,6 +164,7 @@
 	<string name="journal_admin_off">Protection contre la désinstallation désactivée</string>
 	<string name="journal_notifications_off">Les alertes de Verrou ont été coupées</string>
 	<string name="journal_notifications_shown">Notifications de %1$s de nouveau visibles</string>
+	<string name="journal_hiding_off">Accès aux notifications retiré : notifications plus masquées</string>
 	<string name="journal_interrupted">Verrou a été arrêté</string>
 	<string name="journal_interrupted_alert">Verrou a été arrêté avant %1$s</string>
 	<string name="journal_off">Accessibilité coupée</string>
@@ -181,7 +185,7 @@
 	<string name="recovery_questions_text">Deux questions que tu écris toi-même. Faciles à retenir, plus faciles à deviner.</string>
 	<string name="recovery_biometric">Empreinte</string>
 	<string name="recovery_biometric_text">Toute personne dont l\'empreinte est enregistrée sur le téléphone pourra changer ton code.</string>
-	<string name="recovery_biometric_missing">Aucune empreinte enregistrée sur ce téléphone.</string>
+	<string name="recovery_biometric_missing">Indisponible : aucune empreinte enregistrée, ou le visage est configuré sur ce téléphone.</string>
 	<string name="recovery_device">Code du téléphone</string>
 	<string name="recovery_device_text">Quiconque connaît le code du téléphone pourra changer ton code.</string>
 	<string name="recovery_device_missing">Ce téléphone n\'a pas de verrouillage d\'écran.</string>
@@ -252,6 +256,7 @@
 	<string name="lock_device_credential_subtitle">Confirme avec le code du téléphone</string>
 	<string name="recents_label">Applis récentes</string>
 	<string name="shortcuts_label">Raccourci d\'accessibilité</string>
+	<string name="picker_label">Partage d\'écran</string>
 	<string name="pin_biometric">Empreinte</string>
 	<string name="pin_delete">Effacer</string>
 	<string name="pin_confirm">Valider</string>

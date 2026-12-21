@@ -57,6 +57,7 @@ internal enum class Health {
 	INTERRUPTED,
 	SILENCED,
 	SHORTCUT,
+	HIDING,
 	DEBUGGING,
 }
 
@@ -160,6 +161,7 @@ private fun StatusCard(state: VerrouState, health: Health, onFix: () -> Unit) {
 		Health.INTERRUPTED -> stringResource(R.string.status_interrupted)
 		Health.SILENCED -> stringResource(R.string.status_silenced)
 		Health.SHORTCUT -> stringResource(R.string.status_shortcut)
+		Health.HIDING -> stringResource(R.string.status_hiding)
 		Health.DEBUGGING -> stringResource(R.string.status_debugging)
 	}
 	val relock = when (state.relock) {
@@ -175,6 +177,7 @@ private fun StatusCard(state: VerrouState, health: Health, onFix: () -> Unit) {
 		Health.INTERRUPTED -> stringResource(R.string.status_interrupted_text)
 		Health.SILENCED -> stringResource(R.string.status_silenced_text)
 		Health.SHORTCUT -> stringResource(R.string.status_shortcut_text)
+		Health.HIDING -> stringResource(R.string.status_hiding_text)
 		Health.DEBUGGING -> stringResource(R.string.status_debugging_text)
 	}
 	Row(
@@ -192,7 +195,7 @@ private fun StatusCard(state: VerrouState, health: Health, onFix: () -> Unit) {
 			Text(title, style = MaterialTheme.typography.titleMedium, color = content)
 			Text(text, style = MaterialTheme.typography.bodyMedium, color = content)
 		}
-		if (health == Health.OFF || health == Health.FALLBACK || health == Health.INTERRUPTED || health == Health.SILENCED || health == Health.SHORTCUT) {
+		if (health == Health.OFF || health == Health.FALLBACK || health == Health.INTERRUPTED || health == Health.SILENCED || health == Health.SHORTCUT || health == Health.HIDING) {
 			TextButton(onClick = onFix) {
 				Text(stringResource(R.string.status_fix), color = content)
 			}

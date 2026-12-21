@@ -56,6 +56,7 @@ import dev.verrou.ui.theme.success
 internal fun SettingsScreen(
 	state: VerrouState,
 	biometricAvailable: Boolean,
+	face: Boolean,
 	fallbackReady: Boolean,
 	version: String,
 	onBack: () -> Unit,
@@ -82,7 +83,7 @@ internal fun SettingsScreen(
 			}
 			SectionHeader(stringResource(R.string.settings_unlock))
 			if (biometricAvailable) {
-				SwitchRow(stringResource(R.string.settings_biometric), state.biometric, onBiometric, stringResource(R.string.settings_biometric_text))
+				SwitchRow(stringResource(if (face) R.string.settings_biometric_face else R.string.settings_biometric), state.biometric, onBiometric, stringResource(R.string.settings_biometric_text))
 			}
 			SwitchRow(stringResource(R.string.settings_shuffle), state.shuffle, { value -> onUpdate { it.copy(shuffle = value) } }, stringResource(R.string.settings_shuffle_text))
 			NavRow(stringResource(R.string.settings_change_code), onChangeCode)

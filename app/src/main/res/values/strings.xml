@@ -74,6 +74,8 @@
 	<string name="status_silenced_text">Verrou cannot warn you if someone stops it. Turn its notifications back on.</string>
 	<string name="status_shortcut">Verrou has a shortcut</string>
 	<string name="status_shortcut_text">Anyone could turn Verrou off with the volume keys or the accessibility button. Remove the Verrou shortcut in accessibility.</string>
+	<string name="status_hiding">Notifications are no longer hidden</string>
+	<string name="status_hiding_text">Verrou lost notification access: locked apps show their messages again.</string>
 	<string name="status_fix">Fix</string>
 	<string name="relock_leave_short">relock on leaving the app</string>
 	<string name="relock_screen_short">relock when the screen turns off</string>
@@ -105,6 +107,7 @@
 	<string name="settings_relock">Relock</string>
 	<string name="settings_unlock">Unlocking</string>
 	<string name="settings_biometric">Fingerprint</string>
+	<string name="settings_biometric_face">Fingerprint or face</string>
 	<string name="settings_biometric_text">Offered as soon as the lock appears</string>
 	<string name="settings_shuffle">Shuffled keypad</string>
 	<string name="settings_shuffle_text">Harder to spy on, slower to type</string>
@@ -162,6 +165,7 @@
 	<string name="journal_admin_off">Uninstall protection turned off</string>
 	<string name="journal_notifications_off">Verrou\'s alerts were turned off</string>
 	<string name="journal_notifications_shown">%1$s notifications shown again</string>
+	<string name="journal_hiding_off">Notification access removed: notifications no longer hidden</string>
 	<string name="journal_interrupted">Verrou was stopped</string>
 	<string name="journal_interrupted_alert">Verrou was stopped before %1$s</string>
 	<string name="journal_off">Accessibility turned off</string>
@@ -182,7 +186,7 @@
 	<string name="recovery_questions_text">Two questions you write yourself. Easy to remember, easier to guess.</string>
 	<string name="recovery_biometric">Fingerprint</string>
 	<string name="recovery_biometric_text">Anyone whose fingerprint is saved on this phone can reset your code.</string>
-	<string name="recovery_biometric_missing">No fingerprint saved on this phone.</string>
+	<string name="recovery_biometric_missing">Not available: no fingerprint saved, or face unlock is set up on this phone.</string>
 	<string name="recovery_device">Phone code</string>
 	<string name="recovery_device_text">Anyone who knows your phone code can reset your code.</string>
 	<string name="recovery_device_missing">This phone has no screen lock.</string>
@@ -253,6 +257,7 @@
 	<string name="lock_device_credential_subtitle">Confirm with your phone code</string>
 	<string name="recents_label">Recent apps</string>
 	<string name="shortcuts_label">Accessibility shortcut</string>
+	<string name="picker_label">Screen sharing</string>
 	<string name="pin_biometric">Fingerprint</string>
 	<string name="pin_delete">Delete</string>
 	<string name="pin_confirm">Confirm</string>

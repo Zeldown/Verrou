@@ -53,6 +53,8 @@ public class LockAccessibilityService : AccessibilityService() {
 
 	private var shortcuts: Boolean = false
 
+	private var picker: Boolean = false
+
 	private var panel: Set<String> = emptySet()
 
 	private var panelWindow: Int = -1
@@ -106,6 +108,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				Intent.ACTION_SCREEN_OFF, Intent.ACTION_DREAMING_STARTED -> {
 					this@LockAccessibilityService.recents = false
 					this@LockAccessibilityService.shortcuts = false
+					this@LockAccessibilityService.picker = false
 					this@LockAccessibilityService.panel = emptySet()
 					this@LockAccessibilityService.verrou.relockAll()
 					this@LockAccessibilityService.evaluate()
@@ -113,6 +116,7 @@ public class LockAccessibilityService : AccessibilityService() {
 				Intent.ACTION_USER_PRESENT -> {
 					this@LockAccessibilityService.verrou.checkScreenLock(context)
 					this@LockAccessibilityService.verrou.checkAlerts()
+					this@LockAccessibilityService.verrou.checkNotificationAccess()
 					this@LockAccessibilityService.verrou.relockAll()
 					this@LockAccessibilityService.evaluate()
 				}
@@ -144,6 +148,7 @@ public class LockAccessibilityService : AccessibilityService() {
 		this.recentsLabels = this.findRecentsLabels()
 		this.services = this.otherServices()
 		this.verrou.checkAlerts()
+		this.verrou.checkNotificationAccess()
 		this.contentResolver.registerContentObserver(Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES), false, this.servicesObserver)
 		this.keyboards = this.getSystemService(InputMethodManager::class.java).enabledInputMethodList.mapTo(HashSet()) { it.packageName }
 		this.verrou.sessions.onAuthorize(this.reopenRecents)
@@ -223,6 +228,11 @@ public class LockAccessibilityService : AccessibilityService() {
 				this.shortcuts = true
 			} else if (name.isNotEmpty() && !name.startsWith("android.widget") && !name.startsWith("android.app.Dialog")) {
 				this.shortcuts = false
+			}
+			if (source == "com.android.systemui" && name.endsWith("MediaProjectionAppSelectorActivity")) {
+				this.picker = true
+			} else if (name.isNotEmpty() && !name.startsWith("android.widget") && !name.startsWith("android.app.Dialog")) {
+				this.picker = false
 			}
 		}
 		val source = event.packageName?.toString()
@@ -310,6 +320,9 @@ public class LockAccessibilityService : AccessibilityService() {
 		}
 		if (this.shortcuts) {
 			visible += Guard.VisibleWindow(Guard.SHORTCUTS, screen, Int.MIN_VALUE, true)
+		}
+		if (this.picker) {
+			visible += Guard.VisibleWindow(Guard.PICKER, screen, Int.MIN_VALUE, true)
 		}
 		if (this.panel.isNotEmpty() && windows.none { it.id == this.panelWindow }) {
 			this.panel = emptySet()

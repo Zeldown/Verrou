@@ -55,7 +55,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		this.pending.clear()
 	}
 
-	public fun relock(packageName: String, state: VerrouState): RelockMode = if (packageName in this.system() || packageName in Guard.PERMISSION_CONTROLLERS || packageName == Guard.SHORTCUTS) RelockMode.LEAVE else state.relock
+	public fun relock(packageName: String, state: VerrouState): RelockMode = if (packageName in this.system() || packageName in Guard.PERMISSION_CONTROLLERS || packageName == Guard.SHORTCUTS || packageName == Guard.PICKER) RelockMode.LEAVE else state.relock
 
 	public fun isActive(state: VerrouState): Boolean = state.locked.isNotEmpty() || (state.onboarded && state.reinforced)
 
@@ -64,7 +64,7 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 	private fun fills(bounds: Rect, screen: Rect): Boolean = bounds.width() * bounds.height() >= screen.width() * screen.height() * 9 / 10
 
 	private fun isProtected(packageName: String, state: VerrouState, now: LocalDateTime): Boolean {
-		if (packageName == Guard.RECENTS) {
+		if (packageName == Guard.RECENTS || packageName == Guard.PICKER) {
 			return state.lockRecents && this.isActive(state)
 		}
 		if (packageName == Guard.SHORTCUTS) {
@@ -89,6 +89,8 @@ public class Guard(private val ownPackage: String, private val rules: LockRules,
 		public const val RECENTS: String = "dev.verrou.recents"
 
 		public const val SHORTCUTS: String = "dev.verrou.shortcuts"
+
+		public const val PICKER: String = "dev.verrou.picker"
 
 		public fun subtract(area: Rect, hole: Rect): List<Rect> {
 			if (hole.left >= area.right || hole.right <= area.left || hole.top >= area.bottom || hole.bottom <= area.top) {
